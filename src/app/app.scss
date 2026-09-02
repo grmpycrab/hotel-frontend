@@ -1,0 +1,99 @@
+:host {
+  --hotel-primary: #10242b;
+  --hotel-secondary: #16323a;
+  --hotel-accent: #c9a34e;
+  --hotel-background: #f3efe4;
+  --hotel-background-accent: #9fb4b8;
+
+  display: block;
+  min-height: 100vh;
+  background: var(--hotel-background);
+  color: var(--hotel-primary);
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+:host.dark-theme {
+  --hotel-primary: #e6f0f2;
+  --hotel-secondary: #b9c9cc;
+  --hotel-accent: #d9b76e;
+  --hotel-background: #0f1b1e;
+  --hotel-background-accent: #1d3137;
+}
+
+.app-shell {
+  min-height: 100vh;
+  padding: 2rem;
+  background: var(--hotel-background);
+  color: var(--hotel-primary);
+  box-sizing: border-box;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0 auto 2rem;
+  max-width: 1100px;
+}
+
+.eyebrow {
+  margin: 0 0 0.25rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--hotel-secondary);
+  opacity: 0.8;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(2rem, 3vw, 3rem);
+  color: var(--hotel-primary);
+}
+
+.theme-toggle {
+  border: none;
+  border-radius: 999px;
+  padding: 0.8rem 1.2rem;
+  font-weight: 600;
+  cursor: pointer;
+  background: var(--hotel-accent);
+  color: var(--hotel-primary);
+  box-shadow: 0 8px 24px rgba(16, 36, 43, 0.12);
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.info-card {
+  background: var(--hotel-background-accent);
+  border: 1px solid rgba(16, 36, 43, 0.08);
+  border-radius: 18px;
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  box-shadow: 0 10px 24px rgba(16, 36, 43, 0.08);
+}
+
+.info-card.accent {
+  background: color-mix(in srgb, var(--hotel-accent) 20%, var(--hotel-background-accent));
+}
+
+.label {
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+
+strong {
+  font-size: 1.1rem;
+  color: var(--hotel-primary);
+}
