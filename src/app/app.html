@@ -1,31 +1,12 @@
-﻿<main class="app-shell" [style.--hotel-primary]="palette().primary" [style.--hotel-secondary]="palette().secondary" [style.--hotel-accent]="palette().accent" [style.--hotel-background]="palette().background" [style.--hotel-background-accent]="palette().background_accent" [class.dark-theme]="mode() === 'dark'">
+﻿<main class="app-shell">
   <header class="topbar">
     <div>
       <p class="eyebrow">Hotel Management</p>
       <h1>{{ title() }}</h1>
     </div>
 
-    <button type="button" class="theme-toggle" (click)="toggleTheme()">
-      {{ mode() === 'light' ? 'Dark mode' : 'Light mode' }}
-    </button>
+    <app-theme-toggle />
   </header>
-
-  <section class="card-grid">
-    <article class="info-card accent">
-      <span class="label">Primary</span>
-      <strong>{{ palette().primary }}</strong>
-    </article>
-
-    <article class="info-card">
-      <span class="label">Secondary</span>
-      <strong>{{ palette().secondary }}</strong>
-    </article>
-
-    <article class="info-card">
-      <span class="label">Accent</span>
-      <strong>{{ palette().accent }}</strong>
-    </article>
-  </section>
 
   <router-outlet />
 </main>
