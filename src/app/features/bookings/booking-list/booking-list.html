@@ -1,1 +1,58 @@
-<p>booking-list works!</p>
+<section class="bookings">
+  <header>
+    <h2>Bookings</h2>
+    <button type="button" class="ghost" (click)="load()" [disabled]="loading()">Refresh</button>
+  </header>
+
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+
+  @if (loading()) {
+    <p class="muted">Loading bookings…</p>
+  } @else if (bookings().length === 0) {
+    <p class="muted">No bookings yet.</p>
+  } @else {
+    <p class="muted">{{ total() }} booking{{ total() === 1 ? '' : 's' }}</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Guest</th>
+          <th>Rooms</th>
+          <th>Check-in</th>
+          <th>Check-out</th>
+          <th>Status</th>
+          <th class="num">Total</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (booking of bookings(); track booking.id) {
+          <tr>
+            <td>{{ booking.id }}</td>
+            <td>{{ booking.guest_name }}</td>
+            <td>{{ roomNumbers(booking) }}</td>
+            <td>{{ booking.check_in | date: 'mediumDate' }}</td>
+            <td>{{ booking.check_out | date: 'mediumDate' }}</td>
+            <td><span class="status" [attr.data-status]="booking.status">{{ booking.status }}</span></td>
+            <td class="num">{{ booking.total_price | currency: 'PHP' : 'symbol-narrow' }}</td>
+            <td>
+              @if (canCancel(booking)) {
+                <button
+                  type="button"
+                  class="ghost"
+                  (click)="cancel(booking)"
+                  [disabled]="cancellingId() === booking.id"
+                >
+                  {{ cancellingId() === booking.id ? 'Cancelling…' : 'Cancel' }}
+                </button>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</section>

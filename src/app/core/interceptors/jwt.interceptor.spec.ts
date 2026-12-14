@@ -1,0 +1,81 @@
+import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
+
+import { AuthService } from '../services/auth.service';
+import { jwtInterceptor } from './jwt.interceptor';
+
+describe('jwtInterceptor', () => {
+  let http: HttpClient;
+  let httpMock: HttpTestingController;
+  let auth: AuthService;
+
+  const signIn = () => {
+    auth.login('desk@seaside.test', 'secret').subscribe();
+    httpMock.expectOne('/api/auth/login').flush({
+      message: 'Login successful',
+      data: {
+        token: 'test-token',
+        expires_at: Math.floor(Date.now() / 1000) + 3600,
+        user: { id: 3, name: 'Desk', email: 'desk@seaside.test', role: 'front_desk', hotel_id: 1 },
+      },
+    });
+  };
+
+  beforeEach(() => {
+    localStorage.clear();
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        provideHttpClient(withInterceptors([jwtInterceptor])),
+        provideHttpClientTesting(),
+      ],
+    });
+    http = TestBed.inject(HttpClient);
+    httpMock = TestBed.inject(HttpTestingController);
+    auth = TestBed.inject(AuthService);
+  });
+
+  afterEach(() => {
+    httpMock.verify();
+    localStorage.clear();
+  });
+
+  it('adds the bearer token to API requests', () => {
+    signIn();
+    http.get('/api/bookings').subscribe();
+    expect(httpMock.expectOne('/api/bookings').request.headers.get('Authorization')).toBe(
+      'Bearer test-token',
+    );
+  });
+
+  it('does not send the token to other origins', () => {
+    signIn();
+    http.get('https://example.com/api/x').subscribe();
+    expect(httpMock.expectOne('https://example.com/api/x').request.headers.has('Authorization')).toBe(false);
+  });
+
+  it('sends no header when signed out', () => {
+    http.get('/api/rooms').subscribe({ error: () => undefined });
+    expect(httpMock.expectOne('/api/rooms').request.headers.has('Authorization')).toBe(false);
+  });
+
+  it('signs out and goes to /login on a 401', () => {
+    signIn();
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+
+    http.get('/api/bookings').subscribe({ error: () => undefined });
+    httpMock.expectOne('/api/bookings').flush({ message: 'Token expired' }, { status: 401, statusText: 'Unauthorized' });
+
+    expect(auth.isAuthenticated()).toBe(false);
+    expect(localStorage.getItem('hotel-auth')).toBeNull();
+    expect(navigate).toHaveBeenCalledWith(['/login'], expect.anything());
+  });
+
+  it('leaves the session alone when login itself returns 401', () => {
+    auth.login('x@y.test', 'wrong').subscribe({ error: () => undefined });
+    httpMock.expectOne('/api/auth/login').flush({ message: 'Invalid credentials' }, { status: 401, statusText: 'Unauthorized' });
+    expect(auth.isAuthenticated()).toBe(false);
+  });
+});

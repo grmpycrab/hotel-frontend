@@ -1,0 +1,45 @@
+import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
+import { inject } from '@angular/core';
+import { Router } from '@angular/router';
+import { catchError, throwError } from 'rxjs';
+
+import { API_BASE_URL } from '../config/api.config';
+import { AuthService } from '../services/auth.service';
+
+/**
+ * Adds `Authorization: Bearer <token>` to requests for our own API (never to
+ * third-party URLs), and signs the user out when the API answers 401
+ * (expired/invalid token), sending them to /login and back afterwards.
+ *
+ * 403/500 handling (error pages) is README item 5 and lives elsewhere.
+ */
+export const jwtInterceptor: HttpInterceptorFn = (req, next) => {
+  const auth = inject(AuthService);
+  const router = inject(Router);
+  const apiUrl = inject(API_BASE_URL);
+
+  const isApiRequest = req.url === apiUrl || req.url.startsWith(`${apiUrl}/`);
+  const isLoginRequest = req.url === `${apiUrl}/auth/login`;
+  const token = auth.token();
+
+  const authReq =
+    isApiRequest && !isLoginRequest && token
+      ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } })
+      : req;
+
+  return next(authReq).pipe(
+    catchError((error: unknown) => {
+      // A 401 from login itself just means wrong credentials: let the form show it.
+      if (
+        error instanceof HttpErrorResponse &&
+        error.status === 401 &&
+        isApiRequest &&
+        !isLoginRequest
+      ) {
+        auth.logout({ redirect: true, returnUrl: router.url });
+      }
+
+      return throwError(() => error);
+    }),
+  );
+};

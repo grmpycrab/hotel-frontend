@@ -1,11 +1,17 @@
-﻿<main class="app-shell">
+<main class="app-shell">
   <header class="topbar">
     <div>
       <p class="eyebrow">Hotel Management</p>
       <h1>{{ title() }}</h1>
     </div>
 
-    <app-theme-toggle />
+    <div class="topbar-actions">
+      @if (user(); as u) {
+        <span class="who">{{ u.name }} · {{ u.role }}</span>
+        <button type="button" class="signout" (click)="logout()">Sign out</button>
+      }
+      <app-theme-toggle />
+    </div>
   </header>
 
   <router-outlet />
