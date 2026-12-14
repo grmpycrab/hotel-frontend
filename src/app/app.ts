@@ -10,6 +10,7 @@ import { IconComponent, IconName } from './shared/components/icon/icon.component
 import { RoleSwitcher } from './shared/components/role-switcher/role-switcher';
 import { ThemeService } from './shared/theme/theme.service';
 import { TenantService } from './core/services/tenant.service';
+import { ToastHost } from './shared/ui/toast';
 
 interface NavLink {
   path: string;
@@ -44,7 +45,7 @@ const BARE_PAGES = ['/login', '/forgot-password', '/hotels', '/change-password']
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, IconComponent, RoleSwitcher],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, IconComponent, RoleSwitcher, ToastHost],
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })

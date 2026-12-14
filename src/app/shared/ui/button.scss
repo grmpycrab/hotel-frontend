@@ -1,0 +1,105 @@
+:host {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 2.5rem;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-strong);
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
+}
+
+:host(:focus-visible) {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+:host([aria-disabled='true']) {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+:host(.btn--sm) {
+  min-height: 2rem;
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--text-xs);
+}
+
+:host(.btn--primary) {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+:host(.btn--primary:not([aria-disabled='true']):hover) {
+  background: var(--primary-hover);
+}
+
+:host(.btn--secondary) {
+  border-color: var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+}
+
+:host(.btn--secondary:not([aria-disabled='true']):hover) {
+  border-color: var(--primary);
+  color: var(--primary-text);
+}
+
+:host(.btn--ghost) {
+  background: transparent;
+  color: var(--primary-text);
+}
+
+:host(.btn--ghost:not([aria-disabled='true']):hover) {
+  background: var(--primary-soft);
+}
+
+:host(.btn--danger) {
+  background: var(--danger-soft);
+  border-color: color-mix(in srgb, var(--danger) 35%, transparent);
+  color: var(--danger-text);
+}
+
+:host(.btn--danger:not([aria-disabled='true']):hover) {
+  background: var(--danger);
+  color: var(--on-primary);
+}
+
+/* keep the width while loading; spinner sits on top of the label */
+:host(.is-loading) .label {
+  visibility: hidden;
+}
+
+.spinner {
+  position: absolute;
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: var(--radius-pill);
+  animation: spin var(--duration-loop) linear infinite;
+}
+
+.label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

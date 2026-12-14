@@ -1,0 +1,58 @@
+<div class="wrap">
+  <table [attr.aria-label]="caption()">
+    <thead>
+      <tr>
+        @for (c of columns(); track c.key) {
+          <th scope="col" [class.end]="c.align === 'end'" [attr.aria-sort]="ariaSort(c)">
+            @if (c.sortable) {
+              <button type="button" class="sort" (click)="toggleSort(c)">
+                {{ c.label }}
+                <app-icon
+                  [name]="sort()?.key === c.key && sort()?.dir === 'desc' ? 'chevronDown' : 'chevronUp'"
+                  [class.on]="sort()?.key === c.key"
+                />
+              </button>
+            } @else {
+              {{ c.label }}
+            }
+          </th>
+        }
+        @if (actions()) { <th scope="col" class="actions-col"><span class="sr-only">Actions</span></th> }
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of sortedRows(); track rowId()(row)) {
+        <tr
+          [class.clickable]="clickable()"
+          [class.flash]="isHighlighted(row)"
+          [attr.tabindex]="clickable() ? 0 : null"
+          (click)="onRowClick(row)"
+          (keydown)="onRowKey($event, row)"
+        >
+          @for (c of columns(); track c.key) {
+            <td [class.end]="c.align === 'end'" [attr.data-label]="c.label">
+              @if (cellTemplates().get(c.key); as tpl) {
+                <ng-container *ngTemplateOutlet="tpl; context: { $implicit: row }" />
+              } @else {
+                {{ cellValue(row, c) ?? '—' }}
+              }
+            </td>
+          }
+          @if (actions(); as a) {
+            <td class="row-actions" (click)="$event.stopPropagation()" (keydown)="$event.stopPropagation()">
+              <ng-container *ngTemplateOutlet="a.template; context: { $implicit: row }" />
+            </td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+@if ((total() ?? 0) > pageSize()) {
+  <nav class="pager" aria-label="Pages">
+    <span>Page {{ page() }} of {{ pages() }} · {{ total() }} total</span>
+    <button type="button" [disabled]="page() <= 1" (click)="pageChange.emit(page() - 1)">Previous</button>
+    <button type="button" [disabled]="page() >= pages()" (click)="pageChange.emit(page() + 1)">Next</button>
+  </nav>
+}

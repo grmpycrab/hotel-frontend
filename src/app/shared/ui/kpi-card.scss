@@ -1,0 +1,122 @@
+:host {
+  display: block;
+}
+
+.card {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+  height: 100%;
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  color: var(--text);
+  text-decoration: none;
+  transition:
+    transform var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
+}
+
+a.card:hover,
+a.card:focus-visible {
+  outline: none;
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
+  box-shadow: var(--shadow-raised);
+}
+
+a.card:focus-visible {
+  box-shadow: var(--focus-ring);
+}
+
+.head,
+.value-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.label {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-control);
+  background: var(--primary-soft);
+  color: var(--primary-text);
+}
+
+.value {
+  font-size: var(--text-xl);
+  font-weight: var(--weight-strong);
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.spark {
+  width: 6rem;
+  height: 2rem;
+
+  path {
+    fill: none;
+    stroke: var(--primary);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+}
+
+.trend,
+.detail {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.trend.good {
+  color: var(--success-text);
+}
+
+.trend.bad {
+  color: var(--danger-text);
+}
+
+.bar {
+  display: block;
+  height: 6px;
+  margin-top: var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--surface-muted);
+  overflow: hidden;
+
+  span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--primary);
+    transition: width var(--duration-slow) var(--ease-out);
+  }
+}
+
+.alert {
+  border-color: color-mix(in srgb, var(--warning) 55%, var(--border));
+
+  .value,
+  .detail {
+    color: var(--warning-text);
+  }
+
+  .icon {
+    background: var(--warning-soft);
+    color: var(--warning-text);
+  }
+}

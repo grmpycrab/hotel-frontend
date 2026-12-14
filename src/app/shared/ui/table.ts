@@ -1,0 +1,121 @@
+import { NgTemplateOutlet } from '@angular/common';
+import { Component, computed, contentChild, contentChildren, Directive, inject, input, model, output, TemplateRef } from '@angular/core';
+
+import { IconComponent } from '../components/icon/icon.component';
+
+export interface TableColumn<T = any> {
+  key: string;
+  label: string;
+  sortable?: boolean;
+  /** numbers and money: right-aligned */
+  align?: 'start' | 'end';
+  /** cell text and sort value; default row[key] */
+  value?: (row: T) => string | number | null | undefined;
+}
+
+export interface TableSort {
+  key: string;
+  dir: 'asc' | 'desc';
+}
+
+/** Custom cell: <ng-template appCell="guest" let-row>…</ng-template> */
+@Directive({ selector: 'ng-template[appCell]' })
+export class TableCell {
+  readonly appCell = input.required<string>();
+  readonly template = inject(TemplateRef);
+}
+
+/** Row actions, revealed on hover/focus: <ng-template appRowActions let-row>…</ng-template> */
+@Directive({ selector: 'ng-template[appRowActions]' })
+export class TableRowActions {
+  readonly template = inject(TemplateRef);
+}
+
+/**
+ * Data table: sortable headers, row hover, actions on hover, sticky header,
+ * pagination, and rows that collapse into cards under 768px.
+ * Sorting is done here unless `serverSort` is set (then listen to sortChange).
+ */
+@Component({
+  selector: 'app-table',
+  imports: [NgTemplateOutlet, IconComponent],
+  templateUrl: './table.html',
+  styleUrl: './table.scss',
+})
+export class Table<T extends Record<string, any>> {
+  readonly rows = input.required<T[]>();
+  readonly columns = input.required<TableColumn<T>[]>();
+  /** accessible name of the table */
+  readonly caption = input.required<string>();
+  readonly rowId = input<(row: T) => unknown>((row) => row['id']);
+  readonly sort = model<TableSort | null>(null);
+  readonly serverSort = input(false);
+  /** ids of rows to flash (just added or updated) */
+  readonly highlight = input<unknown[]>([]);
+  /** pagination: shown when total > pageSize */
+  readonly page = input(1);
+  readonly pageSize = input(20);
+  readonly total = input<number | null>(null);
+  /** rows open something on click/Enter (e.g. a drawer) */
+  readonly clickable = input(false);
+
+  readonly rowClick = output<T>();
+  readonly pageChange = output<number>();
+
+  private readonly cells = contentChildren(TableCell);
+  protected readonly actions = contentChild(TableRowActions);
+
+  protected readonly cellTemplates = computed(() => new Map(this.cells().map((c) => [c.appCell(), c.template])));
+  protected readonly pages = computed(() => Math.max(1, Math.ceil((this.total() ?? 0) / this.pageSize())));
+
+  protected readonly sortedRows = computed(() => {
+    const sort = this.sort();
+    if (!sort || this.serverSort()) return this.rows();
+    const column = this.columns().find((c) => c.key === sort.key);
+    if (!column) return this.rows();
+    const dir = sort.dir === 'asc' ? 1 : -1;
+    return [...this.rows()].sort((a, b) => compare(this.cellValue(a, column), this.cellValue(b, column)) * dir);
+  });
+
+  protected cellValue(row: T, column: TableColumn<T>): string | number | null | undefined {
+    return column.value ? column.value(row) : row[column.key];
+  }
+
+  protected ariaSort(column: TableColumn<T>): string | null {
+    if (!column.sortable) return null;
+    const sort = this.sort();
+    return sort?.key === column.key ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none';
+  }
+
+  /** asc -> desc -> off */
+  protected toggleSort(column: TableColumn<T>): void {
+    const sort = this.sort();
+    if (sort?.key !== column.key) this.sort.set({ key: column.key, dir: 'asc' });
+    else if (sort.dir === 'asc') this.sort.set({ key: column.key, dir: 'desc' });
+    else this.sort.set(null);
+  }
+
+  protected onRowClick(row: T): void {
+    if (this.clickable()) this.rowClick.emit(row);
+  }
+
+  protected isHighlighted(row: T): boolean {
+    return this.highlight().includes(this.rowId()(row));
+  }
+
+  protected onRowKey(event: KeyboardEvent, row: T): void {
+    if (this.clickable() && event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) {
+      event.preventDefault();
+      this.rowClick.emit(row);
+    }
+  }
+}
+
+function compare(a: unknown, b: unknown): number {
+  if (a === b) return 0;
+  if (a === null || a === undefined || a === '') return 1;
+  if (b === null || b === undefined || b === '') return -1;
+  const [na, nb] = [Number(a), Number(b)];
+  if (!Number.isNaN(na) && !Number.isNaN(nb)) return na - nb;
+  return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
+}
