@@ -9,10 +9,11 @@ export const routes: Routes = [
     // Each role lands on its main screen; super_admin has no hotel bookings.
     path: '',
     pathMatch: 'full',
-    redirectTo: () => (inject(AuthService).hasRole('super_admin') ? 'admin/hotels' : 'bookings'),
+    redirectTo: () => (inject(AuthService).hasRole('super_admin') ? 'admin/hotels' : 'dashboard'),
   },
   {
     path: 'login',
+    title: 'Sign in',
     canActivate: [guestOnlyGuard],
     loadComponent: () => import('./features/auth/login/login').then((m) => m.Login),
   },
@@ -21,6 +22,13 @@ export const routes: Routes = [
     canActivate: [authGuard],
     data: { roles: ['guest', 'front_desk', 'hotel_admin', 'accounting'] },
     loadChildren: () => import('./features/bookings/bookings.routes').then((m) => m.BOOKINGS_ROUTES),
+  },
+  {
+    path: 'dashboard',
+    title: 'Dashboard',
+    canActivate: [authGuard],
+    data: { roles: ['guest', 'front_desk', 'hotel_admin', 'accounting'] },
+    loadComponent: () => import('./features/dashboard/dashboard').then((m) => m.Dashboard),
   },
   {
     path: 'rooms',

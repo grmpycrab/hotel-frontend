@@ -1,5 +1,5 @@
 <section class="panel">
-  <header class="page-header"><h2>Payments</h2></header>
+  <header class="page-header"><h2><app-icon name="wallet" /> Payments</h2></header>
 
   <form class="toolbar" (ngSubmit)="load()">
     <label class="field">
@@ -56,7 +56,10 @@
         </table>
       </div>
     } @else {
-      <p class="muted">No payments in this period.</p>
+      <div class="empty-state">
+      <app-icon name="inbox" />
+      <strong>No payments in this period</strong>
+    </div>
     }
   }
 </section>

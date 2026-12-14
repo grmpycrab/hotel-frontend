@@ -6,11 +6,12 @@ import { RouterLink } from '@angular/router';
 import { PaymentReport as Report } from '../../core/models/api.models';
 import { PaymentsService } from '../../core/services/payments.service';
 import { apiErrorMessage, apiFieldErrors } from '../../core/utils/api-error';
+import { IconComponent } from '../../shared/components/icon/icon.component';
 
 /** accounting / hotel_admin: payments and refunds received in a date range. */
 @Component({
   selector: 'app-payment-report',
-  imports: [CurrencyPipe, DatePipe, FormsModule, RouterLink],
+  imports: [CurrencyPipe, DatePipe, FormsModule, RouterLink, IconComponent],
   templateUrl: './payment-report.html',
 })
 export class PaymentReport implements OnInit {

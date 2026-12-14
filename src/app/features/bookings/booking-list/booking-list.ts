@@ -7,12 +7,13 @@ import { Booking, BookingStatus } from '../../../core/models/api.models';
 import { AuthService } from '../../../core/services/auth.service';
 import { BookingsService } from '../../../core/services/bookings.service';
 import { apiErrorMessage } from '../../../core/utils/api-error';
+import { IconComponent } from '../../../shared/components/icon/icon.component';
 
 const PER_PAGE = 20;
 
 @Component({
   selector: 'app-booking-list',
-  imports: [CurrencyPipe, DatePipe, FormsModule, RouterLink],
+  imports: [CurrencyPipe, DatePipe, FormsModule, RouterLink, IconComponent],
   templateUrl: './booking-list.html',
 })
 export class BookingList implements OnInit {

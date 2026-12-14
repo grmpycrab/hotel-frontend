@@ -5,6 +5,7 @@ import { StaffMember, StaffRole } from '../../core/models/api.models';
 import { AuthService } from '../../core/services/auth.service';
 import { StaffChanges, StaffService } from '../../core/services/staff.service';
 import { apiErrorMessage, apiFieldErrors } from '../../core/utils/api-error';
+import { IconComponent } from '../../shared/components/icon/icon.component';
 
 interface StaffForm {
   name: string;
@@ -19,7 +20,7 @@ interface StaffForm {
 /** hotel_admin: staff accounts of their own hotel (roles stay split: front_desk / accounting). */
 @Component({
   selector: 'app-staff-list',
-  imports: [FormsModule],
+  imports: [FormsModule, IconComponent],
   templateUrl: './staff-list.html',
 })
 export class StaffList implements OnInit {

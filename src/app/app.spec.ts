@@ -18,11 +18,11 @@ describe('App', () => {
     expect(app).toBeTruthy();
   });
 
-  it('should render title', async () => {
+  it('renders without the sidebar shell when signed out', async () => {
+    localStorage.clear();
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hotel Reservation System');
+    expect((fixture.nativeElement as HTMLElement).querySelector('.sidebar')).toBeNull();
   });
 
   it('shows only the navigation links the signed-in role may use', async () => {
@@ -37,8 +37,8 @@ describe('App', () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
 
-    const links = [...(fixture.nativeElement as HTMLElement).querySelectorAll('.main-nav a')].map((a) => a.textContent?.trim());
-    expect(links).toEqual(['Bookings', 'Payments']);
+    const links = [...(fixture.nativeElement as HTMLElement).querySelectorAll('.sidebar nav a')].map((a) => a.textContent?.trim());
+    expect(links).toEqual(['Dashboard', 'Bookings', 'Payments']);
     localStorage.clear();
   });
 });

@@ -7,6 +7,7 @@ import { Booking, BookingStatus, PaymentMethod, PaymentSummary, PaymentType } fr
 import { AuthService } from '../../../core/services/auth.service';
 import { BookingAction, BookingsService } from '../../../core/services/bookings.service';
 import { apiErrorMessage, apiFieldErrors } from '../../../core/utils/api-error';
+import { IconComponent } from '../../../shared/components/icon/icon.component';
 
 interface ActionButton {
   action: BookingAction;
@@ -33,7 +34,7 @@ const ACTIONS: ActionButton[] = [
  */
 @Component({
   selector: 'app-booking-detail',
-  imports: [CurrencyPipe, DatePipe, FormsModule, RouterLink],
+  imports: [CurrencyPipe, DatePipe, FormsModule, RouterLink, IconComponent],
   templateUrl: './booking-detail.html',
 })
 export class BookingDetail implements OnInit {

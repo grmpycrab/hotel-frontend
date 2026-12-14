@@ -1,6 +1,6 @@
 <section class="panel">
   <header class="page-header">
-    <h2>Guests</h2>
+    <h2><app-icon name="users" /> Guests</h2>
     <button type="button" class="btn" (click)="openCreate()">Add guest</button>
   </header>
 
@@ -49,7 +49,10 @@
   @if (loading()) {
     <p class="muted" aria-live="polite">Loading guests…</p>
   } @else if (items().length === 0) {
-    <p class="muted">No guests found.</p>
+    <div class="empty-state">
+      <app-icon name="inbox" />
+      <strong>No guests found</strong>
+    </div>
   } @else {
     <p class="muted" aria-live="polite">{{ total() }} guest{{ total() === 1 ? '' : 's' }}</p>
     <div class="table-wrap">

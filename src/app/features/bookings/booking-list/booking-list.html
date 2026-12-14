@@ -1,6 +1,6 @@
 <section class="panel">
   <header class="page-header">
-    <h2>{{ isGuest ? 'My bookings' : 'Bookings' }}</h2>
+    <h2><app-icon name="calendar" /> {{ isGuest ? 'My bookings' : 'Bookings' }}</h2>
     @if (canBook) {
       <a class="btn" routerLink="/bookings/new">New booking</a>
     }
@@ -34,7 +34,10 @@
   @if (loading()) {
     <p class="muted" aria-live="polite">Loading bookings…</p>
   } @else if (bookings().length === 0) {
-    <p class="muted">No bookings found.</p>
+    <div class="empty-state">
+      <app-icon name="inbox" />
+      <strong>No bookings found</strong>
+    </div>
   } @else {
     <p class="muted" aria-live="polite">{{ total() }} booking{{ total() === 1 ? '' : 's' }}</p>
 

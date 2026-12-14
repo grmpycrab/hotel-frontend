@@ -1,6 +1,6 @@
 <section class="panel">
   <header class="page-header">
-    <h2>{{ guest()?.name ?? 'Guest' }}</h2>
+    <h2><app-icon name="users" /> {{ guest()?.name ?? 'Guest' }}</h2>
     <a class="btn-ghost" routerLink="/guests">Back to guests</a>
   </header>
 
@@ -75,7 +75,10 @@
         </table>
       </div>
     } @else {
-      <p class="muted">No bookings yet.</p>
+      <div class="empty-state">
+      <app-icon name="inbox" />
+      <strong>No bookings yet</strong>
+    </div>
     }
   </section>
 }

@@ -6,13 +6,14 @@ import { Guest } from '../../../core/models/api.models';
 import { GuestsService } from '../../../core/services/guests.service';
 import { apiErrorMessage, apiFieldErrors } from '../../../core/utils/api-error';
 import { emptyGuest } from '../guest-form';
+import { IconComponent } from '../../../shared/components/icon/icon.component';
 
 const PER_PAGE = 20;
 
 /** Front desk / admin: search guest records and register walk-in guests. */
 @Component({
   selector: 'app-guest-list',
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, IconComponent],
   templateUrl: './guest-list.html',
 })
 export class GuestList implements OnInit {

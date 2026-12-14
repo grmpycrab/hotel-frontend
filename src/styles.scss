@@ -1,2 +1,442 @@
-[caveman: aged Write/Edit input archived (8889 bytes) — use caveman_retrieve for verbatim bytes]
-<<ccr:ccr_e9da6315d12aa77373bbc1daca1ee8a6>>
+/*
+ * Global design system.
+ *
+ * Colours come from the hotel palette (--hotel-*), which ThemeService sets
+ * on <html> for the active light/dark mode. Everything else here (surfaces,
+ * sidebar, borders, shadows) is derived from it, so a hotel's brand colours
+ * and dark mode restyle the whole app.
+ */
+
+:root {
+  --hotel-primary: #10242b;
+  --hotel-secondary: #16323a;
+  --hotel-accent: #c9a34e;
+  --hotel-background: #f3efe4;
+  --hotel-background-accent: #9fb4b8;
+
+  --surface: #ffffff;
+  --surface-muted: color-mix(in srgb, var(--hotel-background) 55%, #ffffff);
+  --text: var(--hotel-primary);
+  --text-muted: color-mix(in srgb, var(--hotel-primary) 60%, transparent);
+  --border: color-mix(in srgb, var(--hotel-primary) 10%, transparent);
+  --shadow: 0 1px 2px rgba(16, 36, 43, 0.04), 0 8px 24px rgba(16, 36, 43, 0.06);
+  --radius: 14px;
+
+  /* Dark sidebar and hero in both modes, like the reference layout */
+  --sidebar-bg: #10242b;
+  --sidebar-fg: #e6f0f2;
+  --hero-from: #10242b;
+  --hero-to: #1f4a55;
+
+  --danger: #b42318;
+  --success: #067647;
+
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  --surface: #15262b;
+  --surface-muted: #1a2e34;
+  --border: color-mix(in srgb, var(--hotel-primary) 12%, transparent);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.25);
+  --sidebar-bg: #0a1417;
+  --hero-from: #102a31;
+  --hero-to: #1d4752;
+  --danger: #f97066;
+  --success: #47cd89;
+
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--hotel-background);
+  color: var(--text);
+}
+
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  line-height: 1.2;
+}
+
+/* ---------- Cards (panels) ---------- */
+
+.panel {
+  padding: 1.25rem 1.5rem 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.panel + .panel {
+  margin-top: 1.25rem;
+}
+
+/* Nested forms inside a card sit on a muted tint instead of another card */
+.panel .panel {
+  margin: 1rem 0;
+  background: var(--surface-muted);
+  box-shadow: none;
+}
+
+/* Card header: uppercase title with a rule underneath */
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: -0.25rem -1.5rem 1.25rem;
+  padding: 0 1.5rem 1rem;
+  border-bottom: 1px solid var(--border);
+
+  h2,
+  h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  h2 app-icon,
+  h3 app-icon {
+    color: var(--hotel-accent);
+  }
+}
+
+.count-badge {
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+h4 {
+  margin: 1.25rem 0 0.75rem;
+  font-size: 0.85rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.muted {
+  color: var(--text-muted);
+}
+
+.error {
+  padding: 0.65rem 0.9rem;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.success {
+  padding: 0.65rem 0.9rem;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--success) 10%, transparent);
+  color: var(--success);
+  font-weight: 600;
+}
+
+.field-error {
+  color: var(--danger);
+  font-size: 0.82rem;
+  font-weight: 400;
+}
+
+/* ---------- Empty state ---------- */
+
+.empty-state {
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+  padding: 2.5rem 1rem;
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+  text-align: center;
+
+  app-icon {
+    width: 2rem;
+    height: 2rem;
+    color: var(--text-muted);
+  }
+
+  strong {
+    font-size: 1rem;
+  }
+
+  span {
+    color: var(--text-muted);
+    font-size: 0.88rem;
+  }
+}
+
+/* ---------- Tables ---------- */
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table.data {
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    text-align: left;
+    padding: 0.7rem 0.6rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+
+  th {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--text-muted);
+    background: var(--surface-muted);
+  }
+
+  tbody tr:hover {
+    background: color-mix(in srgb, var(--hotel-accent) 6%, transparent);
+  }
+
+  a {
+    font-weight: 600;
+  }
+
+  .num {
+    text-align: right;
+  }
+
+  .actions {
+    text-align: right;
+    white-space: nowrap;
+  }
+}
+
+/* ---------- Status pills ---------- */
+
+.status {
+  display: inline-block;
+  padding: 0.15rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: capitalize;
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+}
+
+.status:is([data-status='cancelled'], [data-status='no_show'], [data-status='inactive'], [data-status='suspended'],
+  [data-status='out_of_service']) {
+  color: var(--text-muted);
+  text-decoration: line-through;
+}
+
+.status:is([data-status='checked_in'], [data-status='confirmed'], [data-status='active'], [data-status='available']) {
+  background: color-mix(in srgb, var(--success) 12%, transparent);
+  color: var(--success);
+  border-color: transparent;
+}
+
+.status:is([data-status='pending'], [data-status='maintenance'], [data-status='trial']) {
+  background: color-mix(in srgb, var(--hotel-accent) 18%, transparent);
+  border-color: transparent;
+}
+
+/* ---------- Buttons ---------- */
+
+.btn,
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 10px;
+  padding: 0.55rem 1.05rem;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.btn {
+  border: 1px solid transparent;
+  background: var(--hotel-accent);
+  color: #10242b;
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--hotel-accent) 35%, transparent);
+}
+
+.btn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--hotel-accent) 88%, #000);
+}
+
+.btn-ghost {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: inherit;
+  font-weight: 500;
+  padding: 0.4rem 0.85rem;
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: var(--surface-muted);
+}
+
+.btn-ghost + .btn-ghost {
+  margin-left: 0.35rem;
+}
+
+:is(.btn, .btn-ghost):disabled {
+  opacity: 0.55;
+  cursor: default;
+  box-shadow: none;
+}
+
+:is(.btn, .btn-ghost, a, button, input, select, textarea):focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--hotel-accent) 70%, transparent);
+  outline-offset: 2px;
+}
+
+/* ---------- Forms ---------- */
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 0.85rem 1rem;
+  align-items: start;
+}
+
+.form-grid .full {
+  grid-column: 1 / -1;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+.field.inline {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 500;
+}
+
+:is(.field, .toolbar) :is(input:not([type='checkbox'], [type='radio']), select, textarea) {
+  padding: 0.6rem 0.75rem;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--hotel-primary) 18%, transparent);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 400;
+}
+
+:is(.field, .toolbar) :is(input, select, textarea):focus {
+  border-color: var(--hotel-accent);
+}
+
+input[type='checkbox'],
+input[type='radio'] {
+  accent-color: var(--hotel-accent);
+  width: 1rem;
+  height: 1rem;
+}
+
+fieldset {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+legend {
+  padding: 0 0.4rem;
+  font-weight: 700;
+}
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+/* ---------- Summary tiles ---------- */
+
+.summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.75rem;
+  margin: 0 0 1.25rem;
+
+  div {
+    padding: 0.85rem 1rem;
+    border-radius: 12px;
+    background: var(--surface-muted);
+    border: 1px solid var(--border);
+  }
+
+  dt {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--text-muted);
+  }
+
+  dd {
+    margin: 0.25rem 0 0;
+    font-size: 1.15rem;
+    font-weight: 700;
+  }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

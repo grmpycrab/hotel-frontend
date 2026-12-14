@@ -1,6 +1,6 @@
 <section class="panel">
   <header class="page-header">
-    <h2>New booking</h2>
+    <h2><app-icon name="plus" /> New booking</h2>
     <a class="btn-ghost" routerLink="/bookings">Back to bookings</a>
   </header>
 
@@ -40,7 +40,11 @@
     </header>
 
     @if (rooms.length === 0) {
-      <p class="muted">No rooms are free for these dates. Try other dates or another room type.</p>
+      <div class="empty-state">
+      <app-icon name="inbox" />
+      <strong>No rooms are free for these dates</strong>
+      <span>Try other dates or another room type.</span>
+    </div>
     } @else {
       <div class="table-wrap">
         <table class="data">

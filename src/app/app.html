@@ -1,28 +1,87 @@
-<main class="app-shell">
-  <header class="topbar">
-    <div>
-      <p class="eyebrow">Hotel Management</p>
-      <h1>{{ title() }}</h1>
+@if (showShell()) {
+  <div class="shell" [class.collapsed]="sidebarCollapsed()" [class.drawer-open]="drawerOpen()">
+    <aside class="sidebar" aria-label="Sidebar">
+      <a class="brand" routerLink="/" (click)="drawerOpen.set(false)">
+        <span class="brand-mark" aria-hidden="true"><app-icon name="key" /></span>
+        <span class="brand-text">Hotel<b>Desk</b></span>
+      </a>
+
+      <p class="nav-label">Navigation</p>
+      <nav aria-label="Main">
+        @for (link of navLinks(); track link.path) {
+          <a
+            [routerLink]="link.path"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: link.path === '/bookings' }"
+            ariaCurrentWhenActive="page"
+            [attr.title]="sidebarCollapsed() ? link.label : null"
+            (click)="drawerOpen.set(false)"
+          >
+            <app-icon [name]="link.icon" />
+            <span class="link-text">{{ link.label }}</span>
+          </a>
+        }
+      </nav>
+    </aside>
+
+    <button type="button" class="scrim" aria-label="Close menu" tabindex="-1" (click)="drawerOpen.set(false)"></button>
+
+    <div class="main">
+      <header class="topbar">
+        <button type="button" class="icon-btn" aria-label="Toggle navigation" (click)="toggleSidebar()">
+          <app-icon name="menu" />
+        </button>
+        <button type="button" class="back-btn" (click)="back()">
+          <app-icon name="back" /> <span>Back</span>
+        </button>
+        <span class="page-title">{{ pageTitle() }}</span>
+
+        <div class="topbar-right">
+          <button
+            type="button"
+            class="icon-btn"
+            [attr.aria-label]="mode() === 'light' ? 'Switch to dark mode' : 'Switch to light mode'"
+            (click)="toggleTheme()"
+          >
+            <app-icon [name]="mode() === 'light' ? 'moon' : 'sun'" />
+          </button>
+
+          @if (user(); as u) {
+            <div class="user-menu">
+              <button
+                type="button"
+                class="user-chip"
+                aria-haspopup="menu"
+                [attr.aria-expanded]="menuOpen()"
+                (click)="menuOpen.set(!menuOpen())"
+              >
+                <span class="avatar" aria-hidden="true">{{ initials() }}</span>
+                <span class="user-name">{{ u.name }}</span>
+                <app-icon name="chevronDown" />
+              </button>
+
+              @if (menuOpen()) {
+                <div class="menu" role="menu">
+                  <div class="menu-head">
+                    <strong>{{ u.name }}</strong>
+                    <span>{{ u.email }}</span>
+                    <span class="role-pill">{{ roleLabel() }}</span>
+                  </div>
+                  <button type="button" role="menuitem" (click)="logout()">
+                    <app-icon name="logout" /> Sign out
+                  </button>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      </header>
+
+      <main class="content">
+        <router-outlet />
+      </main>
     </div>
-
-    <div class="topbar-actions">
-      @if (user(); as u) {
-        <span class="who">{{ u.name }} · {{ u.role }}</span>
-        <button type="button" class="signout" (click)="logout()">Sign out</button>
-      }
-      <app-theme-toggle />
-    </div>
-  </header>
-
-  @if (navLinks().length) {
-    <nav class="main-nav" aria-label="Main">
-      @for (link of navLinks(); track link.path) {
-        <a [routerLink]="link.path" routerLinkActive="active" ariaCurrentWhenActive="page">{{ link.label }}</a>
-      }
-    </nav>
-  }
-
-  <div class="content">
-    <router-outlet />
   </div>
-</main>
+} @else {
+  <router-outlet />
+}

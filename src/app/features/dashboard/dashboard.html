@@ -1,0 +1,150 @@
+<section class="hero">
+  <div class="hero-icon" aria-hidden="true"><app-icon name="home" /></div>
+  <div class="hero-text">
+    <p class="eyebrow">{{ greeting }}@if (roleLabel) {, {{ roleLabel }}}</p>
+    <h1>{{ user()?.name }}</h1>
+    <p class="hero-date"><app-icon name="calendar" /> {{ now | date: 'EEEE, MMMM d, y' }}</p>
+  </div>
+  <div class="hero-quote">
+    @if (isGuest) {
+      Plan your next stay and manage your bookings in one place.
+    } @else {
+      Every warm welcome starts with a well-prepared front desk.
+    }
+  </div>
+</section>
+
+@if (error(); as message) {
+  <p class="error" role="alert">{{ message }}</p>
+}
+
+@if (stats().length) {
+  <div class="stats">
+    @for (s of stats(); track s.label) {
+      <a class="stat" [routerLink]="s.link">
+        <span class="stat-icon" aria-hidden="true"><app-icon [name]="s.icon" /></span>
+        <span class="stat-body">
+          <strong>
+            @if (s.icon === 'wallet') {
+              {{ s.value | currency: 'PHP' : 'symbol-narrow' }}
+            } @else {
+              {{ loading() ? '—' : s.value }}
+            }
+          </strong>
+          <span class="stat-label">{{ s.label }}</span>
+          <span class="stat-hint">{{ s.hint }}</span>
+        </span>
+        <app-icon name="chevronRight" class="stat-go" />
+      </a>
+    }
+  </div>
+}
+
+@if (isStaff) {
+  <section class="panel">
+    <header class="page-header">
+      <h2><app-icon name="arrowIn" /> Today's arrivals</h2>
+      <span class="count-badge">{{ arrivals().length }} booking{{ arrivals().length === 1 ? '' : 's' }}</span>
+    </header>
+    @if (loading()) {
+      <p class="muted">Loading…</p>
+    } @else if (arrivals().length) {
+      <ng-container *ngTemplateOutlet="bookingTable; context: { $implicit: arrivals() }" />
+    } @else {
+      <div class="empty-state">
+        <app-icon name="calendar" />
+        <strong>No arrivals today</strong>
+        <span>New check-ins for today will appear here.</span>
+      </div>
+    }
+  </section>
+
+  <section class="panel">
+    <header class="page-header">
+      <h2><app-icon name="arrowOut" /> Today's departures</h2>
+      <span class="count-badge">{{ departures().length }} booking{{ departures().length === 1 ? '' : 's' }}</span>
+    </header>
+    @if (loading()) {
+      <p class="muted">Loading…</p>
+    } @else if (departures().length) {
+      <ng-container *ngTemplateOutlet="bookingTable; context: { $implicit: departures() }" />
+    } @else {
+      <div class="empty-state">
+        <app-icon name="inbox" />
+        <strong>No departures today</strong>
+        <span>Guests due to check out today will appear here.</span>
+      </div>
+    }
+  </section>
+}
+
+@if (isGuest) {
+  <section class="panel">
+    <header class="page-header">
+      <h2><app-icon name="calendar" /> My upcoming stays</h2>
+      <a class="btn" routerLink="/bookings/new"><app-icon name="plus" /> Book a stay</a>
+    </header>
+    @if (loading()) {
+      <p class="muted">Loading…</p>
+    } @else if (upcoming().length) {
+      <ng-container *ngTemplateOutlet="bookingTable; context: { $implicit: upcoming() }" />
+    } @else {
+      <div class="empty-state">
+        <app-icon name="calendar" />
+        <strong>No upcoming stays</strong>
+        <span>Your next booking will show up here.</span>
+      </div>
+    }
+  </section>
+}
+
+@if (isFinance && report(); as r) {
+  <section class="panel">
+    <header class="page-header">
+      <h2><app-icon name="wallet" /> Today's payments</h2>
+      <a class="btn-ghost" routerLink="/payments">Full report</a>
+    </header>
+    @if (r.items.length) {
+      <dl class="summary">
+        <div><dt>Received</dt><dd>{{ r.totals.received | currency: 'PHP' : 'symbol-narrow' }}</dd></div>
+        <div><dt>Refunded</dt><dd>{{ r.totals.refunded | currency: 'PHP' : 'symbol-narrow' }}</dd></div>
+        <div><dt>Net</dt><dd>{{ r.totals.net | currency: 'PHP' : 'symbol-narrow' }}</dd></div>
+      </dl>
+    } @else {
+      <div class="empty-state">
+        <app-icon name="wallet" />
+        <strong>No payments yet today</strong>
+        <span>Payments and refunds recorded today will be totalled here.</span>
+      </div>
+    }
+  </section>
+}
+
+<ng-template #bookingTable let-list>
+  <div class="table-wrap">
+    <table class="data">
+      <thead>
+        <tr>
+          <th scope="col">#</th>
+          @if (!isGuest) { <th scope="col">Guest</th> }
+          <th scope="col">Rooms</th>
+          <th scope="col">Check-in</th>
+          <th scope="col">Check-out</th>
+          <th scope="col">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (b of list; track b.id) {
+          <tr>
+            <td><a [routerLink]="['/bookings', b.id]">{{ b.id }}</a></td>
+            @if (!isGuest) { <td>{{ b.guest_name }}</td> }
+            <td>{{ roomNumbers(b) }}</td>
+            <td>{{ b.check_in | date: 'mediumDate' }}</td>
+            <td>{{ b.check_out | date: 'mediumDate' }}</td>
+            <td><span class="status" [attr.data-status]="b.status">{{ b.status.replace('_', ' ') }}</span></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</ng-template>

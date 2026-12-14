@@ -1,6 +1,6 @@
 <section class="panel">
   <header class="page-header">
-    <h2>Booking #{{ id() }}</h2>
+    <h2><app-icon name="calendar" /> Booking #{{ id() }}</h2>
     <a class="btn-ghost" routerLink="/bookings">Back to bookings</a>
   </header>
 
@@ -102,7 +102,10 @@
           </table>
         </div>
       } @else {
-        <p class="muted">No payments yet.</p>
+        <div class="empty-state">
+      <app-icon name="inbox" />
+      <strong>No payments yet</strong>
+    </div>
       }
 
       <form (ngSubmit)="recordPayment()">

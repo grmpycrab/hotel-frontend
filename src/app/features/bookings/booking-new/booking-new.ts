@@ -9,6 +9,7 @@ import { NewBooking, BookingsService } from '../../../core/services/bookings.ser
 import { GuestsService } from '../../../core/services/guests.service';
 import { RoomsService } from '../../../core/services/rooms.service';
 import { apiErrorMessage, apiFieldErrors } from '../../../core/utils/api-error';
+import { IconComponent } from '../../../shared/components/icon/icon.component';
 
 /**
  * Two steps: search availability for the dates, then pick one or more rooms
@@ -18,7 +19,7 @@ import { apiErrorMessage, apiFieldErrors } from '../../../core/utils/api-error';
  */
 @Component({
   selector: 'app-booking-new',
-  imports: [CurrencyPipe, FormsModule, RouterLink],
+  imports: [CurrencyPipe, FormsModule, RouterLink, IconComponent],
   templateUrl: './booking-new.html',
 })
 export class BookingNew implements OnInit {
