@@ -110,7 +110,7 @@ h1 {
   margin: 0 auto 1.5rem;
   border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--hotel-accent) 80%, #fff), var(--hotel-accent));
-  color: #10242b;
+  color: var(--on-accent);
   font-size: 2.2rem;
   box-shadow: 0 0 0 6px color-mix(in srgb, var(--hotel-accent) 25%, transparent);
 }
@@ -201,14 +201,14 @@ form {
   padding: 0.95rem 1rem;
   border: none;
   border-radius: 10px;
-  background: var(--hotel-primary);
-  color: var(--hotel-background);
+  background: var(--hotel-accent);
+  color: var(--on-accent);
   font: inherit;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   cursor: pointer;
-  box-shadow: 0 10px 24px color-mix(in srgb, var(--hotel-primary) 30%, transparent);
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--hotel-accent) 30%, transparent);
 }
 
 .submit:disabled {

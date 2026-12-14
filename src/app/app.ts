@@ -7,6 +7,7 @@ import { filter, map } from 'rxjs';
 import { Role } from './core/models/api.models';
 import { AuthService } from './core/services/auth.service';
 import { IconComponent, IconName } from './shared/components/icon/icon.component';
+import { RoleSwitcher } from './shared/components/role-switcher/role-switcher';
 import { ThemeService } from './shared/theme/theme.service';
 
 interface NavLink {
@@ -42,7 +43,7 @@ const BARE_PAGES = ['/login', '/forgot-password', '/hotels', '/change-password']
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, IconComponent],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, IconComponent, RoleSwitcher],
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })

@@ -26,7 +26,9 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
   return next(req).pipe(
     catchError((error: unknown) => {
       if (error instanceof HttpErrorResponse && isApiRequest && !isLoginRequest) {
-        if (error.status === 403) {
+        // Role preview is read-only: let the screen show that message instead.
+        const previewBlocked = error.error?.errors?.preview !== undefined;
+        if (error.status === 403 && !previewBlocked) {
           void router.navigate(['/forbidden'], { skipLocationChange: true });
         } else if (error.status === 0 || error.status >= 500) {
           void router.navigate(['/server-error'], { skipLocationChange: true });

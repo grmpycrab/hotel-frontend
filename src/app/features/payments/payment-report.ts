@@ -7,6 +7,7 @@ import { PaymentReport as Report } from '../../core/models/api.models';
 import { PaymentsService } from '../../core/services/payments.service';
 import { apiErrorMessage, apiFieldErrors } from '../../core/utils/api-error';
 import { IconComponent } from '../../shared/components/icon/icon.component';
+import { isoDate } from '../../core/utils/dates';
 
 /** accounting / hotel_admin: payments and refunds received in a date range. */
 @Component({
@@ -43,10 +44,6 @@ export class PaymentReport implements OnInit {
       },
     });
   }
-}
-
-function isoDate(d: Date): string {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
 function firstOfMonth(): string {

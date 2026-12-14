@@ -23,7 +23,8 @@ export class Login {
   });
 
   protected readonly submitting = signal(false);
-  protected readonly error = signal<string | null>(null);
+  /** Starts with the reason the API ended the previous session, if any. */
+  protected readonly error = signal<string | null>(this.route.snapshot.queryParamMap.get('reason'));
   protected readonly showPassword = signal(false);
 
   protected submit(): void {

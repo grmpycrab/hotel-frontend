@@ -35,7 +35,15 @@ describe('errorInterceptor', () => {
     expect(navigate).toHaveBeenCalledWith(['/forbidden'], { skipLocationChange: true });
   });
 
-  it('shows the 500 page on server errors', () => {
+  it('leaves the read-only role-preview 403 to the screen', () => {
+    http.post('/api/bookings', {}).subscribe({ error: () => undefined });
+    httpMock
+      .expectOne('/api/bookings')
+      .flush({ message: 'Preview mode is read-only', errors: { preview: 'read-only' } }, { status: 403, statusText: 'x' });
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
+    it('shows the 500 page on server errors', () => {
     fail('/api/rooms', 503);
     expect(navigate).toHaveBeenCalledWith(['/server-error'], { skipLocationChange: true });
   });

@@ -36,7 +36,9 @@ export const jwtInterceptor: HttpInterceptorFn = (req, next) => {
         isApiRequest &&
         !isLoginRequest
       ) {
-        auth.logout({ redirect: true, returnUrl: router.url });
+        // Tell them why (deactivated account, suspended hotel, password changed, expired).
+        const reason = typeof error.error?.message === 'string' ? error.error.message : undefined;
+        auth.logout({ redirect: true, returnUrl: router.url, reason });
       }
 
       return throwError(() => error);

@@ -28,8 +28,8 @@ h2 {
   padding: 0.7rem 1.2rem;
   border: 0;
   border-radius: 999px;
-  background: var(--hotel-primary);
-  color: var(--hotel-background);
+  background: var(--hotel-accent);
+  color: var(--on-accent);
   font: inherit;
   font-weight: 600;
   text-decoration: none;
@@ -51,7 +51,7 @@ h2 {
 }
 
 .error {
-  color: #b42318;
+  color: var(--danger-text);
   font-weight: 600;
 }
 

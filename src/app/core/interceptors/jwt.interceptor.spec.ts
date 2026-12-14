@@ -70,7 +70,9 @@ describe('jwtInterceptor', () => {
 
     expect(auth.isAuthenticated()).toBe(false);
     expect(localStorage.getItem('hotel-auth')).toBeNull();
-    expect(navigate).toHaveBeenCalledWith(['/login'], expect.anything());
+    expect(navigate).toHaveBeenCalledWith(['/login'], {
+      queryParams: expect.objectContaining({ reason: 'Token expired' }),
+    });
   });
 
   it('leaves the session alone when login itself returns 401', () => {

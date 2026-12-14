@@ -62,7 +62,7 @@
   height: 2.4rem;
   border-radius: 12px;
   background: var(--hotel-accent);
-  color: #10242b;
+  color: #ffffff;
   font-size: 1.2rem;
 }
 
@@ -72,7 +72,7 @@
   letter-spacing: -0.01em;
 
   b {
-    color: var(--accent-text);
+    color: var(--sidebar-accent);
   }
 }
 
@@ -110,7 +110,7 @@ nav {
 
   a.active {
     background: var(--sidebar-active);
-    color: var(--accent-text);
+    color: var(--sidebar-accent);
     font-weight: 600;
   }
 
@@ -122,7 +122,7 @@ nav {
     bottom: 0.5rem;
     width: 3px;
     border-radius: 0 3px 3px 0;
-    background: var(--hotel-accent);
+    background: var(--sidebar-accent);
   }
 }
 
@@ -284,8 +284,8 @@ nav {
   margin-top: 0.35rem;
   padding: 0.1rem 0.55rem;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--hotel-accent) 20%, transparent);
-  color: var(--text) !important;
+  background: color-mix(in srgb, var(--hotel-accent) 14%, transparent);
+  color: var(--accent-text) !important;
   font-weight: 600;
 }
 

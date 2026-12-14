@@ -34,7 +34,7 @@
     <div class="form-card">
       <div class="seal" aria-hidden="true"><app-icon name="building" /></div>
       <h2>Sign in</h2>
-      <p class="hint">Staff: use your login ID (e.g. SEA-FD-001). Guests: use your email.</p>
+      <p class="hint">Welcome back. Enter your details to continue.</p>
 
       <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
         <div class="float-field" [class.invalid]="form.controls.login.touched && form.controls.login.invalid">

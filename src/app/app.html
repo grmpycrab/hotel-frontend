@@ -37,6 +37,9 @@
         <span class="page-title">{{ pageTitle() }}</span>
 
         <div class="topbar-right">
+          @if (user()?.can_preview) {
+            <app-role-switcher />
+          }
           <button
             type="button"
             class="icon-btn"

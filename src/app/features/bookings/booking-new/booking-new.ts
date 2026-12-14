@@ -10,6 +10,7 @@ import { GuestsService } from '../../../core/services/guests.service';
 import { RoomsService } from '../../../core/services/rooms.service';
 import { apiErrorMessage, apiFieldErrors } from '../../../core/utils/api-error';
 import { IconComponent } from '../../../shared/components/icon/icon.component';
+import { isoDate } from '../../../core/utils/dates';
 
 /**
  * Two steps: search availability for the dates, then pick one or more rooms
@@ -141,5 +142,5 @@ export class BookingNew implements OnInit {
 function tomorrow(offset: number): string {
   const d = new Date();
   d.setDate(d.getDate() + 1 + offset);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  return isoDate(d);
 }

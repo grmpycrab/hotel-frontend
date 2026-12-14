@@ -1,0 +1,28 @@
+<div class="role-switcher" [class.active]="previewing()">
+  <app-icon name="eye" />
+  <label class="sr-only" for="view-as">View as</label>
+  <select
+    id="view-as"
+    [value]="current()"
+    [disabled]="switching() || !options()"
+    [title]="previewing() ? 'Read-only preview. Choose Super admin to return.' : 'Preview the app as another role'"
+    (change)="choose($any($event.target).value)"
+  >
+    <option value="super_admin">{{ previewing() ? 'Super admin (exit preview)' : 'View as: Super admin' }}</option>
+    @if (options(); as o) {
+      @for (h of o.hotels; track h.id) {
+        <optgroup [label]="h.name + ' (' + h.code + ')'">
+          @for (r of o.roles; track r) {
+            <option [value]="r + '@' + h.id">{{ labels[r] }} · {{ h.code }}</option>
+          }
+        </optgroup>
+      }
+    }
+  </select>
+  @if (previewing()) {
+    <span class="badge">Preview · read-only</span>
+  }
+  @if (error(); as message) {
+    <span class="switch-error" role="alert">{{ message }}</span>
+  }
+</div>

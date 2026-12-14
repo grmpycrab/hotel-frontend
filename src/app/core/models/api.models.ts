@@ -29,6 +29,21 @@ export interface AuthUser {
   hotel_id: number | null;
   /** Set on new or reset accounts: every screen is blocked until the password is changed. */
   must_change_password: boolean;
+  /** super_admin with role preview enabled: shows the "View as" picker */
+  can_preview?: boolean;
+  /** Set while a super_admin previews another role; role/hotel_id above are the previewed ones. */
+  previewing?: PreviewTarget | null;
+}
+
+export interface PreviewTarget {
+  role: Exclude<Role, 'super_admin'>;
+  hotel_id: number;
+  hotel_name: string;
+}
+
+export interface PreviewOptions {
+  roles: PreviewTarget['role'][];
+  hotels: { id: number; name: string; code: string }[];
 }
 
 export interface LoginResult {

@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { map, Observable, tap } from 'rxjs';
 
 import { API_BASE_URL } from '../config/api.config';
-import { ApiResponse, AuthUser, LoginResult, Role } from '../models/api.models';
+import { ApiResponse, AuthUser, LoginResult, PreviewOptions, PreviewTarget, Role } from '../models/api.models';
 
 const STORAGE_KEY = 'hotel-auth';
 
@@ -62,6 +62,20 @@ export class AuthService {
       .pipe(map((res) => res.message));
   }
 
+  /** super_admin "View as": roles and hotels that can be previewed. */
+  previewOptions(): Observable<PreviewOptions> {
+    return this.http
+      .get<ApiResponse<PreviewOptions>>(`${this.apiUrl}/auth/view-as`)
+      .pipe(map((res) => res.data));
+  }
+
+  /** Switches the session to a read-only preview of `role` at `hotelId`, or back with 'super_admin'. */
+  viewAs(role: PreviewTarget['role'] | 'super_admin', hotelId?: number): Observable<AuthUser> {
+    return this.startSession(
+      this.http.post<ApiResponse<LoginResult>>(`${this.apiUrl}/auth/view-as`, { role, hotel_id: hotelId }),
+    );
+  }
+
   private startSession(request: Observable<ApiResponse<LoginResult>>): Observable<AuthUser> {
     return request.pipe(
       map((res) => res.data),
@@ -71,11 +85,12 @@ export class AuthService {
   }
 
   /** Clear the session; optionally send the user to the login page. */
-  logout(options: { redirect?: boolean; returnUrl?: string } = {}): void {
+  /** `reason` is shown on the login page (e.g. "Account deactivated."). */
+  logout(options: { redirect?: boolean; returnUrl?: string; reason?: string } = {}): void {
     this.setSession(null);
 
     if (options.redirect) {
-      const queryParams = options.returnUrl ? { returnUrl: options.returnUrl } : undefined;
+      const queryParams = { returnUrl: options.returnUrl || undefined, reason: options.reason || undefined };
       void this.router.navigate(['/login'], { queryParams });
     }
   }

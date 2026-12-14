@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { map, Observable } from 'rxjs';
+import { forkJoin, map, Observable, of, switchMap } from 'rxjs';
 
 import { API_BASE_URL } from '../config/api.config';
 import {
@@ -54,6 +54,19 @@ export type BookingAction = 'cancel' | 'confirm' | 'check-in' | 'check-out' | 'n
 export class BookingsService {
   private readonly http = inject(HttpClient);
   private readonly url = `${inject(API_BASE_URL)}/bookings`;
+
+  /** Every matching booking: fetches the remaining pages (100 each) in parallel. */
+  listAll(query: Omit<BookingQuery, 'page' | 'per_page'> = {}): Observable<Booking[]> {
+    const perPage = 100;
+    return this.list({ ...query, per_page: perPage }).pipe(
+      switchMap((first) => {
+        const pages = Math.ceil(first.pagination.total / perPage);
+        if (pages <= 1) return of(first.items);
+        const rest = Array.from({ length: pages - 1 }, (_, i) => this.list({ ...query, page: i + 2, per_page: perPage }));
+        return forkJoin(rest).pipe(map((more) => first.items.concat(...more.map((p) => p.items))));
+      }),
+    );
+  }
 
   list(query: BookingQuery = {}): Observable<Paginated<Booking>> {
     return this.http

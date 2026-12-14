@@ -8,6 +8,7 @@ import { BookingsService } from '../../core/services/bookings.service';
 import { PaymentsService } from '../../core/services/payments.service';
 import { apiErrorMessage } from '../../core/utils/api-error';
 import { IconComponent, IconName } from '../../shared/components/icon/icon.component';
+import { isoDate } from '../../core/utils/dates';
 
 interface Stat {
   label: string;
@@ -67,7 +68,8 @@ export class Dashboard implements OnInit {
     this.todays().filter((b) => b.check_out === this.today && b.status === 'checked_in'),
   );
   protected readonly inHouse = computed(() => this.todays().filter((b) => b.status === 'checked_in'));
-  protected readonly pending = computed(() => this.todays().filter((b) => b.status === 'pending'));
+  /** All pending bookings not yet past check-out, not only today's (API total). */
+  protected readonly pendingTotal = signal(0);
 
   protected readonly stats = computed<Stat[]>(() => {
     const stats: Stat[] = [];
@@ -76,7 +78,7 @@ export class Dashboard implements OnInit {
         { label: 'Arrivals today', value: this.arrivals().length, hint: 'Waiting to check in', icon: 'arrowIn', link: '/bookings' },
         { label: 'Departures today', value: this.departures().length, hint: 'Due to check out', icon: 'arrowOut', link: '/bookings' },
         { label: 'In-house', value: this.inHouse().length, hint: 'Guests checked in', icon: 'bed', link: '/bookings' },
-        { label: 'Pending', value: this.pending().length, hint: 'Need confirmation', icon: 'clock', link: '/bookings' },
+        { label: 'Pending', value: this.pendingTotal(), hint: 'Need confirmation', icon: 'clock', link: '/bookings' },
       );
     }
     const report = this.report();
@@ -97,11 +99,18 @@ export class Dashboard implements OnInit {
     };
 
     if (this.isStaff) {
-      pendingCalls++;
+      pendingCalls += 2;
       // Stays overlapping yesterday..today = in-house + today's arrivals and departures.
-      this.bookings.list({ from: isoDate(addDays(this.now, -1)), to: this.today, per_page: 100 }).subscribe({
+      this.bookings.listAll({ from: isoDate(addDays(this.now, -1)), to: this.today }).subscribe({
+        next: (items) => {
+          this.todays.set(items.filter((b) => ACTIVE.includes(b.status)));
+          done();
+        },
+        error: fail,
+      });
+      this.bookings.list({ status: 'pending', from: this.today, per_page: 1 }).subscribe({
         next: (page) => {
-          this.todays.set(page.items.filter((b) => ACTIVE.includes(b.status)));
+          this.pendingTotal.set(page.pagination.total);
           done();
         },
         error: fail,
@@ -143,8 +152,4 @@ function addDays(d: Date, days: number): Date {
   const copy = new Date(d);
   copy.setDate(copy.getDate() + days);
   return copy;
-}
-
-function isoDate(d: Date): string {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }

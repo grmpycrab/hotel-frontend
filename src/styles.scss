@@ -8,61 +8,74 @@
  */
 
 :root {
-  --hotel-primary: #10242b;
-  --hotel-secondary: #16323a;
-  --hotel-accent: #c9a34e;
-  --hotel-background: #f3efe4;
-  --hotel-background-accent: #9fb4b8;
+  /* Slate + indigo palette (ThemeService overrides --hotel-* per mode) */
+  --hotel-primary: #0f172a;
+  --hotel-secondary: #334155;
+  --hotel-accent: #4f46e5;
+  --hotel-background: #f8fafc;
+  --hotel-background-accent: #94a3b8;
 
   --surface: #ffffff;
-  --surface-muted: color-mix(in srgb, var(--hotel-background) 55%, #ffffff);
+  --surface-muted: #f1f5f9;
   --text: var(--hotel-primary);
-  --text-muted: color-mix(in srgb, var(--hotel-primary) 60%, transparent);
-  --border: color-mix(in srgb, var(--hotel-primary) 10%, transparent);
-  --shadow: 0 1px 2px rgba(16, 36, 43, 0.04), 0 8px 24px rgba(16, 36, 43, 0.06);
+  --text-muted: #64748b;
+  --border: #e2e8f0;
+  --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.06);
   --radius: 14px;
 
-  /* Sidebar and dashboard greeting card: light here, dark in [data-theme='dark'] */
-  --sidebar-bg: var(--surface);
-  --sidebar-fg: var(--hotel-primary);
-  --sidebar-border: var(--border);
-  /* hover/active wash on nav links and translucent panels on the hero */
-  --sidebar-hover: color-mix(in srgb, var(--hotel-primary) 5%, transparent);
-  --sidebar-active: color-mix(in srgb, var(--hotel-accent) 14%, transparent);
-  /* accent text readable on the light background (plain gold is too faint on white) */
-  --accent-text: color-mix(in srgb, var(--hotel-accent) 62%, var(--hotel-primary));
+  /* Filled accent (buttons, badges): hover shade and the text on top of it */
+  --accent-hover: #4338ca;
+  --on-accent: #ffffff;
+  /* accent used as text on the page background */
+  --accent-text: var(--hotel-accent);
+
+  /* Dark slate sidebar in both modes; greeting card light here, dark in [data-theme='dark'] */
+  --sidebar-bg: #0f172a;
+  --sidebar-fg: #e2e8f0;
+  --sidebar-border: transparent;
+  --sidebar-hover: rgba(255, 255, 255, 0.06);
+  --sidebar-active: rgba(129, 140, 248, 0.16);
+  /* accent on the dark sidebar (plain indigo is too dark there) */
+  --sidebar-accent: #a5b4fc;
   --hero-from: var(--surface);
-  --hero-to: color-mix(in srgb, var(--hotel-background-accent) 28%, var(--surface));
+  --hero-to: #eef2ff;
   --hero-fg: var(--hotel-primary);
   --hero-border: var(--border);
-  --hero-panel: color-mix(in srgb, var(--hotel-primary) 4%, transparent);
+  --hero-panel: color-mix(in srgb, var(--hotel-accent) 6%, transparent);
   --hero-panel-border: var(--border);
+  --hero-accent: var(--accent-text);
 
-  --danger: #b42318;
-  --success: #067647;
+  /* Status colours fill tints; the *-text shades keep text readable (4.5:1) */
+  --success: #10b981;
+  --success-text: #047857;
+  --warning: #f97316;
+  --warning-text: #c2410c;
+  --danger: #ef4444;
+  --danger-text: #b91c1c;
 
   color-scheme: light;
 }
 
 [data-theme='dark'] {
-  --surface: #15262b;
-  --surface-muted: #1a2e34;
-  --border: color-mix(in srgb, var(--hotel-primary) 12%, transparent);
+  --surface: #1e293b;
+  --surface-muted: #273449;
+  --text-muted: #94a3b8;
+  --border: #334155;
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.25);
-  --sidebar-bg: #0a1417;
-  --sidebar-fg: #e6f0f2;
-  --sidebar-border: transparent;
-  --sidebar-hover: rgba(255, 255, 255, 0.06);
-  --sidebar-active: rgba(255, 255, 255, 0.09);
-  --accent-text: var(--hotel-accent);
-  --hero-from: #102a31;
-  --hero-to: #1d4752;
-  --hero-fg: #f3efe4;
+  --accent-hover: #a5b4fc;
+  --on-accent: #0f172a;
+  --sidebar-bg: #020617;
+  --sidebar-border: #1e293b;
+  --hero-from: #1e1b4b;
+  --hero-to: #312e81;
+  --hero-fg: #f1f5f9;
   --hero-border: transparent;
   --hero-panel: rgba(255, 255, 255, 0.08);
-  --hero-panel-border: rgba(255, 255, 255, 0.22);
-  --danger: #f97066;
-  --success: #47cd89;
+  --hero-panel-border: rgba(255, 255, 255, 0.18);
+  --hero-accent: #c7d2fe;
+  --success-text: #34d399;
+  --warning-text: #fb923c;
+  --danger-text: #f87171;
 
   color-scheme: dark;
 }
@@ -180,7 +193,7 @@ h4 {
   padding: 0.65rem 0.9rem;
   border-radius: 10px;
   background: color-mix(in srgb, var(--danger) 10%, transparent);
-  color: var(--danger);
+  color: var(--danger-text);
   font-weight: 600;
 }
 
@@ -188,12 +201,12 @@ h4 {
   padding: 0.65rem 0.9rem;
   border-radius: 10px;
   background: color-mix(in srgb, var(--success) 10%, transparent);
-  color: var(--success);
+  color: var(--success-text);
   font-weight: 600;
 }
 
 .field-error {
-  color: var(--danger);
+  color: var(--danger-text);
   font-size: 0.82rem;
   font-weight: 400;
 }
@@ -291,12 +304,13 @@ table.data {
 
 .status:is([data-status='checked_in'], [data-status='confirmed'], [data-status='active'], [data-status='available']) {
   background: color-mix(in srgb, var(--success) 12%, transparent);
-  color: var(--success);
+  color: var(--success-text);
   border-color: transparent;
 }
 
 .status:is([data-status='pending'], [data-status='maintenance'], [data-status='trial']) {
-  background: color-mix(in srgb, var(--hotel-accent) 18%, transparent);
+  background: color-mix(in srgb, var(--warning) 14%, transparent);
+  color: var(--warning-text);
   border-color: transparent;
 }
 
@@ -319,12 +333,12 @@ table.data {
 .btn {
   border: 1px solid transparent;
   background: var(--hotel-accent);
-  color: #10242b;
+  color: var(--on-accent);
   box-shadow: 0 4px 14px color-mix(in srgb, var(--hotel-accent) 35%, transparent);
 }
 
 .btn:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--hotel-accent) 88%, #000);
+  background: var(--accent-hover);
 }
 
 .btn-ghost {
@@ -385,7 +399,7 @@ table.data {
 :is(.field, .toolbar) :is(input:not([type='checkbox'], [type='radio']), select, textarea) {
   padding: 0.6rem 0.75rem;
   border-radius: 10px;
-  border: 1px solid color-mix(in srgb, var(--hotel-primary) 18%, transparent);
+  border: 1px solid color-mix(in srgb, var(--hotel-primary) 22%, transparent);
   background: var(--surface);
   color: var(--text);
   font: inherit;
