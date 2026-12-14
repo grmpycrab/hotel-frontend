@@ -29,7 +29,7 @@
   /* accent used as text on the page background */
   --accent-text: var(--hotel-accent);
 
-  /* Dark slate sidebar in both modes; greeting card light here, dark in [data-theme='dark'] */
+  /* Dark slate sidebar in both modes */
   --sidebar-bg: #0f172a;
   --sidebar-fg: #e2e8f0;
   --sidebar-border: transparent;
@@ -37,13 +37,6 @@
   --sidebar-active: rgba(129, 140, 248, 0.16);
   /* accent on the dark sidebar (plain indigo is too dark there) */
   --sidebar-accent: #a5b4fc;
-  --hero-from: var(--surface);
-  --hero-to: #eef2ff;
-  --hero-fg: var(--hotel-primary);
-  --hero-border: var(--border);
-  --hero-panel: color-mix(in srgb, var(--hotel-accent) 6%, transparent);
-  --hero-panel-border: var(--border);
-  --hero-accent: var(--accent-text);
 
   /* Status colours fill tints; the *-text shades keep text readable (4.5:1) */
   --success: #10b981;
@@ -66,13 +59,6 @@
   --on-accent: #0f172a;
   --sidebar-bg: #020617;
   --sidebar-border: #1e293b;
-  --hero-from: #1e1b4b;
-  --hero-to: #312e81;
-  --hero-fg: #f1f5f9;
-  --hero-border: transparent;
-  --hero-panel: rgba(255, 255, 255, 0.08);
-  --hero-panel-border: rgba(255, 255, 255, 0.18);
-  --hero-accent: #c7d2fe;
   --success-text: #34d399;
   --warning-text: #fb923c;
   --danger-text: #f87171;

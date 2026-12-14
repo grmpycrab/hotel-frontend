@@ -1,150 +1,126 @@
-<section class="hero">
-  <div class="hero-icon" aria-hidden="true"><app-icon name="home" /></div>
-  <div class="hero-text">
-    <p class="eyebrow">{{ greeting }}@if (roleLabel) {, {{ roleLabel }}}</p>
-    <h1>{{ user()?.name }}</h1>
-    <p class="hero-date"><app-icon name="calendar" /> {{ now | date: 'EEEE, MMMM d, y' }}</p>
+<header class="greet">
+  <div>
+    <h1>{{ greeting }}@if (firstName()) {, {{ firstName() }}}</h1>
+    <p class="muted">
+      {{ now | date: 'EEE, MMM d' }}
+      @if (summary()) { · {{ summary() }} }
+    </p>
   </div>
-  <div class="hero-quote">
-    @if (isGuest) {
-      Plan your next stay and manage your bookings in one place.
-    } @else {
-      Every warm welcome starts with a well-prepared front desk.
-    }
-  </div>
-</section>
+  @if (isStaff) {
+    <a class="btn" routerLink="/bookings/new"><app-icon name="plus" /> New booking</a>
+  } @else if (isGuest) {
+    <a class="btn" routerLink="/bookings/new"><app-icon name="plus" /> Book a stay</a>
+  }
+</header>
 
 @if (error(); as message) {
   <p class="error" role="alert">{{ message }}</p>
 }
 
-@if (stats().length) {
-  <div class="stats">
-    @for (s of stats(); track s.label) {
-      <a class="stat" [routerLink]="s.link">
-        <span class="stat-icon" aria-hidden="true"><app-icon [name]="s.icon" /></span>
-        <span class="stat-body">
-          <strong>
-            @if (s.icon === 'wallet') {
-              {{ s.value | currency: 'PHP' : 'symbol-narrow' }}
-            } @else {
-              {{ loading() ? '—' : s.value }}
-            }
-          </strong>
-          <span class="stat-label">{{ s.label }}</span>
-          <span class="stat-hint">{{ s.hint }}</span>
-        </span>
-        <app-icon name="chevronRight" class="stat-go" />
-      </a>
+@if (isStaff || isFinance) {
+  <div class="kpis">
+    @if (loading()) {
+      @for (i of [0, 1, 2, 3]; track i) {
+        <div class="kpi skeleton" [style.--i]="i" aria-hidden="true">
+          <span class="bone w40"></span><span class="bone w25 tall"></span><span class="bone w60"></span>
+        </div>
+      }
+    } @else {
+      @for (k of kpis(); track k.label; let i = $index) {
+        <a class="kpi" [class.alert]="k.alert" [routerLink]="k.link" [style.--i]="i">
+          <span class="kpi-head">
+            <span class="kpi-label">{{ k.label }}</span>
+            <span class="kpi-icon" aria-hidden="true"><app-icon [name]="k.icon" /></span>
+          </span>
+          <strong class="kpi-value" [appCountUp]="k.value" [countUpFormat]="k.format ?? plain"></strong>
+          <span class="kpi-detail">{{ k.detail }}</span>
+          @if (k.progress !== undefined) {
+            <span class="bar" role="progressbar" [attr.aria-valuenow]="k.progress * 100 | number: '1.0-0'" aria-valuemin="0" aria-valuemax="100" [attr.aria-label]="k.label">
+              <span [style.width.%]="k.progress * 100"></span>
+            </span>
+          }
+        </a>
+      }
     }
   </div>
 }
 
 @if (isStaff) {
-  <section class="panel">
+  <section class="panel rise" style="--i: 4">
     <header class="page-header">
-      <h2><app-icon name="arrowIn" /> Today's arrivals</h2>
-      <span class="count-badge">{{ arrivals().length }} booking{{ arrivals().length === 1 ? '' : 's' }}</span>
+      <h2><app-icon name="building" /> Room status</h2>
+      <a class="btn-ghost" routerLink="/rooms">All rooms</a>
     </header>
     @if (loading()) {
-      <p class="muted">Loading…</p>
-    } @else if (arrivals().length) {
-      <ng-container *ngTemplateOutlet="bookingTable; context: { $implicit: arrivals() }" />
-    } @else {
-      <div class="empty-state">
-        <app-icon name="calendar" />
-        <strong>No arrivals today</strong>
-        <span>New check-ins for today will appear here.</span>
+      <div class="board-skeleton" aria-hidden="true">
+        @for (i of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]; track i) { <span class="bone"></span> }
       </div>
+    } @else {
+      <app-room-board [rooms]="rooms()" [bookings]="todays()" [today]="today" />
     }
   </section>
 
-  <section class="panel">
-    <header class="page-header">
-      <h2><app-icon name="arrowOut" /> Today's departures</h2>
-      <span class="count-badge">{{ departures().length }} booking{{ departures().length === 1 ? '' : 's' }}</span>
-    </header>
-    @if (loading()) {
-      <p class="muted">Loading…</p>
-    } @else if (departures().length) {
-      <ng-container *ngTemplateOutlet="bookingTable; context: { $implicit: departures() }" />
-    } @else {
-      <div class="empty-state">
-        <app-icon name="inbox" />
-        <strong>No departures today</strong>
-        <span>Guests due to check out today will appear here.</span>
-      </div>
-    }
-  </section>
+  <div class="columns">
+    <section class="panel rise" style="--i: 5">
+      <header class="page-header">
+        <h2><app-icon name="arrowIn" /> Arrivals to check in</h2>
+        <span class="count-badge">{{ arrivals().length }}</span>
+      </header>
+      @if (loading()) {
+        <p class="muted">Loading…</p>
+      } @else if (arrivals().length) {
+        <ng-container *ngTemplateOutlet="guestList; context: { $implicit: arrivals() }" />
+      } @else {
+        <p class="empty-line"><app-icon name="calendar" /> No more arrivals today.
+          <a routerLink="/bookings/new">Create a booking</a></p>
+      }
+    </section>
+
+    <section class="panel rise" style="--i: 6">
+      <header class="page-header">
+        <h2><app-icon name="arrowOut" /> Departures to check out</h2>
+        <span class="count-badge">{{ departures().length }}</span>
+      </header>
+      @if (loading()) {
+        <p class="muted">Loading…</p>
+      } @else if (departures().length) {
+        <ng-container *ngTemplateOutlet="guestList; context: { $implicit: departures() }" />
+      } @else {
+        <p class="empty-line"><app-icon name="inbox" /> No more departures today.</p>
+      }
+    </section>
+  </div>
 }
 
 @if (isGuest) {
-  <section class="panel">
+  <section class="panel rise">
     <header class="page-header">
       <h2><app-icon name="calendar" /> My upcoming stays</h2>
-      <a class="btn" routerLink="/bookings/new"><app-icon name="plus" /> Book a stay</a>
     </header>
     @if (loading()) {
       <p class="muted">Loading…</p>
     } @else if (upcoming().length) {
-      <ng-container *ngTemplateOutlet="bookingTable; context: { $implicit: upcoming() }" />
+      <ng-container *ngTemplateOutlet="guestList; context: { $implicit: upcoming() }" />
     } @else {
-      <div class="empty-state">
-        <app-icon name="calendar" />
-        <strong>No upcoming stays</strong>
-        <span>Your next booking will show up here.</span>
-      </div>
+      <p class="empty-line"><app-icon name="calendar" /> No upcoming stays.
+        <a routerLink="/bookings/new">Book a stay</a></p>
     }
   </section>
 }
 
-@if (isFinance && report(); as r) {
-  <section class="panel">
-    <header class="page-header">
-      <h2><app-icon name="wallet" /> Today's payments</h2>
-      <a class="btn-ghost" routerLink="/payments">Full report</a>
-    </header>
-    @if (r.items.length) {
-      <dl class="summary">
-        <div><dt>Received</dt><dd>{{ r.totals.received | currency: 'PHP' : 'symbol-narrow' }}</dd></div>
-        <div><dt>Refunded</dt><dd>{{ r.totals.refunded | currency: 'PHP' : 'symbol-narrow' }}</dd></div>
-        <div><dt>Net</dt><dd>{{ r.totals.net | currency: 'PHP' : 'symbol-narrow' }}</dd></div>
-      </dl>
-    } @else {
-      <div class="empty-state">
-        <app-icon name="wallet" />
-        <strong>No payments yet today</strong>
-        <span>Payments and refunds recorded today will be totalled here.</span>
-      </div>
+<ng-template #guestList let-list>
+  <ul class="guest-list">
+    @for (b of list; track b.id) {
+      <li>
+        <a [routerLink]="['/bookings', b.id]">
+          @if (!isGuest) { <span class="avatar" aria-hidden="true">{{ initials(b.guest_name) }}</span> }
+          <span class="who">
+            <strong>{{ isGuest ? 'Booking #' + b.id : b.guest_name }}</strong>
+            <span class="muted">Room {{ roomNumbers(b) }} · {{ b.check_in | date: 'MMM d' }} – {{ b.check_out | date: 'MMM d' }}</span>
+          </span>
+          <span class="status" [attr.data-status]="b.status">{{ b.status.replace('_', ' ') }}</span>
+        </a>
+      </li>
     }
-  </section>
-}
-
-<ng-template #bookingTable let-list>
-  <div class="table-wrap">
-    <table class="data">
-      <thead>
-        <tr>
-          <th scope="col">#</th>
-          @if (!isGuest) { <th scope="col">Guest</th> }
-          <th scope="col">Rooms</th>
-          <th scope="col">Check-in</th>
-          <th scope="col">Check-out</th>
-          <th scope="col">Status</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (b of list; track b.id) {
-          <tr>
-            <td><a [routerLink]="['/bookings', b.id]">{{ b.id }}</a></td>
-            @if (!isGuest) { <td>{{ b.guest_name }}</td> }
-            <td>{{ roomNumbers(b) }}</td>
-            <td>{{ b.check_in | date: 'mediumDate' }}</td>
-            <td>{{ b.check_out | date: 'mediumDate' }}</td>
-            <td><span class="status" [attr.data-status]="b.status">{{ b.status.replace('_', ' ') }}</span></td>
-          </tr>
-        }
-      </tbody>
-    </table>
-  </div>
+  </ul>
 </ng-template>
