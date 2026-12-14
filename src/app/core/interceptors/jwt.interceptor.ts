@@ -11,7 +11,7 @@ import { AuthService } from '../services/auth.service';
  * third-party URLs), and signs the user out when the API answers 401
  * (expired/invalid token), sending them to /login and back afterwards.
  *
- * 403/500 handling (error pages) is README item 5 and lives elsewhere.
+ * 403/500 handling (error pages) lives in error.interceptor.ts.
  */
 export const jwtInterceptor: HttpInterceptorFn = (req, next) => {
   const auth = inject(AuthService);

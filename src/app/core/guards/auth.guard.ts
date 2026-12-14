@@ -21,8 +21,7 @@ export const authGuard: CanActivateFn = (route, state) => {
 
   const roles = route.data['roles'] as Role[] | undefined;
   if (roles?.length && !auth.hasRole(...roles)) {
-    // TODO(README item 5): route to the 403 page once it's wired in.
-    return router.createUrlTree(['/']);
+    return router.createUrlTree(['/forbidden']);
   }
 
   return true;

@@ -1,0 +1,92 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+
+import { Role } from '../../../core/models/api.models';
+import { BookingDetail } from './booking-detail';
+
+const booking = {
+  id: 5, hotel_id: 1, guest_id: 1, booked_by: 3,
+  check_in: '2027-01-05', check_out: '2027-01-07', adults: 2, children: 0,
+  status: 'pending', total_price: '5000.00', notes: null, created_at: '', updated_at: '',
+  rooms: [{ room_id: 1, room_number: '101', room_type_id: 1, room_type_name: 'Standard', price: '5000.00' }],
+};
+
+function signInAs(role: Role): void {
+  localStorage.setItem(
+    'hotel-auth',
+    JSON.stringify({
+      token: 'x.y.z',
+      expiresAt: Math.floor(Date.now() / 1000) + 3600,
+      user: { id: 3, name: 'Test', email: 't@x.test', role, hotel_id: 1 },
+    }),
+  );
+}
+
+describe('BookingDetail', () => {
+  let fixture: ComponentFixture<BookingDetail>;
+  let http: HttpTestingController;
+
+  async function render(role: Role): Promise<HTMLElement> {
+    localStorage.clear();
+    signInAs(role);
+    await TestBed.configureTestingModule({
+      imports: [BookingDetail],
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(BookingDetail);
+    fixture.componentRef.setInput('id', '5');
+    http = TestBed.inject(HttpTestingController);
+    fixture.detectChanges();
+    http.expectOne('/api/bookings/5').flush({ message: 'OK', data: booking });
+    return fixture.nativeElement as HTMLElement;
+  }
+
+  afterEach(() => {
+    http.verify();
+    localStorage.clear();
+  });
+
+  const buttons = (el: HTMLElement) => [...el.querySelectorAll('button')].map((b) => b.textContent?.trim());
+
+  it('offers front desk the status actions allowed from pending', async () => {
+    const el = await render('front_desk');
+    await fixture.whenStable();
+    expect(buttons(el)).toEqual(['Confirm', 'Check in', 'Mark no-show', 'Cancel booking']);
+  });
+
+  it('lets a guest only cancel', async () => {
+    const el = await render('guest');
+    await fixture.whenStable();
+    expect(buttons(el)).toEqual(['Cancel booking']);
+  });
+
+  it('confirms through the API and shows the new status', async () => {
+    const el = await render('front_desk');
+    await fixture.whenStable();
+
+    (el.querySelector('button') as HTMLButtonElement).click();
+    http.expectOne({ method: 'POST', url: '/api/bookings/5/confirm' }).flush({
+      message: 'Booking confirmed',
+      data: { ...booking, status: 'confirmed' },
+    });
+    await fixture.whenStable();
+
+    expect(el.textContent).toContain('Booking is now confirmed.');
+    expect(buttons(el)).not.toContain('Confirm');
+  });
+
+  it('shows payments to accounting, without status actions', async () => {
+    const el = await render('accounting');
+    http.expectOne('/api/bookings/5/payments').flush({
+      message: 'OK',
+      data: { items: [], total_price: '5000.00', net_paid: '1000.00', balance_due: '4000.00' },
+    });
+    await fixture.whenStable();
+
+    expect(el.textContent).toContain('Balance due');
+    expect(buttons(el)).toEqual(['Record deposit']);
+  });
+});

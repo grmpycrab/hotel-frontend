@@ -1,0 +1,55 @@
+.error-page {
+  max-width: 34rem;
+  margin: 4rem auto;
+  padding: 2.5rem 2rem;
+  text-align: center;
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--hotel-background-accent) 35%, var(--hotel-background));
+  color: var(--hotel-primary);
+}
+
+.art {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 1rem;
+  color: var(--hotel-accent);
+}
+
+.art :is(svg) {
+  width: 7rem;
+  height: 7rem;
+}
+
+.code {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--hotel-accent);
+}
+
+h2 {
+  margin: 0.4rem 0 0.6rem;
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+}
+
+.message {
+  margin: 0 0 1.6rem;
+  color: var(--hotel-secondary);
+  line-height: 1.5;
+}
+
+.cta {
+  display: inline-block;
+  padding: 0.7rem 1.3rem;
+  border-radius: 999px;
+  background: var(--hotel-primary);
+  color: var(--hotel-background);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.cta:focus-visible {
+  outline: 3px solid var(--hotel-accent);
+  outline-offset: 3px;
+}

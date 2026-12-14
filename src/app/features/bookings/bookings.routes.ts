@@ -1,8 +1,23 @@
 import { Routes } from '@angular/router';
 
+import { authGuard } from '../../core/guards/auth.guard';
+
 export const BOOKINGS_ROUTES: Routes = [
   {
     path: '',
+    title: 'Bookings',
     loadComponent: () => import('./booking-list/booking-list').then((m) => m.BookingList),
+  },
+  {
+    path: 'new',
+    title: 'New booking',
+    canActivate: [authGuard],
+    data: { roles: ['guest', 'front_desk', 'hotel_admin'] },
+    loadComponent: () => import('./booking-new/booking-new').then((m) => m.BookingNew),
+  },
+  {
+    path: ':id',
+    title: 'Booking',
+    loadComponent: () => import('./booking-detail/booking-detail').then((m) => m.BookingDetail),
   },
 ];

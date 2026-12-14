@@ -12,3 +12,12 @@ export const API_BASE_URL = new InjectionToken<string>('API_BASE_URL', {
   providedIn: 'root',
   factory: () => '/api',
 });
+
+/**
+ * Parent domain of the hotel subdomains. The directory hands a guest off to
+ * `https://{subdomain}.{PLATFORM_DOMAIN}`, where that hotel's own site lives.
+ */
+export const PLATFORM_DOMAIN = new InjectionToken<string>('PLATFORM_DOMAIN', {
+  providedIn: 'root',
+  factory: () => 'platform.com',
+});

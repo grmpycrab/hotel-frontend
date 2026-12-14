@@ -1,0 +1,159 @@
+<section class="panel">
+  <header class="page-header">
+    <h2>New booking</h2>
+    <a class="btn-ghost" routerLink="/bookings">Back to bookings</a>
+  </header>
+
+  <form class="toolbar" (ngSubmit)="search()">
+    <label class="field">
+      Check-in
+      <input type="date" name="check_in" required [(ngModel)]="stay.check_in" />
+      @if (fieldErrors()['check_in']; as e) { <span class="field-error">{{ e }}</span> }
+    </label>
+    <label class="field">
+      Check-out
+      <input type="date" name="check_out" required [(ngModel)]="stay.check_out" />
+      @if (fieldErrors()['check_out']; as e) { <span class="field-error">{{ e }}</span> }
+    </label>
+    <label class="field">
+      Room type
+      <select name="room_type_id" [(ngModel)]="stay.room_type_id">
+        <option value="">Any</option>
+        @for (t of roomTypes(); track t.id) {
+          <option [ngValue]="t.id">{{ t.name }}</option>
+        }
+      </select>
+    </label>
+    <button type="submit" class="btn" [disabled]="searching()">{{ searching() ? 'Searching…' : 'Check availability' }}</button>
+  </form>
+
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+</section>
+
+@if (available(); as rooms) {
+  <section class="panel">
+    <header class="page-header">
+      <h3>Available rooms · {{ nights() }} night{{ nights() === 1 ? '' : 's' }}</h3>
+      <span class="muted" aria-live="polite">{{ selected().size }} selected · sleeps {{ selectedCapacity() }}</span>
+    </header>
+
+    @if (rooms.length === 0) {
+      <p class="muted">No rooms are free for these dates. Try other dates or another room type.</p>
+    } @else {
+      <div class="table-wrap">
+        <table class="data">
+          <thead>
+            <tr>
+              <th scope="col"><span class="visually-hidden">Select</span></th>
+              <th scope="col">Room</th>
+              <th scope="col">Type</th>
+              <th scope="col" class="num">Sleeps</th>
+              <th scope="col" class="num">Base rate / night</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (room of rooms; track room.id) {
+              <tr>
+                <td>
+                  <input
+                    type="checkbox"
+                    [id]="'room-' + room.id"
+                    [checked]="selected().has(room.id)"
+                    (change)="toggle(room)"
+                  />
+                </td>
+                <td><label [for]="'room-' + room.id">{{ room.room_number }}</label></td>
+                <td>{{ room.room_type_name }}</td>
+                <td class="num">{{ room.capacity }}</td>
+                <td class="num">{{ room.base_rate | currency: 'PHP' : 'symbol-narrow' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      @if (fieldErrors()['rooms']; as e) { <p class="field-error">{{ e }}</p> }
+      <p class="muted">Promotional rates are applied automatically; the final total is shown after booking.</p>
+
+      <form (ngSubmit)="book()">
+        <div class="form-grid">
+          <label class="field">
+            Adults
+            <input type="number" name="adults" min="1" max="50" required [(ngModel)]="party.adults" />
+            @if (fieldErrors()['adults']; as e) { <span class="field-error">{{ e }}</span> }
+          </label>
+          <label class="field">
+            Children
+            <input type="number" name="children" min="0" max="50" [(ngModel)]="party.children" />
+          </label>
+          <label class="field full">
+            Notes
+            <textarea name="notes" rows="2" maxlength="2000" [(ngModel)]="party.notes"></textarea>
+          </label>
+        </div>
+
+        @if (isStaff) {
+          <fieldset class="panel guest-box">
+            <legend>Guest</legend>
+            <div class="toolbar">
+              <label class="field inline">
+                <input type="radio" name="guestMode" value="new" [(ngModel)]="guestMode" /> New guest
+              </label>
+              <label class="field inline">
+                <input type="radio" name="guestMode" value="existing" [(ngModel)]="guestMode" /> Existing guest
+              </label>
+            </div>
+
+            @if (guestMode === 'existing') {
+              <div class="toolbar">
+                <label class="field">
+                  Search by name, email or phone
+                  <input type="search" name="guestQuery" [(ngModel)]="guestQuery" (keydown.enter)="$event.preventDefault(); findGuests()" />
+                </label>
+                <button type="button" class="btn-ghost" (click)="findGuests()">Search</button>
+              </div>
+              @for (g of guestMatches(); track g.id) {
+                <label class="field inline">
+                  <input type="radio" name="guestId" [value]="g.id" [(ngModel)]="guestId" />
+                  {{ g.name }} <span class="muted">{{ g.email }} {{ g.phone }}</span>
+                </label>
+              } @empty {
+                <p class="muted">Search to find a guest.</p>
+              }
+              @if (fieldErrors()['guest_id']; as e) { <span class="field-error">{{ e }}</span> }
+            } @else {
+              <div class="form-grid">
+                <label class="field">
+                  Name
+                  <input name="gname" required maxlength="150" [(ngModel)]="newGuest.name" />
+                  @if (fieldErrors()['guest.name']; as e) { <span class="field-error">{{ e }}</span> }
+                </label>
+                <label class="field">
+                  Email
+                  <input type="email" name="gemail" required maxlength="150" [(ngModel)]="newGuest.email" />
+                  @if (fieldErrors()['guest.email']; as e) { <span class="field-error">{{ e }}</span> }
+                </label>
+                <label class="field">
+                  Phone
+                  <input name="gphone" maxlength="30" [(ngModel)]="newGuest.phone" />
+                </label>
+                <label class="field">
+                  ID number
+                  <input name="gid" maxlength="50" [(ngModel)]="newGuest.id_number" />
+                </label>
+              </div>
+              @if (fieldErrors()['guest']; as e) { <span class="field-error">{{ e }}</span> }
+            }
+          </fieldset>
+        }
+
+        <div class="form-actions">
+          <button type="submit" class="btn" [disabled]="saving() || selected().size === 0">
+            {{ saving() ? 'Booking…' : 'Book ' + selected().size + ' room' + (selected().size === 1 ? '' : 's') }}
+          </button>
+        </div>
+      </form>
+    }
+  </section>
+}

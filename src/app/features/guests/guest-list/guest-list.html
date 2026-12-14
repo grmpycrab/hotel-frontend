@@ -1,0 +1,86 @@
+<section class="panel">
+  <header class="page-header">
+    <h2>Guests</h2>
+    <button type="button" class="btn" (click)="openCreate()">Add guest</button>
+  </header>
+
+  <form class="toolbar" role="search" (ngSubmit)="search()">
+    <label class="field">
+      Name, email or phone
+      <input type="search" name="q" maxlength="100" [(ngModel)]="query" />
+    </label>
+    <button type="submit" class="btn-ghost">Search</button>
+  </form>
+
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+
+  @if (creating()) {
+    <form class="panel" (ngSubmit)="create()" aria-labelledby="guest-form-title">
+      <h3 id="guest-form-title">Add guest</h3>
+      <div class="form-grid">
+        <label class="field">
+          Name
+          <input name="name" required maxlength="150" [(ngModel)]="form.name" />
+          @if (fieldErrors()['name']; as e) { <span class="field-error">{{ e }}</span> }
+        </label>
+        <label class="field">
+          Email
+          <input type="email" name="email" required maxlength="150" [(ngModel)]="form.email" />
+          @if (fieldErrors()['email']; as e) { <span class="field-error">{{ e }}</span> }
+        </label>
+        <label class="field">
+          Phone
+          <input name="phone" maxlength="30" [(ngModel)]="form.phone" />
+        </label>
+        <label class="field">
+          ID number
+          <input name="id_number" maxlength="50" [(ngModel)]="form.id_number" />
+        </label>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Save guest' }}</button>
+        <button type="button" class="btn-ghost" (click)="creating.set(false)">Cancel</button>
+      </div>
+    </form>
+  }
+
+  @if (loading()) {
+    <p class="muted" aria-live="polite">Loading guests…</p>
+  } @else if (items().length === 0) {
+    <p class="muted">No guests found.</p>
+  } @else {
+    <p class="muted" aria-live="polite">{{ total() }} guest{{ total() === 1 ? '' : 's' }}</p>
+    <div class="table-wrap">
+      <table class="data">
+        <thead>
+          <tr>
+            <th scope="col">Name</th>
+            <th scope="col">Email</th>
+            <th scope="col">Phone</th>
+            <th scope="col">Account</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (g of items(); track g.id) {
+            <tr>
+              <td><a [routerLink]="['/guests', g.id]">{{ g.name }}</a></td>
+              <td>{{ g.email }}</td>
+              <td>{{ g.phone }}</td>
+              <td>{{ g.user_id ? 'Online account' : 'Walk-in' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    @if (lastPage() > 1) {
+      <nav class="form-actions" aria-label="Pages">
+        <button type="button" class="btn-ghost" [disabled]="page() === 1" (click)="goTo(page() - 1)">Previous</button>
+        <span class="muted">Page {{ page() }} of {{ lastPage() }}</span>
+        <button type="button" class="btn-ghost" [disabled]="page() === lastPage()" (click)="goTo(page() + 1)">Next</button>
+      </nav>
+    }
+  }
+</section>

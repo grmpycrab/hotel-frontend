@@ -1,0 +1,106 @@
+<section class="panel">
+  <header class="page-header">
+    <h2>Rooms</h2>
+    @if (canEdit) {
+      <div class="form-actions">
+        <a class="btn-ghost" routerLink="/room-types">Room types &amp; rates</a>
+        <button type="button" class="btn" (click)="startCreate()">Add room</button>
+      </div>
+    }
+  </header>
+
+  <form class="toolbar" (ngSubmit)="load()">
+    <label class="field">
+      Status
+      <select name="status" [(ngModel)]="filter.status">
+        <option value="">Any</option>
+        @for (s of statuses; track s) { <option [value]="s">{{ s.replaceAll('_', ' ') }}</option> }
+      </select>
+    </label>
+    <label class="field">
+      Type
+      <select name="type" [(ngModel)]="filter.room_type_id">
+        <option value="">Any</option>
+        @for (t of roomTypes(); track t.id) { <option [ngValue]="t.id">{{ t.name }}</option> }
+      </select>
+    </label>
+    <button type="submit" class="btn-ghost">Filter</button>
+  </form>
+
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+
+  @if (editingId() !== null) {
+    <form class="panel" (ngSubmit)="save()" aria-labelledby="room-form-title">
+      <h3 id="room-form-title">{{ editingId() === 0 ? 'Add room' : 'Edit room ' + form.room_number }}</h3>
+      <div class="form-grid">
+        <label class="field">
+          Room number
+          <input name="room_number" required maxlength="20" [(ngModel)]="form.room_number" />
+          @if (fieldErrors()['room_number']; as e) { <span class="field-error">{{ e }}</span> }
+        </label>
+        <label class="field">
+          Type
+          <select name="room_type_id" required [(ngModel)]="form.room_type_id">
+            <option [ngValue]="null" disabled>Choose…</option>
+            @for (t of roomTypes(); track t.id) { <option [ngValue]="t.id">{{ t.name }}</option> }
+          </select>
+          @if (fieldErrors()['room_type_id']; as e) { <span class="field-error">{{ e }}</span> }
+        </label>
+        <label class="field">
+          Floor
+          <input name="floor" maxlength="10" [(ngModel)]="form.floor" />
+          @if (fieldErrors()['floor']; as e) { <span class="field-error">{{ e }}</span> }
+        </label>
+        <label class="field">
+          Status
+          <select name="status" [(ngModel)]="form.status">
+            @for (s of statuses; track s) { <option [value]="s">{{ s.replaceAll('_', ' ') }}</option> }
+          </select>
+        </label>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Save' }}</button>
+        <button type="button" class="btn-ghost" (click)="close()">Cancel</button>
+      </div>
+    </form>
+  }
+
+  @if (loading()) {
+    <p class="muted" aria-live="polite">Loading rooms…</p>
+  } @else if (rooms().length === 0) {
+    <p class="muted">No rooms found.</p>
+  } @else {
+    <div class="table-wrap">
+      <table class="data">
+        <thead>
+          <tr>
+            <th scope="col">Room</th>
+            <th scope="col">Floor</th>
+            <th scope="col">Type</th>
+            <th scope="col" class="num">Sleeps</th>
+            <th scope="col" class="num">Base rate</th>
+            <th scope="col">Status</th>
+            @if (canEdit) { <th scope="col"><span class="visually-hidden">Actions</span></th> }
+          </tr>
+        </thead>
+        <tbody>
+          @for (room of rooms(); track room.id) {
+            <tr>
+              <td>{{ room.room_number }}</td>
+              <td>{{ room.floor }}</td>
+              <td>{{ room.room_type_name }}</td>
+              <td class="num">{{ room.capacity }}</td>
+              <td class="num">{{ room.base_rate | currency: 'PHP' : 'symbol-narrow' }}</td>
+              <td><span class="status" [attr.data-status]="room.status">{{ room.status.replaceAll('_', ' ') }}</span></td>
+              @if (canEdit) {
+                <td class="actions"><button type="button" class="btn-ghost" (click)="startEdit(room)">Edit</button></td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

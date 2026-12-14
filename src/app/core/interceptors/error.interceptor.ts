@@ -1,0 +1,39 @@
+import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
+import { inject } from '@angular/core';
+import { Router } from '@angular/router';
+import { catchError, throwError } from 'rxjs';
+
+import { API_BASE_URL } from '../config/api.config';
+
+/**
+ * Sends the user to the 403 / 500 error pages when our API answers with
+ * those statuses. 401 is the JWT interceptor's job; 404/409/422 are
+ * ordinary answers the calling screen shows itself.
+ *
+ * skipLocationChange keeps the original URL in the address bar, so a
+ * reload retries the page the user actually wanted.
+ *
+ * Login is excluded: its 403 ("account inactive", "hotel unavailable")
+ * is a message for the login form, not a locked page.
+ */
+export const errorInterceptor: HttpInterceptorFn = (req, next) => {
+  const router = inject(Router);
+  const apiUrl = inject(API_BASE_URL);
+
+  const isApiRequest = req.url === apiUrl || req.url.startsWith(`${apiUrl}/`);
+  const isLoginRequest = req.url === `${apiUrl}/auth/login`;
+
+  return next(req).pipe(
+    catchError((error: unknown) => {
+      if (error instanceof HttpErrorResponse && isApiRequest && !isLoginRequest) {
+        if (error.status === 403) {
+          void router.navigate(['/forbidden'], { skipLocationChange: true });
+        } else if (error.status === 0 || error.status >= 500) {
+          void router.navigate(['/server-error'], { skipLocationChange: true });
+        }
+      }
+
+      return throwError(() => error);
+    }),
+  );
+};

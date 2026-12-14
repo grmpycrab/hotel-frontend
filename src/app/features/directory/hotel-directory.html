@@ -1,0 +1,36 @@
+<section class="directory">
+  <h2>Find a hotel</h2>
+
+  <form class="search" role="search" (ngSubmit)="search()">
+    <label for="q" class="visually-hidden">Hotel name or city</label>
+    <input id="q" name="q" type="search" maxlength="100" placeholder="Hotel name or city" [(ngModel)]="query" />
+    <button type="submit" [disabled]="loading()">Search</button>
+  </form>
+
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  } @else if (loading()) {
+    <p class="hint" aria-live="polite">Loading hotels…</p>
+  } @else {
+    <p class="hint" aria-live="polite">{{ hotels().length }} {{ hotels().length === 1 ? 'hotel' : 'hotels' }} found</p>
+
+    <ul class="results">
+      @for (hotel of hotels(); track hotel.subdomain) {
+        <li class="hotel" [style.--brand]="hotel.theme_color || null">
+          @if (hotel.logo_url) {
+            <img [src]="hotel.logo_url" alt="" width="56" height="56" />
+          } @else {
+            <span class="monogram" aria-hidden="true">{{ hotel.name.charAt(0) }}</span>
+          }
+          <div class="info">
+            <h3>{{ hotel.name }}</h3>
+            <p>{{ hotel.city }}@if (hotel.city && hotel.country) {, }{{ hotel.country }} · {{ hotel.currency }}</p>
+          </div>
+          <a class="visit" [href]="siteUrl(hotel)">View rooms<span class="visually-hidden"> at {{ hotel.name }}</span></a>
+        </li>
+      } @empty {
+        <li class="empty">No hotels match your search.</li>
+      }
+    </ul>
+  }
+</section>

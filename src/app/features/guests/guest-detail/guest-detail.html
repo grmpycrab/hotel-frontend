@@ -1,0 +1,81 @@
+<section class="panel">
+  <header class="page-header">
+    <h2>{{ guest()?.name ?? 'Guest' }}</h2>
+    <a class="btn-ghost" routerLink="/guests">Back to guests</a>
+  </header>
+
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+  @if (notice(); as message) {
+    <p class="success" role="status">{{ message }}</p>
+  }
+
+  @if (loading()) {
+    <p class="muted" aria-live="polite">Loading guest…</p>
+  } @else if (guest(); as g) {
+    <form (ngSubmit)="save()">
+      <div class="form-grid">
+        <label class="field">
+          Name
+          <input name="name" required maxlength="150" [(ngModel)]="form.name" />
+          @if (fieldErrors()['name']; as e) { <span class="field-error">{{ e }}</span> }
+        </label>
+        <label class="field">
+          Email
+          <input type="email" name="email" required maxlength="150" [(ngModel)]="form.email" />
+          @if (fieldErrors()['email']; as e) { <span class="field-error">{{ e }}</span> }
+        </label>
+        <label class="field">
+          Phone
+          <input name="phone" maxlength="30" [(ngModel)]="form.phone" />
+          @if (fieldErrors()['phone']; as e) { <span class="field-error">{{ e }}</span> }
+        </label>
+        <label class="field">
+          ID number
+          <input name="id_number" maxlength="50" [(ngModel)]="form.id_number" />
+          @if (fieldErrors()['id_number']; as e) { <span class="field-error">{{ e }}</span> }
+        </label>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Save changes' }}</button>
+      </div>
+    </form>
+  }
+</section>
+
+@if (guest(); as g) {
+  <section class="panel">
+    <header class="page-header"><h3>Bookings</h3></header>
+    @if (g.bookings?.length) {
+      <div class="table-wrap">
+        <table class="data">
+          <thead>
+            <tr>
+              <th scope="col">#</th>
+              <th scope="col">Check-in</th>
+              <th scope="col">Check-out</th>
+              <th scope="col">Rooms</th>
+              <th scope="col">Status</th>
+              <th scope="col" class="num">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (b of g.bookings; track b.id) {
+              <tr>
+                <td><a [routerLink]="['/bookings', b.id]">{{ b.id }}</a></td>
+                <td>{{ b.check_in | date: 'mediumDate' }}</td>
+                <td>{{ b.check_out | date: 'mediumDate' }}</td>
+                <td>{{ b.rooms.length }}</td>
+                <td><span class="status" [attr.data-status]="b.status">{{ b.status.replace('_', ' ') }}</span></td>
+                <td class="num">{{ b.total_price | currency: 'PHP' : 'symbol-narrow' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <p class="muted">No bookings yet.</p>
+    }
+  </section>
+}

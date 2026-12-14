@@ -1,0 +1,88 @@
+<section class="panel">
+  <header class="page-header">
+    <h2>Staff</h2>
+    <button type="button" class="btn" (click)="startCreate()">Add staff member</button>
+  </header>
+
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+
+  @if (editingId() !== null) {
+    <form class="panel" (ngSubmit)="save()" aria-labelledby="staff-form-title">
+      <h3 id="staff-form-title">{{ editingId() === 0 ? 'Add staff member' : 'Edit ' + form.name }}</h3>
+      <div class="form-grid">
+        <label class="field">
+          Name
+          <input name="name" required maxlength="150" [(ngModel)]="form.name" />
+          @if (fieldErrors()['name']; as e) { <span class="field-error">{{ e }}</span> }
+        </label>
+        <label class="field">
+          Email
+          <input type="email" name="email" required maxlength="150" [(ngModel)]="form.email" [disabled]="editingId() !== 0" />
+          @if (fieldErrors()['email']; as e) { <span class="field-error">{{ e }}</span> }
+        </label>
+        <label class="field">
+          Phone
+          <input name="phone" maxlength="30" [(ngModel)]="form.phone" />
+        </label>
+        <label class="field">
+          Role
+          <select name="role" [(ngModel)]="form.role">
+            @for (r of roles; track r) { <option [value]="r">{{ r.replace('_', ' ') }}</option> }
+          </select>
+          @if (fieldErrors()['role']; as e) { <span class="field-error">{{ e }}</span> }
+        </label>
+        @if (editingId() !== 0) {
+          <label class="field">
+            Status
+            <select name="status" [(ngModel)]="form.status">
+              <option value="active">active</option>
+              <option value="inactive">inactive</option>
+            </select>
+          </label>
+        }
+        <label class="field">
+          {{ editingId() === 0 ? 'Password' : 'New password (optional)' }}
+          <input type="password" name="password" autocomplete="new-password" minlength="8" maxlength="72"
+                 [required]="editingId() === 0" [(ngModel)]="form.password" />
+          @if (fieldErrors()['password']; as e) { <span class="field-error">{{ e }}</span> }
+        </label>
+      </div>
+      @if (fieldErrors()['id']; as e) { <p class="field-error">{{ e }}</p> }
+      <div class="form-actions">
+        <button type="submit" class="btn" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Save' }}</button>
+        <button type="button" class="btn-ghost" (click)="editingId.set(null)">Cancel</button>
+      </div>
+    </form>
+  }
+
+  @if (loading()) {
+    <p class="muted" aria-live="polite">Loading staff…</p>
+  } @else {
+    <div class="table-wrap">
+      <table class="data">
+        <thead>
+          <tr>
+            <th scope="col">Name</th>
+            <th scope="col">Email</th>
+            <th scope="col">Role</th>
+            <th scope="col">Status</th>
+            <th scope="col"><span class="visually-hidden">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (m of members(); track m.id) {
+            <tr>
+              <td>{{ m.name }}@if (m.id === myId) { <span class="muted"> (you)</span>}</td>
+              <td>{{ m.email }}</td>
+              <td>{{ m.role.replace('_', ' ') }}</td>
+              <td><span class="status" [attr.data-status]="m.status">{{ m.status }}</span></td>
+              <td class="actions"><button type="button" class="btn-ghost" (click)="startEdit(m)">Edit</button></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

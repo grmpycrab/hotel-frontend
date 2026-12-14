@@ -1,0 +1,156 @@
+<section class="panel">
+  <header class="page-header">
+    <h2>Hotels</h2>
+    <button type="button" class="btn" (click)="startCreate()">Add hotel</button>
+  </header>
+
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+
+  @if (editingId() !== null) {
+    <form class="panel" (ngSubmit)="save()" aria-labelledby="hotel-form-title">
+      <h3 id="hotel-form-title">{{ editingId() === 0 ? 'Add hotel' : 'Edit ' + form.name }}</h3>
+      <div class="form-grid">
+        <label class="field">
+          Name
+          <input name="name" required maxlength="150" [(ngModel)]="form.name" />
+          @if (fieldErrors()['name']; as e) { <span class="field-error">{{ e }}</span> }
+        </label>
+        <label class="field">
+          Subdomain
+          <input name="subdomain" required maxlength="63" pattern="[a-z0-9]([a-z0-9\-]*[a-z0-9])?" [(ngModel)]="form.subdomain" />
+          <span class="muted">{{ form.subdomain || 'name' }}.platform.com</span>
+          @if (fieldErrors()['subdomain']; as e) { <span class="field-error">{{ e }}</span> }
+        </label>
+        <label class="field">
+          Status
+          <select name="status" [(ngModel)]="form.status">
+            @for (s of statuses; track s) { <option [value]="s">{{ s }}</option> }
+          </select>
+        </label>
+        <label class="field">
+          City
+          <input name="city" maxlength="100" [(ngModel)]="form.city" />
+        </label>
+        <label class="field">
+          Country
+          <input name="country" maxlength="100" [(ngModel)]="form.country" />
+        </label>
+        <label class="field">
+          Currency
+          <input name="currency" maxlength="3" [(ngModel)]="form.currency" />
+          @if (fieldErrors()['currency']; as e) { <span class="field-error">{{ e }}</span> }
+        </label>
+        <label class="field full">
+          Address
+          <input name="address" maxlength="255" [(ngModel)]="form.address" />
+        </label>
+        <label class="field">
+          Theme color
+          <input name="theme_color" placeholder="#0E7490" maxlength="7" [(ngModel)]="form.theme_color" />
+          @if (fieldErrors()['theme_color']; as e) { <span class="field-error">{{ e }}</span> }
+        </label>
+        <label class="field">
+          Logo URL (https)
+          <input type="url" name="logo_url" maxlength="255" [(ngModel)]="form.logo_url" />
+          @if (fieldErrors()['logo_url']; as e) { <span class="field-error">{{ e }}</span> }
+        </label>
+      </div>
+
+      @if (editingId() === 0) {
+        <fieldset class="panel">
+          <legend>
+            <label class="field inline">
+              <input type="checkbox" name="withAdmin" [(ngModel)]="form.withAdmin" /> Create the hotel's first admin
+            </label>
+          </legend>
+          @if (form.withAdmin) {
+            <div class="form-grid">
+              <label class="field">
+                Name
+                <input name="aname" required maxlength="150" [(ngModel)]="form.admin.name" />
+                @if (fieldErrors()['admin.name']; as e) { <span class="field-error">{{ e }}</span> }
+              </label>
+              <label class="field">
+                Email
+                <input type="email" name="aemail" required maxlength="150" [(ngModel)]="form.admin.email" />
+                @if (fieldErrors()['admin.email']; as e) { <span class="field-error">{{ e }}</span> }
+              </label>
+              <label class="field">
+                Password
+                <input type="password" name="apassword" autocomplete="new-password" required minlength="8" maxlength="72"
+                       [(ngModel)]="form.admin.password" />
+                @if (fieldErrors()['admin.password']; as e) { <span class="field-error">{{ e }}</span> }
+              </label>
+            </div>
+          }
+        </fieldset>
+      }
+
+      <div class="form-actions">
+        <button type="submit" class="btn" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Save' }}</button>
+        <button type="button" class="btn-ghost" (click)="editingId.set(null)">Cancel</button>
+      </div>
+    </form>
+  }
+
+  @if (loading()) {
+    <p class="muted" aria-live="polite">Loading hotels…</p>
+  } @else if (hotels().length === 0) {
+    <p class="muted">No hotels yet.</p>
+  } @else {
+    <div class="table-wrap">
+      <table class="data">
+        <thead>
+          <tr>
+            <th scope="col">Hotel</th>
+            <th scope="col">Subdomain</th>
+            <th scope="col">City</th>
+            <th scope="col">Status</th>
+            <th scope="col"><span class="visually-hidden">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (h of hotels(); track h.id) {
+            <tr>
+              <td>{{ h.name }}</td>
+              <td>{{ h.subdomain }}</td>
+              <td>{{ h.city }}</td>
+              <td><span class="status" [attr.data-status]="h.status">{{ h.status }}</span></td>
+              <td class="actions">
+                <button type="button" class="btn-ghost" (click)="startEdit(h)">Edit</button>
+                <button type="button" class="btn-ghost" (click)="showFeatures(h)">Features</button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>
+
+@if (featuresFor(); as hotel) {
+  <section class="panel" aria-labelledby="features-title">
+    <header class="page-header">
+      <h3 id="features-title">Features · {{ hotel.name }}</h3>
+      <button type="button" class="btn-ghost" (click)="featuresFor.set(null)">Close</button>
+    </header>
+
+    @for (f of features(); track f.feature_key) {
+      <label class="field inline">
+        <input type="checkbox" [checked]="f.is_enabled" (change)="setFeature(f.feature_key, $any($event.target).checked)" />
+        {{ f.feature_key.replaceAll('_', ' ') }}
+      </label>
+    }
+
+    <form class="toolbar" (ngSubmit)="setFeature(newFeature.trim(), true)">
+      <label class="field">
+        Enable another feature (snake_case key)
+        <input name="newFeature" required maxlength="100" pattern="[a-z][a-z0-9_]{1,99}" [(ngModel)]="newFeature" />
+        @if (fieldErrors()['feature_key']; as e) { <span class="field-error">{{ e }}</span> }
+      </label>
+      <button type="submit" class="btn-ghost">Enable</button>
+    </form>
+  </section>
+}

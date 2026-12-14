@@ -1,9 +1,16 @@
+import { inject } from '@angular/core';
 import { Routes } from '@angular/router';
 
 import { authGuard, guestOnlyGuard } from './core/guards/auth.guard';
+import { AuthService } from './core/services/auth.service';
 
 export const routes: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: 'bookings' },
+  {
+    // Each role lands on its main screen; super_admin has no hotel bookings.
+    path: '',
+    pathMatch: 'full',
+    redirectTo: () => (inject(AuthService).hasRole('super_admin') ? 'admin/hotels' : 'bookings'),
+  },
   {
     path: 'login',
     canActivate: [guestOnlyGuard],
@@ -15,5 +22,74 @@ export const routes: Routes = [
     data: { roles: ['guest', 'front_desk', 'hotel_admin', 'accounting'] },
     loadChildren: () => import('./features/bookings/bookings.routes').then((m) => m.BOOKINGS_ROUTES),
   },
-  // TODO(README item 5): add the 404/403/500 error pages here once they exist.
+  {
+    path: 'rooms',
+    title: 'Rooms',
+    canActivate: [authGuard],
+    data: { roles: ['hotel_admin', 'front_desk'] },
+    loadComponent: () => import('./features/rooms/room-list/room-list').then((m) => m.RoomList),
+  },
+  {
+    path: 'room-types',
+    title: 'Room types & rates',
+    canActivate: [authGuard],
+    data: { roles: ['hotel_admin'] },
+    loadComponent: () => import('./features/rooms/room-types/room-types').then((m) => m.RoomTypes),
+  },
+  {
+    path: 'guests',
+    title: 'Guests',
+    canActivate: [authGuard],
+    data: { roles: ['hotel_admin', 'front_desk'] },
+    loadComponent: () => import('./features/guests/guest-list/guest-list').then((m) => m.GuestList),
+  },
+  {
+    path: 'guests/:id',
+    title: 'Guest',
+    canActivate: [authGuard],
+    data: { roles: ['hotel_admin', 'front_desk'] },
+    loadComponent: () => import('./features/guests/guest-detail/guest-detail').then((m) => m.GuestDetail),
+  },
+  {
+    path: 'payments',
+    title: 'Payments',
+    canActivate: [authGuard],
+    data: { roles: ['hotel_admin', 'accounting'] },
+    loadComponent: () => import('./features/payments/payment-report').then((m) => m.PaymentReport),
+  },
+  {
+    path: 'staff',
+    title: 'Staff',
+    canActivate: [authGuard],
+    data: { roles: ['hotel_admin'] },
+    loadComponent: () => import('./features/staff/staff-list').then((m) => m.StaffList),
+  },
+  {
+    path: 'admin/hotels',
+    title: 'Hotels',
+    canActivate: [authGuard],
+    data: { roles: ['super_admin'] },
+    loadComponent: () => import('./features/super-admin/hotel-admin').then((m) => m.HotelAdmin),
+  },
+  {
+    // Public marketplace directory (platform.com); no login needed.
+    path: 'hotels',
+    title: 'Find a hotel',
+    loadComponent: () => import('./features/directory/hotel-directory').then((m) => m.HotelDirectory),
+  },
+  {
+    path: 'forbidden',
+    title: 'Access denied',
+    loadComponent: () => import('./features/errors/forbidden').then((m) => m.Forbidden),
+  },
+  {
+    path: 'server-error',
+    title: 'Something went wrong',
+    loadComponent: () => import('./features/errors/server-error').then((m) => m.ServerError),
+  },
+  {
+    path: '**',
+    title: 'Page not found',
+    loadComponent: () => import('./features/errors/not-found').then((m) => m.NotFound),
+  },
 ];

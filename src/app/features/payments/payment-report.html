@@ -1,0 +1,62 @@
+<section class="panel">
+  <header class="page-header"><h2>Payments</h2></header>
+
+  <form class="toolbar" (ngSubmit)="load()">
+    <label class="field">
+      From
+      <input type="date" name="from" required [(ngModel)]="range.from" />
+      @if (fieldErrors()['from']; as e) { <span class="field-error">{{ e }}</span> }
+    </label>
+    <label class="field">
+      To
+      <input type="date" name="to" required [(ngModel)]="range.to" />
+      @if (fieldErrors()['to']; as e) { <span class="field-error">{{ e }}</span> }
+    </label>
+    <button type="submit" class="btn-ghost" [disabled]="loading()">Show</button>
+  </form>
+
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+
+  @if (loading()) {
+    <p class="muted" aria-live="polite">Loading payments…</p>
+  } @else if (report(); as r) {
+    <dl class="summary">
+      <div><dt>Received</dt><dd>{{ r.totals.received | currency: 'PHP' : 'symbol-narrow' }}</dd></div>
+      <div><dt>Refunded</dt><dd>{{ r.totals.refunded | currency: 'PHP' : 'symbol-narrow' }}</dd></div>
+      <div><dt>Net</dt><dd>{{ r.totals.net | currency: 'PHP' : 'symbol-narrow' }}</dd></div>
+    </dl>
+
+    @if (r.items.length) {
+      <div class="table-wrap">
+        <table class="data">
+          <thead>
+            <tr>
+              <th scope="col">Date</th>
+              <th scope="col">Booking</th>
+              <th scope="col">Type</th>
+              <th scope="col">Method</th>
+              <th scope="col">Reference</th>
+              <th scope="col" class="num">Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (p of r.items; track p.id) {
+              <tr>
+                <td>{{ p.paid_at | date: 'medium' }}</td>
+                <td><a [routerLink]="['/bookings', p.booking_id]">#{{ p.booking_id }}</a></td>
+                <td>{{ p.type }}</td>
+                <td>{{ p.method.replace('_', ' ') }}</td>
+                <td>{{ p.reference_no }}</td>
+                <td class="num">{{ p.type === 'refund' ? '−' : '' }}{{ p.amount | currency: 'PHP' : 'symbol-narrow' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <p class="muted">No payments in this period.</p>
+    }
+  }
+</section>

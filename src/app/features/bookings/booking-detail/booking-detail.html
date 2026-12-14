@@ -1,0 +1,143 @@
+<section class="panel">
+  <header class="page-header">
+    <h2>Booking #{{ id() }}</h2>
+    <a class="btn-ghost" routerLink="/bookings">Back to bookings</a>
+  </header>
+
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+  @if (notice(); as message) {
+    <p class="success" role="status">{{ message }}</p>
+  }
+
+  @if (loading()) {
+    <p class="muted" aria-live="polite">Loading booking…</p>
+  } @else if (booking(); as b) {
+    <dl class="summary">
+      <div><dt>Status</dt><dd><span class="status" [attr.data-status]="b.status">{{ b.status.replace('_', ' ') }}</span></dd></div>
+      <div><dt>Check-in</dt><dd>{{ b.check_in | date: 'mediumDate' }}</dd></div>
+      <div><dt>Check-out</dt><dd>{{ b.check_out | date: 'mediumDate' }}</dd></div>
+      <div><dt>Guests</dt><dd>{{ b.adults }} adult{{ b.adults === 1 ? '' : 's' }}@if (b.children) {, {{ b.children }} child{{ b.children === 1 ? '' : 'ren' }}}</dd></div>
+      <div><dt>Total</dt><dd>{{ b.total_price | currency: 'PHP' : 'symbol-narrow' }}</dd></div>
+    </dl>
+
+    @if (b.guest_name) {
+      <p>Guest: <strong>{{ b.guest_name }}</strong> <span class="muted">{{ b.guest_email }}</span></p>
+    }
+    @if (b.notes) {
+      <p class="muted">Notes: {{ b.notes }}</p>
+    }
+
+    <div class="table-wrap">
+      <table class="data">
+        <thead>
+          <tr>
+            <th scope="col">Room</th>
+            <th scope="col">Type</th>
+            <th scope="col" class="num">Price for the stay</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (room of b.rooms; track room.room_id) {
+            <tr>
+              <td>{{ room.room_number }}</td>
+              <td>{{ room.room_type_name }}</td>
+              <td class="num">{{ room.price | currency: 'PHP' : 'symbol-narrow' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    @if (actionsFor(b); as actions) {
+      @if (actions.length) {
+        <div class="form-actions">
+          @for (a of actions; track a.action) {
+            <button type="button" [class]="a.action === 'cancel' || a.action === 'no-show' ? 'btn-ghost' : 'btn'"
+                    [disabled]="busy() !== null" (click)="run(a)">
+              {{ busy() === a.action ? 'Working…' : a.label }}
+            </button>
+          }
+        </div>
+      }
+    }
+  }
+</section>
+
+@if (isFinance && booking()) {
+  <section class="panel">
+    <header class="page-header"><h3>Payments</h3></header>
+
+    @if (payments(); as p) {
+      <dl class="summary">
+        <div><dt>Total</dt><dd>{{ p.total_price | currency: 'PHP' : 'symbol-narrow' }}</dd></div>
+        <div><dt>Paid (net)</dt><dd>{{ p.net_paid | currency: 'PHP' : 'symbol-narrow' }}</dd></div>
+        <div><dt>Balance due</dt><dd>{{ p.balance_due | currency: 'PHP' : 'symbol-narrow' }}</dd></div>
+      </dl>
+
+      @if (p.items.length) {
+        <div class="table-wrap">
+          <table class="data">
+            <thead>
+              <tr>
+                <th scope="col">Date</th>
+                <th scope="col">Type</th>
+                <th scope="col">Method</th>
+                <th scope="col">Reference</th>
+                <th scope="col" class="num">Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of p.items; track item.id) {
+                <tr>
+                  <td>{{ item.paid_at | date: 'medium' }}</td>
+                  <td>{{ item.type }}</td>
+                  <td>{{ item.method.replace('_', ' ') }}</td>
+                  <td>{{ item.reference_no }}</td>
+                  <td class="num">{{ item.type === 'refund' ? '−' : '' }}{{ item.amount | currency: 'PHP' : 'symbol-narrow' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="muted">No payments yet.</p>
+      }
+
+      <form (ngSubmit)="recordPayment()">
+        <h4>Record a payment or refund</h4>
+        <div class="form-grid">
+          <label class="field">
+            Type
+            <select name="type" [(ngModel)]="payment.type">
+              @for (t of types; track t) { <option [value]="t">{{ t }}</option> }
+            </select>
+          </label>
+          <label class="field">
+            Amount
+            <input name="amount" inputmode="decimal" required placeholder="0.00" [(ngModel)]="payment.amount" />
+            @if (fieldErrors()['amount']; as e) { <span class="field-error">{{ e }}</span> }
+          </label>
+          <label class="field">
+            Method
+            <select name="method" [(ngModel)]="payment.method">
+              @for (m of methods; track m) { <option [value]="m">{{ m.replace('_', ' ') }}</option> }
+            </select>
+          </label>
+          <label class="field">
+            Reference no.
+            <input name="reference_no" maxlength="100" [(ngModel)]="payment.reference_no" />
+          </label>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn" [disabled]="busy() !== null">
+            {{ busy() === 'payment' ? 'Saving…' : 'Record ' + payment.type }}
+          </button>
+        </div>
+      </form>
+    } @else {
+      <p class="muted">Loading payments…</p>
+    }
+  </section>
+}

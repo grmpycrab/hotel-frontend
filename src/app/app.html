@@ -14,5 +14,15 @@
     </div>
   </header>
 
-  <router-outlet />
+  @if (navLinks().length) {
+    <nav class="main-nav" aria-label="Main">
+      @for (link of navLinks(); track link.path) {
+        <a [routerLink]="link.path" routerLinkActive="active" ariaCurrentWhenActive="page">{{ link.label }}</a>
+      }
+    </nav>
+  }
+
+  <div class="content">
+    <router-outlet />
+  </div>
 </main>

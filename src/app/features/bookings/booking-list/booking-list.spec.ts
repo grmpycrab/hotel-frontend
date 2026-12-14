@@ -54,7 +54,7 @@ describe('BookingList', () => {
     fixture.detectChanges();
 
     http
-      .expectOne('/api/bookings')
+      .expectOne((r) => r.url === '/api/bookings')
       .flush({ message: 'Forbidden', errors: {} }, { status: 403, statusText: 'Forbidden' });
 
     await fixture.whenStable();
