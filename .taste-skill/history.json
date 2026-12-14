@@ -1,0 +1,20 @@
+{
+ "palettes": [
+  "green-mat-chocolate"
+ ],
+ "types": [
+  "schibsted"
+ ],
+ "dealt": [
+  "schibsted",
+  "figtree",
+  "literata"
+ ],
+ "moments": [
+  {
+   "id": "pinned-chapters",
+   "at": "2026-12-14T06:07:42.916Z",
+   "seed": "9fd310b3"
+  }
+ ]
+}

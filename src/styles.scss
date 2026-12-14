@@ -22,11 +22,21 @@
   --shadow: 0 1px 2px rgba(16, 36, 43, 0.04), 0 8px 24px rgba(16, 36, 43, 0.06);
   --radius: 14px;
 
-  /* Dark sidebar and hero in both modes, like the reference layout */
-  --sidebar-bg: #10242b;
-  --sidebar-fg: #e6f0f2;
-  --hero-from: #10242b;
-  --hero-to: #1f4a55;
+  /* Sidebar and dashboard greeting card: light here, dark in [data-theme='dark'] */
+  --sidebar-bg: var(--surface);
+  --sidebar-fg: var(--hotel-primary);
+  --sidebar-border: var(--border);
+  /* hover/active wash on nav links and translucent panels on the hero */
+  --sidebar-hover: color-mix(in srgb, var(--hotel-primary) 5%, transparent);
+  --sidebar-active: color-mix(in srgb, var(--hotel-accent) 14%, transparent);
+  /* accent text readable on the light background (plain gold is too faint on white) */
+  --accent-text: color-mix(in srgb, var(--hotel-accent) 62%, var(--hotel-primary));
+  --hero-from: var(--surface);
+  --hero-to: color-mix(in srgb, var(--hotel-background-accent) 28%, var(--surface));
+  --hero-fg: var(--hotel-primary);
+  --hero-border: var(--border);
+  --hero-panel: color-mix(in srgb, var(--hotel-primary) 4%, transparent);
+  --hero-panel-border: var(--border);
 
   --danger: #b42318;
   --success: #067647;
@@ -40,8 +50,17 @@
   --border: color-mix(in srgb, var(--hotel-primary) 12%, transparent);
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.25);
   --sidebar-bg: #0a1417;
+  --sidebar-fg: #e6f0f2;
+  --sidebar-border: transparent;
+  --sidebar-hover: rgba(255, 255, 255, 0.06);
+  --sidebar-active: rgba(255, 255, 255, 0.09);
+  --accent-text: var(--hotel-accent);
   --hero-from: #102a31;
   --hero-to: #1d4752;
+  --hero-fg: #f3efe4;
+  --hero-border: transparent;
+  --hero-panel: rgba(255, 255, 255, 0.08);
+  --hero-panel-border: rgba(255, 255, 255, 0.22);
   --danger: #f97066;
   --success: #47cd89;
 

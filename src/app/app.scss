@@ -42,6 +42,7 @@
   padding: 1.1rem 0.75rem;
   background: var(--sidebar-bg);
   color: var(--sidebar-fg);
+  border-right: 1px solid var(--sidebar-border);
 }
 
 .brand {
@@ -71,7 +72,7 @@
   letter-spacing: -0.01em;
 
   b {
-    color: var(--hotel-accent);
+    color: var(--accent-text);
   }
 }
 
@@ -103,13 +104,13 @@ nav {
   }
 
   a:hover {
-    background: rgba(255, 255, 255, 0.06);
+    background: var(--sidebar-hover);
     color: var(--sidebar-fg);
   }
 
   a.active {
-    background: rgba(255, 255, 255, 0.09);
-    color: var(--hotel-accent);
+    background: var(--sidebar-active);
+    color: var(--accent-text);
     font-weight: 600;
   }
 
