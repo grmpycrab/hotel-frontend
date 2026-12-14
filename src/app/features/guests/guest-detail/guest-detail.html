@@ -68,7 +68,7 @@
                 <td>{{ b.check_out | date: 'mediumDate' }}</td>
                 <td>{{ b.rooms.length }}</td>
                 <td><span class="status" [attr.data-status]="b.status">{{ b.status.replace('_', ' ') }}</span></td>
-                <td class="num">{{ b.total_price | currency: 'PHP' : 'symbol-narrow' }}</td>
+                <td class="num">{{ b.total_price | money }}</td>
               </tr>
             }
           </tbody>

@@ -4,34 +4,34 @@
 }
 
 h2 {
-  margin: 0 0 1rem;
+  margin: 0 0 var(--space-4);
 }
 
 .search {
   display: flex;
-  gap: 0.5rem;
-  margin-bottom: 0.75rem;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
 }
 
 .search input {
   flex: 1;
-  padding: 0.7rem 0.9rem;
-  border-radius: 10px;
-  border: 1px solid color-mix(in srgb, var(--hotel-primary) 25%, transparent);
-  background: var(--hotel-background);
-  color: var(--hotel-primary);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-card);
+  border: 1px solid color-mix(in srgb, var(--text) 25%, transparent);
+  background: var(--bg);
+  color: var(--text);
   font: inherit;
 }
 
 .search button,
 .visit {
-  padding: 0.7rem 1.2rem;
+  padding: var(--space-3) var(--space-4);
   border: 0;
-  border-radius: 999px;
-  background: var(--hotel-accent);
-  color: var(--on-accent);
+  border-radius: var(--radius-pill);
+  background: var(--primary);
+  color: var(--on-primary);
   font: inherit;
-  font-weight: 600;
+  font-weight: var(--weight-strong);
   text-decoration: none;
   cursor: pointer;
 }
@@ -42,17 +42,17 @@ h2 {
 }
 
 :is(.search input, .search button, .visit):focus-visible {
-  outline: 3px solid var(--hotel-accent);
+  outline: 3px solid var(--primary);
   outline-offset: 2px;
 }
 
 .hint {
-  color: var(--hotel-secondary);
+  color: var(--text-secondary);
 }
 
 .error {
   color: var(--danger-text);
-  font-weight: 600;
+  font-weight: var(--weight-strong);
 }
 
 .results {
@@ -60,18 +60,18 @@ h2 {
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 0.75rem;
+  gap: var(--space-3);
 }
 
 .hotel {
-  --brand: var(--hotel-accent);
+  --brand: var(--primary);
   display: flex;
   align-items: center;
-  gap: 1rem;
-  padding: 1rem;
-  border-radius: 16px;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border-radius: var(--radius-card);
   border-left: 6px solid var(--brand);
-  background: color-mix(in srgb, var(--hotel-background-accent) 30%, var(--hotel-background));
+  background: color-mix(in srgb, var(--border-strong) 30%, var(--bg));
 }
 
 .hotel img,
@@ -79,7 +79,7 @@ h2 {
   flex: none;
   width: 56px;
   height: 56px;
-  border-radius: 12px;
+  border-radius: var(--radius-card);
   object-fit: cover;
 }
 
@@ -87,9 +87,9 @@ h2 {
   display: grid;
   place-items: center;
   background: var(--brand);
-  color: #fff;
-  font-size: 1.5rem;
-  font-weight: 700;
+  color: var(--on-brand);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-strong);
 }
 
 .info {
@@ -98,16 +98,16 @@ h2 {
 }
 
 .info h3 {
-  margin: 0 0 0.2rem;
+  margin: 0 0 var(--space-1);
 }
 
 .info p {
   margin: 0;
-  color: var(--hotel-secondary);
+  color: var(--text-secondary);
 }
 
 .empty {
-  color: var(--hotel-secondary);
+  color: var(--text-secondary);
 }
 
 .visually-hidden {

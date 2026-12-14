@@ -9,6 +9,7 @@ import { AuthService } from './core/services/auth.service';
 import { IconComponent, IconName } from './shared/components/icon/icon.component';
 import { RoleSwitcher } from './shared/components/role-switcher/role-switcher';
 import { ThemeService } from './shared/theme/theme.service';
+import { TenantService } from './core/services/tenant.service';
 
 interface NavLink {
   path: string;
@@ -52,6 +53,8 @@ export class App {
   private readonly router = inject(Router);
   private readonly location = inject(Location);
   private readonly theme = inject(ThemeService);
+  /** current hotel (name, logo) for the sidebar; null for super_admin */
+  protected readonly hotel = inject(TenantService).hotel;
 
   protected readonly user = this.auth.user;
   protected readonly mode = this.theme.mode;

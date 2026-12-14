@@ -1,18 +1,18 @@
 .error-page {
   max-width: 34rem;
-  margin: 4rem auto;
-  padding: 2.5rem 2rem;
+  margin: calc(var(--space-6) * 2) auto;
+  padding: var(--space-6) var(--space-6);
   text-align: center;
-  border-radius: 24px;
-  background: color-mix(in srgb, var(--hotel-background-accent) 35%, var(--hotel-background));
-  color: var(--hotel-primary);
+  border-radius: var(--radius-card);
+  background: color-mix(in srgb, var(--border-strong) 35%, var(--bg));
+  color: var(--text);
 }
 
 .art {
   display: flex;
   justify-content: center;
-  margin-bottom: 1rem;
-  color: var(--hotel-accent);
+  margin-bottom: var(--space-4);
+  color: var(--primary);
 }
 
 .art :is(svg) {
@@ -22,34 +22,33 @@
 
 .code {
   margin: 0;
-  font-size: 0.85rem;
-  font-weight: 700;
-  letter-spacing: 0.2em;
-  color: var(--hotel-accent);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-strong);
+  color: var(--primary);
 }
 
 h2 {
-  margin: 0.4rem 0 0.6rem;
-  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  margin: var(--space-2) 0 var(--space-2);
+  font-size: var(--text-xl);
 }
 
 .message {
-  margin: 0 0 1.6rem;
-  color: var(--hotel-secondary);
+  margin: 0 0 var(--space-5);
+  color: var(--text-secondary);
   line-height: 1.5;
 }
 
 .cta {
   display: inline-block;
-  padding: 0.7rem 1.3rem;
-  border-radius: 999px;
-  background: var(--hotel-accent);
-  color: var(--on-accent);
-  font-weight: 600;
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius-pill);
+  background: var(--primary);
+  color: var(--on-primary);
+  font-weight: var(--weight-strong);
   text-decoration: none;
 }
 
 .cta:focus-visible {
-  outline: 3px solid var(--hotel-accent);
+  outline: 3px solid var(--primary);
   outline-offset: 3px;
 }

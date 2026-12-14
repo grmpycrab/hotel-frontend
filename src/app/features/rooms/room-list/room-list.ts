@@ -1,4 +1,3 @@
-import { CurrencyPipe } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -8,6 +7,7 @@ import { AuthService } from '../../../core/services/auth.service';
 import { RoomInput, RoomsService } from '../../../core/services/rooms.service';
 import { apiErrorMessage, apiFieldErrors } from '../../../core/utils/api-error';
 import { IconComponent } from '../../../shared/components/icon/icon.component';
+import { MoneyPipe } from '../../../shared/pipes/money.pipe';
 
 interface RoomForm {
   room_type_id: number | null;
@@ -19,7 +19,7 @@ interface RoomForm {
 /** Room inventory: front desk sees it, hotel_admin also adds and edits rooms. */
 @Component({
   selector: 'app-room-list',
-  imports: [CurrencyPipe, FormsModule, RouterLink, IconComponent],
+  imports: [MoneyPipe, FormsModule, RouterLink, IconComponent],
   templateUrl: './room-list.html',
 })
 export class RoomList implements OnInit {

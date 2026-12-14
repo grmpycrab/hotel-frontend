@@ -9,7 +9,8 @@ import { BookingsService } from '../../core/services/bookings.service';
 import { PaymentsService } from '../../core/services/payments.service';
 import { RoomsService } from '../../core/services/rooms.service';
 import { apiErrorMessage } from '../../core/utils/api-error';
-import { isoDate } from '../../core/utils/dates';
+import { addDaysIso } from '../../core/utils/dates';
+import { TenantService } from '../../core/services/tenant.service';
 import { IconComponent, IconName } from '../../shared/components/icon/icon.component';
 import { CountUpDirective } from '../../shared/directives/count-up.directive';
 import { RoomBoard } from './room-board';
@@ -32,7 +33,6 @@ interface Kpi {
 /** Bookings kept for today's view (checked-out ones count toward "departures done"). */
 const TODAY_STATUSES = ['pending', 'confirmed', 'checked_in', 'checked_out'];
 
-const peso = new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP', maximumFractionDigits: 0 });
 
 /**
  * Home screen. Answers: what is happening now, what needs me, what is next.
@@ -52,6 +52,7 @@ export class Dashboard implements OnInit {
   private readonly bookings = inject(BookingsService);
   private readonly payments = inject(PaymentsService);
   private readonly roomsApi = inject(RoomsService);
+  private readonly tenant = inject(TenantService);
 
   protected readonly user = this.auth.user;
   protected readonly isStaff = this.auth.hasRole('front_desk', 'hotel_admin');
@@ -59,7 +60,8 @@ export class Dashboard implements OnInit {
   protected readonly isGuest = this.auth.hasRole('guest');
 
   protected readonly now = new Date();
-  protected readonly today = isoDate(this.now);
+  /** the hotel's date, not the browser's */
+  protected readonly today = this.tenant.today();
   protected readonly greeting = greetingFor(this.now.getHours());
   protected readonly plain = (n: number) => String(Math.round(n));
   protected readonly firstName = computed(() => (this.user()?.name ?? '').split(' ')[0]);
@@ -152,11 +154,12 @@ export class Dashboard implements OnInit {
     }
     const report = this.report();
     if (this.isFinance && report) {
+      const money = new Intl.NumberFormat(undefined, { style: 'currency', currency: this.tenant.currency(), currencyDisplay: 'narrowSymbol', maximumFractionDigits: 0 });
       kpis.push({
         label: 'Revenue today',
         value: Number(report.totals.net),
-        format: (n) => peso.format(n),
-        detail: `${report.items.length} transaction${report.items.length === 1 ? '' : 's'} · ${peso.format(Number(report.totals.refunded))} refunded`,
+        format: (n) => money.format(n),
+        detail: `${report.items.length} transaction${report.items.length === 1 ? '' : 's'} · ${money.format(Number(report.totals.refunded))} refunded`,
         icon: 'wallet',
         link: '/payments',
       });
@@ -202,7 +205,7 @@ export class Dashboard implements OnInit {
     };
 
     if (this.isStaff) {
-      load(this.bookings.listAll({ from: isoDate(addDays(this.now, -1)), to: this.today }), (items) =>
+      load(this.bookings.listAll({ from: addDaysIso(this.today, -1), to: this.today }), (items) =>
         this.todays.set(items.filter((b) => TODAY_STATUSES.includes(b.status))),
       );
       load(this.bookings.list({ status: 'pending', from: this.today, per_page: 1 }), (page) =>
@@ -234,8 +237,3 @@ function greetingFor(hour: number): string {
   return hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
 }
 
-function addDays(d: Date, days: number): Date {
-  const copy = new Date(d);
-  copy.setDate(copy.getDate() + days);
-  return copy;
-}

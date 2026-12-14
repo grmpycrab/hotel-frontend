@@ -71,7 +71,7 @@
           @for (type of types(); track type.id) {
             <tr>
               <td>{{ type.name }}</td>
-              <td class="num">{{ type.base_rate | currency: 'PHP' : 'symbol-narrow' }}</td>
+              <td class="num">{{ type.base_rate | money }}</td>
               <td class="num">{{ type.capacity }}</td>
               <td>{{ (type.amenities ?? []).join(', ') }}</td>
               <td class="actions">
@@ -93,7 +93,7 @@
       <button type="button" class="btn-ghost" (click)="plansFor.set(null)">Close</button>
     </header>
     <p class="muted">
-      A plan replaces the base rate ({{ type.base_rate | currency: 'PHP' : 'symbol-narrow' }}) on the nights it covers.
+      A plan replaces the base rate ({{ type.base_rate | money }}) on the nights it covers.
       Where plans overlap, a promo wins, then the plan that starts latest.
     </p>
 
@@ -116,7 +116,7 @@
                 <td>{{ p.name }}</td>
                 <td>{{ p.start_date | date: 'mediumDate' }}</td>
                 <td>{{ p.end_date | date: 'mediumDate' }}</td>
-                <td class="num">{{ p.price | currency: 'PHP' : 'symbol-narrow' }}</td>
+                <td class="num">{{ p.price | money }}</td>
                 <td>{{ p.is_promo ? 'Yes' : 'No' }}</td>
                 <td class="actions"><button type="button" class="btn-ghost" (click)="deletePlan(p)">Delete</button></td>
               </tr>

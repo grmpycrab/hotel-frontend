@@ -19,7 +19,7 @@
       <div><dt>Check-in</dt><dd>{{ b.check_in | date: 'mediumDate' }}</dd></div>
       <div><dt>Check-out</dt><dd>{{ b.check_out | date: 'mediumDate' }}</dd></div>
       <div><dt>Guests</dt><dd>{{ b.adults }} adult{{ b.adults === 1 ? '' : 's' }}@if (b.children) {, {{ b.children }} child{{ b.children === 1 ? '' : 'ren' }}}</dd></div>
-      <div><dt>Total</dt><dd>{{ b.total_price | currency: 'PHP' : 'symbol-narrow' }}</dd></div>
+      <div><dt>Total</dt><dd>{{ b.total_price | money }}</dd></div>
     </dl>
 
     @if (b.guest_name) {
@@ -43,7 +43,7 @@
             <tr>
               <td>{{ room.room_number }}</td>
               <td>{{ room.room_type_name }}</td>
-              <td class="num">{{ room.price | currency: 'PHP' : 'symbol-narrow' }}</td>
+              <td class="num">{{ room.price | money }}</td>
             </tr>
           }
         </tbody>
@@ -71,9 +71,9 @@
 
     @if (payments(); as p) {
       <dl class="summary">
-        <div><dt>Total</dt><dd>{{ p.total_price | currency: 'PHP' : 'symbol-narrow' }}</dd></div>
-        <div><dt>Paid (net)</dt><dd>{{ p.net_paid | currency: 'PHP' : 'symbol-narrow' }}</dd></div>
-        <div><dt>Balance due</dt><dd>{{ p.balance_due | currency: 'PHP' : 'symbol-narrow' }}</dd></div>
+        <div><dt>Total</dt><dd>{{ p.total_price | money }}</dd></div>
+        <div><dt>Paid (net)</dt><dd>{{ p.net_paid | money }}</dd></div>
+        <div><dt>Balance due</dt><dd>{{ p.balance_due | money }}</dd></div>
       </dl>
 
       @if (p.items.length) {
@@ -95,7 +95,7 @@
                   <td>{{ item.type }}</td>
                   <td>{{ item.method.replace('_', ' ') }}</td>
                   <td>{{ item.reference_no }}</td>
-                  <td class="num">{{ item.type === 'refund' ? '−' : '' }}{{ item.amount | currency: 'PHP' : 'symbol-narrow' }}</td>
+                  <td class="num">{{ item.type === 'refund' ? '−' : '' }}{{ item.amount | money }}</td>
                 </tr>
               }
             </tbody>

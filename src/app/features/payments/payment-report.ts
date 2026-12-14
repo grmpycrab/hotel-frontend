@@ -1,4 +1,4 @@
-import { CurrencyPipe, DatePipe } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -7,18 +7,21 @@ import { PaymentReport as Report } from '../../core/models/api.models';
 import { PaymentsService } from '../../core/services/payments.service';
 import { apiErrorMessage, apiFieldErrors } from '../../core/utils/api-error';
 import { IconComponent } from '../../shared/components/icon/icon.component';
-import { isoDate } from '../../core/utils/dates';
+import { TenantService } from '../../core/services/tenant.service';
+import { MoneyPipe } from '../../shared/pipes/money.pipe';
 
 /** accounting / hotel_admin: payments and refunds received in a date range. */
 @Component({
   selector: 'app-payment-report',
-  imports: [CurrencyPipe, DatePipe, FormsModule, RouterLink, IconComponent],
+  imports: [MoneyPipe, DatePipe, FormsModule, RouterLink, IconComponent],
   templateUrl: './payment-report.html',
 })
 export class PaymentReport implements OnInit {
   private readonly payments = inject(PaymentsService);
 
-  protected range = { from: firstOfMonth(), to: isoDate(new Date()) };
+  private readonly hotelToday = inject(TenantService).today();
+  /** this month so far, in the hotel's time zone */
+  protected range = { from: this.hotelToday.slice(0, 8) + '01', to: this.hotelToday };
   protected readonly report = signal<Report | null>(null);
   protected readonly loading = signal(false);
   protected readonly error = signal<string | null>(null);
@@ -44,9 +47,4 @@ export class PaymentReport implements OnInit {
       },
     });
   }
-}
-
-function firstOfMonth(): string {
-  const d = new Date();
-  return isoDate(new Date(d.getFullYear(), d.getMonth(), 1));
 }

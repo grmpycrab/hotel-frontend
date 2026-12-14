@@ -1,4 +1,4 @@
-import { CurrencyPipe, DatePipe } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import { Component, inject, input, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -8,6 +8,7 @@ import { AuthService } from '../../../core/services/auth.service';
 import { BookingAction, BookingsService } from '../../../core/services/bookings.service';
 import { apiErrorMessage, apiFieldErrors } from '../../../core/utils/api-error';
 import { IconComponent } from '../../../shared/components/icon/icon.component';
+import { MoneyPipe } from '../../../shared/pipes/money.pipe';
 
 interface ActionButton {
   action: BookingAction;
@@ -34,7 +35,7 @@ const ACTIONS: ActionButton[] = [
  */
 @Component({
   selector: 'app-booking-detail',
-  imports: [CurrencyPipe, DatePipe, FormsModule, RouterLink, IconComponent],
+  imports: [MoneyPipe, DatePipe, FormsModule, RouterLink, IconComponent],
   templateUrl: './booking-detail.html',
 })
 export class BookingDetail implements OnInit {

@@ -11,7 +11,7 @@
   display: grid;
   grid-template-columns: var(--sidebar-width) 1fr;
   min-height: 100vh;
-  transition: grid-template-columns 0.2s ease;
+  transition: grid-template-columns var(--duration-fast) var(--ease-out);
 }
 
 .shell.collapsed {
@@ -29,7 +29,7 @@
   width: 100%;
   max-width: 1280px;
   margin: 0 auto;
-  padding: 1.5rem;
+  padding: var(--space-5);
 }
 
 /* ---------- Sidebar ---------- */
@@ -39,8 +39,8 @@
   top: 0;
   height: 100vh;
   overflow-y: auto;
-  padding: 1.1rem 0.75rem;
-  background: var(--sidebar-bg);
+  padding: var(--space-4) var(--space-3);
+  background: var(--sidebar);
   color: var(--sidebar-fg);
   border-right: 1px solid var(--sidebar-border);
 }
@@ -48,8 +48,8 @@
 .brand {
   display: flex;
   align-items: center;
-  gap: 0.65rem;
-  padding: 0.35rem 0.5rem 1.25rem;
+  gap: var(--space-3);
+  padding: var(--space-1) var(--space-2) var(--space-4);
   text-decoration: none;
   white-space: nowrap;
 }
@@ -60,15 +60,15 @@
   flex: none;
   width: 2.4rem;
   height: 2.4rem;
-  border-radius: 12px;
-  background: var(--hotel-accent);
-  color: #ffffff;
-  font-size: 1.2rem;
+  border-radius: var(--radius-card);
+  background: var(--primary);
+  color: var(--on-primary);
+  font-size: var(--text-lg);
 }
 
 .brand-text {
-  font-size: 1.35rem;
-  font-weight: 800;
+  font-size: var(--text-xl);
+  font-weight: var(--weight-strong);
   letter-spacing: -0.01em;
 
   b {
@@ -76,30 +76,70 @@
   }
 }
 
+.hotel-chip {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-4);
+  padding: var(--space-2);
+  border-radius: var(--radius-card);
+  background: var(--sidebar-hover);
+}
+
+.hotel-logo {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-control);
+  background: var(--sidebar-active);
+  color: var(--sidebar-accent);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-strong);
+  object-fit: cover;
+}
+
+.hotel-name {
+  display: grid;
+  min-width: 0;
+
+  strong {
+    overflow: hidden;
+    font-size: var(--text-sm);
+    font-weight: var(--weight-strong);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  span {
+    color: var(--sidebar-muted);
+    font-size: var(--text-xs);
+  }
+}
+
 .nav-label {
-  margin: 0.5rem 0.75rem 0.5rem;
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  opacity: 0.55;
+  margin: var(--space-2) var(--space-3) var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-strong);
+  color: var(--sidebar-muted);
   white-space: nowrap;
 }
 
 nav {
   display: grid;
-  gap: 0.15rem;
+  gap: var(--space-1);
 
   a {
     position: relative;
     display: flex;
     align-items: center;
-    gap: 0.8rem;
-    padding: 0.7rem 0.85rem;
-    border-radius: 10px;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-3);
+    border-radius: var(--radius-card);
     color: color-mix(in srgb, var(--sidebar-fg) 78%, transparent);
     text-decoration: none;
-    font-size: 0.93rem;
+    font-size: var(--text-md);
     white-space: nowrap;
   }
 
@@ -111,7 +151,7 @@ nav {
   a.active {
     background: var(--sidebar-active);
     color: var(--sidebar-accent);
-    font-weight: 600;
+    font-weight: var(--weight-strong);
   }
 
   a.active::before {
@@ -121,13 +161,14 @@ nav {
     top: 0.5rem;
     bottom: 0.5rem;
     width: 3px;
-    border-radius: 0 3px 3px 0;
+    border-radius: 0 var(--radius-control) var(--radius-control) 0;
     background: var(--sidebar-accent);
   }
 }
 
 .collapsed {
   .brand-text,
+  .hotel-name,
   .link-text,
   .nav-label {
     display: none;
@@ -151,9 +192,9 @@ nav {
   z-index: 10;
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: var(--space-3);
   min-height: 64px;
-  padding: 0.6rem 1.5rem;
+  padding: var(--space-2) var(--space-5);
   background: var(--surface);
   border-bottom: 1px solid var(--border);
 }
@@ -163,24 +204,24 @@ nav {
 .user-chip {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
+  gap: var(--space-2);
   border: none;
   background: transparent;
   color: inherit;
   font: inherit;
   cursor: pointer;
-  border-radius: 10px;
+  border-radius: var(--radius-card);
 }
 
 .icon-btn {
   justify-content: center;
   width: 2.4rem;
   height: 2.4rem;
-  font-size: 1.15rem;
+  font-size: var(--text-lg);
 }
 
 .back-btn {
-  padding: 0.4rem 0.6rem;
+  padding: var(--space-2) var(--space-2);
   color: var(--text-muted);
 }
 
@@ -189,12 +230,12 @@ nav {
 }
 
 .page-title {
-  margin-left: 0.25rem;
-  padding: 0.35rem 0.85rem;
-  border-radius: 999px;
+  margin-left: var(--space-1);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
   background: var(--surface-muted);
-  font-size: 0.85rem;
-  font-weight: 600;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-strong);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -204,7 +245,7 @@ nav {
   margin-left: auto;
   display: flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: var(--space-1);
 }
 
 /* ---------- User menu ---------- */
@@ -214,10 +255,9 @@ nav {
 }
 
 .user-chip {
-  padding: 0.3rem 0.55rem 0.3rem 0.3rem;
-  font-weight: 600;
-  font-size: 0.85rem;
-  text-transform: uppercase;
+  padding: var(--space-1) var(--space-2) var(--space-1) var(--space-1);
+  font-weight: var(--weight-strong);
+  font-size: var(--text-sm);
 }
 
 .avatar {
@@ -226,10 +266,9 @@ nav {
   width: 2.1rem;
   height: 2.1rem;
   border-radius: 50%;
-  background: var(--hotel-primary);
-  color: var(--hotel-background);
-  font-size: 0.8rem;
-  letter-spacing: 0.02em;
+  background: var(--text);
+  color: var(--bg);
+  font-size: var(--text-sm);
 }
 
 .menu {
@@ -237,21 +276,21 @@ nav {
   right: 0;
   top: calc(100% + 0.5rem);
   min-width: 240px;
-  padding: 0.5rem;
+  padding: var(--space-2);
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--radius-card);
   background: var(--surface);
-  box-shadow: var(--shadow);
+  box-shadow: var(--shadow-card);
 
   button,
   a {
     display: flex;
     align-items: center;
-    gap: 0.6rem;
+    gap: var(--space-2);
     width: 100%;
-    padding: 0.6rem 0.75rem;
+    padding: var(--space-2) var(--space-3);
     border: none;
-    border-radius: 8px;
+    border-radius: var(--radius-control);
     background: transparent;
     color: inherit;
     font: inherit;
@@ -268,25 +307,25 @@ nav {
 
 .menu-head {
   display: grid;
-  gap: 0.15rem;
-  padding: 0.5rem 0.75rem 0.75rem;
-  margin-bottom: 0.35rem;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  margin-bottom: var(--space-1);
   border-bottom: 1px solid var(--border);
 
   span {
     color: var(--text-muted);
-    font-size: 0.82rem;
+    font-size: var(--text-sm);
   }
 }
 
 .role-pill {
   justify-self: start;
-  margin-top: 0.35rem;
-  padding: 0.1rem 0.55rem;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--hotel-accent) 14%, transparent);
-  color: var(--accent-text) !important;
-  font-weight: 600;
+  margin-top: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--primary) 14%, transparent);
+  color: var(--primary-text) !important;
+  font-weight: var(--weight-strong);
 }
 
 /* ---------- Mobile: sidebar becomes a drawer ---------- */
@@ -303,7 +342,7 @@ nav {
     left: 0;
     width: 260px;
     transform: translateX(-100%);
-    transition: transform 0.2s ease;
+    transition: transform var(--duration-fast) var(--ease-out);
   }
 
   .shell.drawer-open .sidebar {
@@ -316,7 +355,7 @@ nav {
     inset: 0;
     z-index: 20;
     border: none;
-    background: rgba(0, 0, 0, 0.4);
+    background: var(--scrim);
   }
 
   .back-btn span,
@@ -325,6 +364,6 @@ nav {
   }
 
   .content {
-    padding: 1rem;
+    padding: var(--space-4);
   }
 }

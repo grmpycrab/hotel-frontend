@@ -41,6 +41,17 @@ export interface PreviewTarget {
   hotel_name: string;
 }
 
+/** GET /api/hotel: the signed-in user's own hotel. */
+export interface TenantHotel {
+  id: number;
+  name: string;
+  code: string;
+  logo_url: string | null;
+  theme_color: string | null;
+  currency: string;
+  time_zone: string;
+}
+
 export interface PreviewOptions {
   roles: PreviewTarget['role'][];
   hotels: { id: number; name: string; code: string }[];

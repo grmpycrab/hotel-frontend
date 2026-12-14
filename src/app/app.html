@@ -6,6 +6,20 @@
         <span class="brand-text">Hotel<b>Desk</b></span>
       </a>
 
+      @if (hotel(); as h) {
+        <div class="hotel-chip" [title]="h.name">
+          @if (h.logo_url) {
+            <img class="hotel-logo" [src]="h.logo_url" alt="" />
+          } @else {
+            <span class="hotel-logo" aria-hidden="true">{{ h.code.slice(0, 3) }}</span>
+          }
+          <span class="hotel-name">
+            <strong>{{ h.name }}</strong>
+            <span>{{ h.code }}</span>
+          </span>
+        </div>
+      }
+
       <p class="nav-label">Navigation</p>
       <nav aria-label="Main">
         @for (link of navLinks(); track link.path) {

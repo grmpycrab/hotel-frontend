@@ -1,4 +1,4 @@
-import { CurrencyPipe, DatePipe } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import { Component, inject, input, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -8,11 +8,12 @@ import { GuestsService } from '../../../core/services/guests.service';
 import { apiErrorMessage, apiFieldErrors } from '../../../core/utils/api-error';
 import { emptyGuest } from '../guest-form';
 import { IconComponent } from '../../../shared/components/icon/icon.component';
+import { MoneyPipe } from '../../../shared/pipes/money.pipe';
 
 /** One guest record: edit details, see their bookings at this hotel. */
 @Component({
   selector: 'app-guest-detail',
-  imports: [CurrencyPipe, DatePipe, FormsModule, RouterLink, IconComponent],
+  imports: [MoneyPipe, DatePipe, FormsModule, RouterLink, IconComponent],
   templateUrl: './guest-detail.html',
 })
 export class GuestDetail implements OnInit {

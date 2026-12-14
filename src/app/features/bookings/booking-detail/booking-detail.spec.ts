@@ -45,6 +45,8 @@ describe('BookingDetail', () => {
   }
 
   afterEach(() => {
+    // the tenant's settings (currency, branding) load once a hotel user is signed in
+    http.match('/api/hotel');
     http.verify();
     localStorage.clear();
   });

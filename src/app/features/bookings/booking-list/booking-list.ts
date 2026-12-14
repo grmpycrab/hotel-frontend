@@ -1,4 +1,4 @@
-import { CurrencyPipe, DatePipe } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -8,12 +8,13 @@ import { AuthService } from '../../../core/services/auth.service';
 import { BookingsService } from '../../../core/services/bookings.service';
 import { apiErrorMessage } from '../../../core/utils/api-error';
 import { IconComponent } from '../../../shared/components/icon/icon.component';
+import { MoneyPipe } from '../../../shared/pipes/money.pipe';
 
 const PER_PAGE = 20;
 
 @Component({
   selector: 'app-booking-list',
-  imports: [CurrencyPipe, DatePipe, FormsModule, RouterLink, IconComponent],
+  imports: [MoneyPipe, DatePipe, FormsModule, RouterLink, IconComponent],
   templateUrl: './booking-list.html',
 })
 export class BookingList implements OnInit {

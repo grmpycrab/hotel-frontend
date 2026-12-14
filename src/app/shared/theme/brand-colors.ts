@@ -1,0 +1,70 @@
+/**
+ * Turns a hotel's accent colour into the --primary token family for one
+ * mode, keeping text readable: --primary-text reaches 4.5:1 on the surface,
+ * --on-primary is whichever of light/dark text reads better on --primary,
+ * and in dark mode the accent is lifted until it stands out on charcoal.
+ */
+export type ThemeMode = 'light' | 'dark';
+
+const SURFACE: Record<ThemeMode, string> = { light: '#ffffff', dark: '#1e1e1e' };
+const INK: Record<ThemeMode, string> = { light: '#0f172a', dark: '#f2f2f2' };
+const LIGHT_TEXT = '#ffffff';
+const DARK_TEXT = '#1a0a05';
+
+export function brandTokens(accent: string | null | undefined, mode: ThemeMode): Record<string, string> | null {
+  if (!accent || !/^#[0-9a-f]{6}$/i.test(accent)) return null;
+  const surface = SURFACE[mode];
+  const lift = mode === 'dark' ? '#ffffff' : '#000000';
+
+  // Fills must stand out from the surface (3:1, the non-text minimum).
+  let primary = accent.toLowerCase();
+  if (mode === 'dark') primary = untilContrast(primary, '#ffffff', surface, 3);
+
+  // As text, the colour must reach 4.5:1: darken (light) or lighten (dark) toward the ink.
+  const primaryText = untilContrast(primary, INK[mode], surface, 4.5);
+  const onPrimary = contrast(LIGHT_TEXT, primary) >= contrast(DARK_TEXT, primary) ? LIGHT_TEXT : DARK_TEXT;
+
+  return {
+    '--primary': primary,
+    '--primary-hover': mix(primary, lift, 0.85),
+    '--primary-soft': mix(primary, surface, mode === 'dark' ? 0.18 : 0.1),
+    '--primary-text': primaryText,
+    '--on-primary': onPrimary,
+  };
+}
+
+/** Mixes `color` toward `target` in 5% steps until it has `ratio` contrast with `bg`. */
+function untilContrast(color: string, target: string, bg: string, ratio: number): string {
+  for (let keep = 1; keep >= 0; keep -= 0.05) {
+    const candidate = mix(color, target, keep);
+    if (contrast(candidate, bg) >= ratio) return candidate;
+  }
+  return target;
+}
+
+/** `weight` of a, the rest of b (sRGB). */
+export function mix(a: string, b: string, weight: number): string {
+  const [ra, ga, ba] = rgb(a);
+  const [rb, gb, bb] = rgb(b);
+  const channel = (x: number, y: number) => Math.round(x * weight + y * (1 - weight)).toString(16).padStart(2, '0');
+  return `#${channel(ra, rb)}${channel(ga, gb)}${channel(ba, bb)}`;
+}
+
+/** WCAG 2 contrast ratio. */
+export function contrast(a: string, b: string): number {
+  const [la, lb] = [luminance(a), luminance(b)];
+  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+}
+
+function luminance(hex: string): number {
+  const [r, g, b] = rgb(hex).map((v) => {
+    const c = v / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function rgb(hex: string): [number, number, number] {
+  const n = parseInt(hex.slice(1), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}

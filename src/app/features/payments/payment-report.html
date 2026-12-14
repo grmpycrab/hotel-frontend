@@ -23,9 +23,9 @@
     <p class="muted" aria-live="polite">Loading payments…</p>
   } @else if (report(); as r) {
     <dl class="summary">
-      <div><dt>Received</dt><dd>{{ r.totals.received | currency: 'PHP' : 'symbol-narrow' }}</dd></div>
-      <div><dt>Refunded</dt><dd>{{ r.totals.refunded | currency: 'PHP' : 'symbol-narrow' }}</dd></div>
-      <div><dt>Net</dt><dd>{{ r.totals.net | currency: 'PHP' : 'symbol-narrow' }}</dd></div>
+      <div><dt>Received</dt><dd>{{ r.totals.received | money }}</dd></div>
+      <div><dt>Refunded</dt><dd>{{ r.totals.refunded | money }}</dd></div>
+      <div><dt>Net</dt><dd>{{ r.totals.net | money }}</dd></div>
     </dl>
 
     @if (r.items.length) {
@@ -49,7 +49,7 @@
                 <td>{{ p.type }}</td>
                 <td>{{ p.method.replace('_', ' ') }}</td>
                 <td>{{ p.reference_no }}</td>
-                <td class="num">{{ p.type === 'refund' ? '−' : '' }}{{ p.amount | currency: 'PHP' : 'symbol-narrow' }}</td>
+                <td class="num">{{ p.type === 'refund' ? '−' : '' }}{{ p.amount | money }}</td>
               </tr>
             }
           </tbody>

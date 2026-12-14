@@ -1,8 +1,8 @@
 /* Staggered entrance: children set --i (0, 1, 2…) for a 50ms step. */
 .kpi,
 .rise {
-  animation: rise 0.3s ease-out both;
-  animation-delay: calc(var(--i, 0) * 50ms);
+  animation: rise var(--duration-base) var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * var(--stagger-step));
 }
 
 @keyframes rise {
@@ -18,17 +18,17 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: 1.25rem;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
 
   h1 {
     margin: 0;
-    font-size: clamp(1.35rem, 2.2vw, 1.75rem);
-    font-weight: 700;
+    font-size: var(--text-xl);
+    font-weight: var(--weight-strong);
   }
 
   p {
-    margin: 0.2rem 0 0;
+    margin: var(--space-1) 0 0;
   }
 }
 
@@ -36,29 +36,29 @@
 .kpis {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-  gap: 1rem;
-  margin-bottom: 1.25rem;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
 }
 
 .kpi {
   display: grid;
   align-content: start;
-  gap: 0.3rem;
-  padding: 1rem 1.15rem;
+  gap: var(--space-1);
+  padding: var(--space-4) var(--space-4);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-card);
   background: var(--surface);
-  box-shadow: var(--shadow);
+  box-shadow: var(--shadow-card);
   color: var(--text);
   text-decoration: none;
-  transition: transform 0.15s ease-out, border-color 0.15s ease-out, box-shadow 0.15s ease-out;
+  transition: transform var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out);
 }
 
 a.kpi:hover,
 a.kpi:focus-visible {
   transform: translateY(-2px);
-  border-color: color-mix(in srgb, var(--hotel-accent) 45%, var(--border));
-  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.1);
+  border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
+  box-shadow: var(--shadow-raised);
 }
 
 .kpi.alert {
@@ -79,11 +79,11 @@ a.kpi:focus-visible {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
+  gap: var(--space-2);
 }
 
 .kpi-label {
-  font-size: 0.88rem;
+  font-size: var(--text-sm);
   color: var(--text-muted);
 }
 
@@ -92,28 +92,28 @@ a.kpi:focus-visible {
   place-items: center;
   width: 2rem;
   height: 2rem;
-  border-radius: 9px;
-  background: color-mix(in srgb, var(--hotel-accent) 12%, transparent);
-  color: var(--accent-text);
+  border-radius: var(--radius-card);
+  background: color-mix(in srgb, var(--primary) 12%, transparent);
+  color: var(--primary-text);
 }
 
 .kpi-value {
-  font-size: 1.85rem;
-  font-weight: 700;
+  font-size: var(--text-xl);
+  font-weight: var(--weight-strong);
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
 }
 
 .kpi-detail {
-  font-size: 0.85rem;
+  font-size: var(--text-sm);
   color: var(--text-muted);
 }
 
 .bar {
   display: block;
   height: 6px;
-  margin-top: 0.35rem;
-  border-radius: 999px;
+  margin-top: var(--space-1);
+  border-radius: var(--radius-pill);
   background: var(--surface-muted);
   overflow: hidden;
 
@@ -121,8 +121,8 @@ a.kpi:focus-visible {
     display: block;
     height: 100%;
     border-radius: inherit;
-    background: var(--hotel-accent);
-    transition: width 0.6s ease-out;
+    background: var(--primary);
+    transition: width var(--duration-slow) var(--ease-out);
   }
 }
 
@@ -130,10 +130,10 @@ a.kpi:focus-visible {
 .bone {
   display: block;
   height: 0.8rem;
-  border-radius: 6px;
+  border-radius: var(--radius-control);
   background: linear-gradient(90deg, var(--surface-muted) 25%, color-mix(in srgb, var(--surface-muted) 40%, var(--surface)) 50%, var(--surface-muted) 75%);
   background-size: 200% 100%;
-  animation: shimmer 1.2s linear infinite;
+  animation: shimmer var(--duration-loop) linear infinite;
 
   &.w25 { width: 25%; }
   &.w40 { width: 40%; }
@@ -142,17 +142,17 @@ a.kpi:focus-visible {
 }
 
 .skeleton {
-  gap: 0.6rem;
+  gap: var(--space-2);
 }
 
 .board-skeleton {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(3.75rem, 1fr));
-  gap: 0.5rem;
+  gap: var(--space-2);
 
   .bone {
     height: 3.25rem;
-    border-radius: 10px;
+    border-radius: var(--radius-card);
   }
 }
 
@@ -166,7 +166,7 @@ a.kpi:focus-visible {
 .columns {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-  gap: 1.25rem;
+  gap: var(--space-4);
 
   .panel {
     margin-bottom: 0;
@@ -177,14 +177,14 @@ a.kpi:focus-visible {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.45rem;
+  gap: var(--space-2);
   margin: 0;
   color: var(--text-muted);
 }
 
 .guest-list {
   display: grid;
-  gap: 0.25rem;
+  gap: var(--space-1);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -192,12 +192,12 @@ a.kpi:focus-visible {
   a {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
-    padding: 0.55rem 0.6rem;
-    border-radius: 10px;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-2);
+    border-radius: var(--radius-card);
     color: var(--text);
     text-decoration: none;
-    transition: background-color 0.15s ease-out;
+    transition: background-color var(--duration-fast) var(--ease-out);
 
     &:hover {
       background: var(--surface-muted);
@@ -212,10 +212,10 @@ a.kpi:focus-visible {
   width: 2.2rem;
   height: 2.2rem;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--hotel-accent) 14%, transparent);
-  color: var(--accent-text);
-  font-size: 0.8rem;
-  font-weight: 700;
+  background: color-mix(in srgb, var(--primary) 14%, transparent);
+  color: var(--primary-text);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-strong);
 }
 
 .who {
@@ -224,7 +224,7 @@ a.kpi:focus-visible {
   display: grid;
 
   span {
-    font-size: 0.85rem;
+    font-size: var(--text-sm);
   }
 }
 
@@ -243,5 +243,5 @@ a.kpi:focus-visible {
 
 /* space between stacked panels */
 :host > .panel {
-  margin-bottom: 1.25rem;
+  margin-bottom: var(--space-4);
 }

@@ -1,4 +1,3 @@
-import { CurrencyPipe } from '@angular/common';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -10,7 +9,9 @@ import { GuestsService } from '../../../core/services/guests.service';
 import { RoomsService } from '../../../core/services/rooms.service';
 import { apiErrorMessage, apiFieldErrors } from '../../../core/utils/api-error';
 import { IconComponent } from '../../../shared/components/icon/icon.component';
-import { isoDate } from '../../../core/utils/dates';
+import { addDaysIso } from '../../../core/utils/dates';
+import { TenantService } from '../../../core/services/tenant.service';
+import { MoneyPipe } from '../../../shared/pipes/money.pipe';
 
 /**
  * Two steps: search availability for the dates, then pick one or more rooms
@@ -20,7 +21,7 @@ import { isoDate } from '../../../core/utils/dates';
  */
 @Component({
   selector: 'app-booking-new',
-  imports: [CurrencyPipe, FormsModule, RouterLink, IconComponent],
+  imports: [MoneyPipe, FormsModule, RouterLink, IconComponent],
   templateUrl: './booking-new.html',
 })
 export class BookingNew implements OnInit {
@@ -40,7 +41,8 @@ export class BookingNew implements OnInit {
   protected readonly error = signal<string | null>(null);
   protected readonly fieldErrors = signal<Record<string, string>>({});
 
-  protected stay = { check_in: tomorrow(0), check_out: tomorrow(1), room_type_id: '' as number | '' };
+  private readonly hotelToday = inject(TenantService).today();
+  protected stay = { check_in: addDaysIso(this.hotelToday, 1), check_out: addDaysIso(this.hotelToday, 2), room_type_id: '' as number | '' };
   protected party = { adults: 1, children: 0, notes: '' };
 
   protected guestMode: 'existing' | 'new' = 'new';
@@ -136,11 +138,4 @@ export class BookingNew implements OnInit {
       },
     });
   }
-}
-
-/** 'YYYY-MM-DD' for today + 1 + offset days (local time). */
-function tomorrow(offset: number): string {
-  const d = new Date();
-  d.setDate(d.getDate() + 1 + offset);
-  return isoDate(d);
 }

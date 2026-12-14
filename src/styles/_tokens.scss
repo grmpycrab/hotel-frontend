@@ -1,0 +1,195 @@
+/*
+ * Design tokens: the only place colours, type, spacing, radius and motion
+ * are defined. Components use these custom properties, never raw values.
+ *
+ * Light mode: "slate and indigo". Dark mode ([data-theme='dark'] on <html>,
+ * set by ThemeService): "charcoal and coral".
+ *
+ * Tenant branding: ThemeService overrides --primary, --primary-hover,
+ * --primary-soft, --primary-text and --on-primary with values computed from
+ * the hotel's accent colour (contrast-checked for the active mode).
+ * Everything derived from --primary below follows automatically.
+ */
+
+:root {
+  /* ---------- Colour: surfaces and text ---------- */
+  --sidebar: #0f172a;
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-muted: #f1f5f9;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+
+  --text: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+
+  /* ---------- Colour: brand ---------- */
+  --primary: #4f46e5;
+  --primary-hover: #4338ca;
+  --primary-soft: #eef2ff;
+  /* primary used as text on surfaces (links, active labels) */
+  --primary-text: #4f46e5;
+  --on-primary: #ffffff;
+
+  /* ---------- Colour: status ---------- */
+  --success: #10b981;
+  --success-soft: #ecfdf5;
+  --success-text: #065f46;
+  --warning: #f97316;
+  --warning-soft: #fff7ed;
+  --warning-text: #9a3412;
+  --danger: #ef4444;
+  --danger-soft: #fef2f2;
+  --danger-text: #991b1b;
+  --info: #3b82f6;
+  --info-soft: #eff6ff;
+  --info-text: #1e40af;
+  --neutral-soft: #f1f5f9;
+  --neutral-text: #475569;
+
+  /* ---------- Sidebar (dark in both modes) ---------- */
+  --sidebar-fg: #e2e8f0;
+  --sidebar-muted: #94a3b8;
+  --sidebar-hover: rgba(255, 255, 255, 0.06);
+  --sidebar-border: transparent;
+  /* primary lifted so it reads on the dark sidebar */
+  --sidebar-accent: color-mix(in srgb, var(--primary) 45%, #ffffff);
+  --sidebar-active: color-mix(in srgb, var(--primary) 22%, transparent);
+
+  /* ---------- Elevation ---------- */
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.06);
+  --shadow-raised: 0 10px 28px rgba(15, 23, 42, 0.12);
+  /* dims the page behind the mobile menu and dialogs */
+  --scrim: rgba(15, 23, 42, 0.45);
+  /* text on a hotel's own brand colour (public directory) */
+  --on-brand: #ffffff;
+  --focus-ring: 0 0 0 3px color-mix(in srgb, var(--primary) 35%, transparent);
+
+  /* ---------- Typography ---------- */
+  --font-sans: 'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+  --text-xs: 0.75rem; /* 12px */
+  --text-sm: 0.875rem; /* 14px */
+  --text-md: 1rem; /* 16px */
+  --text-lg: 1.25rem; /* 20px */
+  --text-xl: 1.5rem; /* 24px */
+  /* only for the sign-in wordmark and error codes */
+  --text-display: clamp(2rem, 5vw, 3rem);
+  --weight-regular: 400;
+  --weight-strong: 600;
+  --leading: 1.45;
+
+  /* ---------- Spacing (4, 8, 12, 16, 24, 32) ---------- */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+
+  /* ---------- Radius ---------- */
+  --radius-control: 6px;
+  --radius-card: 12px;
+  --radius-pill: 999px;
+
+  /* ---------- Motion ---------- */
+  --duration-fast: 150ms;
+  --duration-base: 250ms;
+  /* progress bars and count-up only */
+  --duration-slow: 600ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* entrance stagger between cards; loop length of skeleton shimmer */
+  --stagger-step: 50ms;
+  --duration-loop: 1.2s;
+
+  /* ---------- Status colour system (same meaning on every page) ---------- */
+  /* Booking */
+  --status-pending-bg: var(--warning-soft);
+  --status-pending-fg: var(--warning-text);
+  --status-confirmed-bg: var(--primary-soft);
+  --status-confirmed-fg: var(--primary-text);
+  --status-checked-in-bg: var(--primary-soft);
+  --status-checked-in-fg: var(--primary-text);
+  --status-checked-out-bg: var(--neutral-soft);
+  --status-checked-out-fg: var(--neutral-text);
+  --status-cancelled-bg: var(--danger-soft);
+  --status-cancelled-fg: var(--danger-text);
+  --status-no-show-bg: var(--danger-soft);
+  --status-no-show-fg: var(--danger-text);
+  /* Payment */
+  --status-paid-bg: var(--success-soft);
+  --status-paid-fg: var(--success-text);
+  --status-partial-bg: var(--warning-soft);
+  --status-partial-fg: var(--warning-text);
+  --status-unpaid-bg: var(--danger-soft);
+  --status-unpaid-fg: var(--danger-text);
+  --status-refunded-bg: var(--info-soft);
+  --status-refunded-fg: var(--info-text);
+  /* Room */
+  --status-ready-bg: var(--success-soft);
+  --status-ready-fg: var(--success-text);
+  --status-occupied-bg: var(--primary);
+  --status-occupied-fg: var(--on-primary);
+  --status-cleaning-bg: var(--warning-soft);
+  --status-cleaning-fg: var(--warning-text);
+  --status-out-of-order-bg: var(--neutral-soft);
+  --status-out-of-order-fg: var(--neutral-text);
+
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  --sidebar: #1a1a1a;
+  --bg: #121212;
+  --surface: #1e1e1e;
+  --surface-muted: #262626;
+  --border: #2a2a2a;
+  --border-strong: #3a3a3a;
+
+  --text: #f2f2f2;
+  --text-secondary: #bdbdbd;
+  --text-muted: #9a9a9a;
+
+  --primary: #ff7a59;
+  --primary-hover: #ff9478;
+  --primary-soft: #33201a;
+  --primary-text: #ff8f73;
+  --on-primary: #1a0a05;
+
+  --success: #34d399;
+  --success-soft: #11291f;
+  --success-text: #6ee7b7;
+  --warning: #fb923c;
+  --warning-soft: #2e1d10;
+  --warning-text: #fdba74;
+  --danger: #f87171;
+  --danger-soft: #2e1515;
+  --danger-text: #fca5a5;
+  --info: #60a5fa;
+  --info-soft: #14233a;
+  --info-text: #93c5fd;
+  --neutral-soft: #2a2a2a;
+  --neutral-text: #bdbdbd;
+
+  --sidebar-fg: #e6e6e6;
+  --sidebar-muted: #9a9a9a;
+  --sidebar-border: #2a2a2a;
+  --sidebar-accent: var(--primary-text);
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.25);
+  --shadow-raised: 0 10px 28px rgba(0, 0, 0, 0.45);
+
+  color-scheme: dark;
+}
+
+/* Non-essential motion off for users who ask for it. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

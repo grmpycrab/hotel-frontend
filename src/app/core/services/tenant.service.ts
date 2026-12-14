@@ -1,0 +1,48 @@
+import { HttpClient } from '@angular/common/http';
+import { computed, effect, inject, Injectable, signal } from '@angular/core';
+
+import { API_BASE_URL } from '../config/api.config';
+import { ApiResponse, TenantHotel } from '../models/api.models';
+import { isoDate } from '../utils/dates';
+import { AuthService } from './auth.service';
+
+const DEFAULT_CURRENCY = 'PHP';
+
+/**
+ * The signed-in user's hotel (GET /api/hotel): name, logo, accent colour,
+ * currency and time zone. Loaded whenever a hotel user signs in or switches
+ * (role preview); empty for super_admin and signed-out visitors.
+ */
+@Injectable({ providedIn: 'root' })
+export class TenantService {
+  private readonly http = inject(HttpClient);
+  private readonly apiUrl = inject(API_BASE_URL);
+  private readonly auth = inject(AuthService);
+
+  readonly hotel = signal<TenantHotel | null>(null);
+  readonly currency = computed(() => this.hotel()?.currency || DEFAULT_CURRENCY);
+  /** IANA zone; undefined means the browser's own */
+  readonly timeZone = computed(() => this.hotel()?.time_zone || undefined);
+
+  constructor() {
+    effect(() => {
+      const user = this.auth.user();
+      const hotelId = user && user.role !== 'super_admin' ? user.hotel_id : null;
+      if (hotelId === null) {
+        this.hotel.set(null);
+        return;
+      }
+      if (this.hotel()?.id === hotelId) return;
+      this.http.get<ApiResponse<TenantHotel>>(`${this.apiUrl}/hotel`).subscribe({
+        next: (res) => this.hotel.set(res.data),
+        // Branding is optional: keep the default look if it can't be loaded.
+        error: () => this.hotel.set(null),
+      });
+    });
+  }
+
+  /** Today's date ('YYYY-MM-DD') at the hotel. */
+  today(): string {
+    return isoDate(new Date(), this.timeZone());
+  }
+}

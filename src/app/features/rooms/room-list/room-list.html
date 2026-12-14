@@ -95,7 +95,7 @@
               <td>{{ room.floor }}</td>
               <td>{{ room.room_type_name }}</td>
               <td class="num">{{ room.capacity }}</td>
-              <td class="num">{{ room.base_rate | currency: 'PHP' : 'symbol-narrow' }}</td>
+              <td class="num">{{ room.base_rate | money }}</td>
               <td><span class="status" [attr.data-status]="room.status">{{ room.status.replaceAll('_', ' ') }}</span></td>
               @if (canEdit) {
                 <td class="actions"><button type="button" class="btn-ghost" (click)="startEdit(room)">Edit</button></td>

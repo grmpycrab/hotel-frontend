@@ -64,7 +64,7 @@
               <td>{{ booking.check_in | date: 'mediumDate' }}</td>
               <td>{{ booking.check_out | date: 'mediumDate' }}</td>
               <td><span class="status" [attr.data-status]="booking.status">{{ booking.status.replace('_', ' ') }}</span></td>
-              <td class="num">{{ booking.total_price | currency: 'PHP' : 'symbol-narrow' }}</td>
+              <td class="num">{{ booking.total_price | money }}</td>
               <td class="actions">
                 <a class="btn-ghost" [routerLink]="['/bookings', booking.id]">Open</a>
                 @if (canCancel(booking)) {
