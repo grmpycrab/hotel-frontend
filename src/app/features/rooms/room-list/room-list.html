@@ -1,14 +1,11 @@
-<section class="panel">
-  <header class="page-header">
-    <h2><app-icon name="bed" /> Rooms</h2>
-    @if (canEdit) {
-      <div class="form-actions">
-        <a class="btn-ghost" routerLink="/room-types">Room types &amp; rates</a>
-        <button type="button" class="btn" (click)="startCreate()">Add room</button>
-      </div>
-    }
-  </header>
+<app-page-header title="Rooms">
+  @if (canEdit) {
+    <a class="btn-ghost" routerLink="/room-types">Room types &amp; rates</a>
+    <button type="button" class="btn" appPreviewLock (click)="startCreate()">Add room</button>
+  }
+</app-page-header>
 
+<section class="panel">
   <form class="toolbar" (ngSubmit)="load()">
     <label class="field">
       Status
@@ -61,7 +58,7 @@
         </label>
       </div>
       <div class="form-actions">
-        <button type="submit" class="btn" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Save' }}</button>
+        <button appPreviewLock type="submit" class="btn" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Save' }}</button>
         <button type="button" class="btn-ghost" (click)="close()">Cancel</button>
       </div>
     </form>
@@ -98,7 +95,7 @@
               <td class="num">{{ room.base_rate | money }}</td>
               <td><span class="status" [attr.data-status]="room.status">{{ room.status.replaceAll('_', ' ') }}</span></td>
               @if (canEdit) {
-                <td class="actions"><button type="button" class="btn-ghost" (click)="startEdit(room)">Edit</button></td>
+                <td class="actions"><button appPreviewLock type="button" class="btn-ghost" (click)="startEdit(room)">Edit</button></td>
               }
             </tr>
           }

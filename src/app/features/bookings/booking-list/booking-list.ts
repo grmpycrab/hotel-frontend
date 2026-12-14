@@ -9,12 +9,14 @@ import { BookingsService } from '../../../core/services/bookings.service';
 import { apiErrorMessage } from '../../../core/utils/api-error';
 import { IconComponent } from '../../../shared/components/icon/icon.component';
 import { MoneyPipe } from '../../../shared/pipes/money.pipe';
+import { PageHeader, PreviewLock } from '../../../shared/ui';
+import { DetailLink } from '../../details/detail-drawer';
 
 const PER_PAGE = 20;
 
 @Component({
   selector: 'app-booking-list',
-  imports: [MoneyPipe, DatePipe, FormsModule, RouterLink, IconComponent],
+  imports: [MoneyPipe, DatePipe, FormsModule, RouterLink, IconComponent, PageHeader, PreviewLock, DetailLink],
   templateUrl: './booking-list.html',
 })
 export class BookingList implements OnInit {

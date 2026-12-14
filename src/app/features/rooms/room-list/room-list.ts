@@ -8,6 +8,7 @@ import { RoomInput, RoomsService } from '../../../core/services/rooms.service';
 import { apiErrorMessage, apiFieldErrors } from '../../../core/utils/api-error';
 import { IconComponent } from '../../../shared/components/icon/icon.component';
 import { MoneyPipe } from '../../../shared/pipes/money.pipe';
+import { PageHeader, PreviewLock } from '../../../shared/ui';
 
 interface RoomForm {
   room_type_id: number | null;
@@ -19,7 +20,7 @@ interface RoomForm {
 /** Room inventory: front desk sees it, hotel_admin also adds and edits rooms. */
 @Component({
   selector: 'app-room-list',
-  imports: [MoneyPipe, FormsModule, RouterLink, IconComponent],
+  imports: [MoneyPipe, FormsModule, RouterLink, IconComponent, PageHeader, PreviewLock],
   templateUrl: './room-list.html',
 })
 export class RoomList implements OnInit {

@@ -1,12 +1,11 @@
 import { Component, inject, input, numberAttribute, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
 
 import { StaffMember, StaffRole } from '../../core/models/api.models';
 import { AuthService } from '../../core/services/auth.service';
 import { StaffChanges, StaffService } from '../../core/services/staff.service';
 import { apiErrorMessage, apiFieldErrors } from '../../core/utils/api-error';
-import { IconComponent } from '../../shared/components/icon/icon.component';
+import { PageHeader, PreviewLock } from '../../shared/ui';
 
 interface StaffForm {
   name: string;
@@ -26,7 +25,7 @@ interface StaffForm {
  */
 @Component({
   selector: 'app-staff-list',
-  imports: [FormsModule, RouterLink, IconComponent],
+  imports: [FormsModule, PageHeader, PreviewLock],
   templateUrl: './staff-list.html',
 })
 export class StaffList implements OnInit {

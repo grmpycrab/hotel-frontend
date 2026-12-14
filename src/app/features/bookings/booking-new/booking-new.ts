@@ -1,6 +1,6 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 
 import { Guest, Room, RoomType } from '../../../core/models/api.models';
 import { AuthService } from '../../../core/services/auth.service';
@@ -12,6 +12,7 @@ import { IconComponent } from '../../../shared/components/icon/icon.component';
 import { addDaysIso } from '../../../core/utils/dates';
 import { TenantService } from '../../../core/services/tenant.service';
 import { MoneyPipe } from '../../../shared/pipes/money.pipe';
+import { PageHeader, PreviewLock } from '../../../shared/ui';
 
 /**
  * Two steps: search availability for the dates, then pick one or more rooms
@@ -21,7 +22,7 @@ import { MoneyPipe } from '../../../shared/pipes/money.pipe';
  */
 @Component({
   selector: 'app-booking-new',
-  imports: [MoneyPipe, FormsModule, RouterLink, IconComponent],
+  imports: [MoneyPipe, FormsModule, IconComponent, PageHeader, PreviewLock],
   templateUrl: './booking-new.html',
 })
 export class BookingNew implements OnInit {

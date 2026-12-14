@@ -1,0 +1,42 @@
+<div class="timeline" role="region" [attr.aria-label]="caption()" tabindex="0" [style.--days]="days()">
+  <div class="row header" aria-hidden="true">
+    <div class="room-cell">Room</div>
+    @for (d of dates(); track d) {
+      <div class="day" [class.today]="d === today()" [class.weekend]="isWeekend(d)">
+        <span>{{ d | date: 'EEE' : 'UTC' }}</span>
+        <strong>{{ d | date: 'd' : 'UTC' }}</strong>
+      </div>
+    }
+  </div>
+
+  @for (lane of lanes(); track lane.id) {
+    <div class="row">
+      <div class="room-cell">
+        <strong>{{ lane.number }}</strong>
+        <span class="muted">{{ lane.type }}</span>
+      </div>
+      <div class="lane">
+        @for (d of dates(); track d) {
+          <span class="cell" [class.today]="d === today()" [class.weekend]="isWeekend(d)"></span>
+        }
+        @for (bar of lane.bars; track bar.booking.id) {
+          <button
+            type="button"
+            class="bar"
+            [attr.data-status]="bar.booking.status"
+            [class.clip-start]="bar.clippedStart"
+            [class.clip-end]="bar.clippedEnd"
+            [style.grid-column]="bar.start + ' / span ' + bar.span"
+            [attr.aria-label]="bar.label"
+            [title]="bar.label"
+            (click)="open.emit(bar.booking)"
+          >
+            {{ bar.booking.guest_name ?? '#' + bar.booking.id }}
+          </button>
+        }
+      </div>
+    </div>
+  } @empty {
+    <p class="muted empty">No rooms yet.</p>
+  }
+</div>

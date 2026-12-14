@@ -6,6 +6,7 @@ import { FeatureFlag, Hotel, HotelStatus } from '../../core/models/api.models';
 import { AdminService, CreatedHotel, HotelInput, NewHotel } from '../../core/services/admin.service';
 import { apiErrorMessage, apiFieldErrors } from '../../core/utils/api-error';
 import { IconComponent } from '../../shared/components/icon/icon.component';
+import { PageHeader } from '../../shared/ui';
 
 /** Feature switches the platform knows about; any other key can be typed in. */
 const KNOWN_FEATURES = ['online_payments'];
@@ -33,7 +34,7 @@ interface HotelForm {
  */
 @Component({
   selector: 'app-hotel-admin',
-  imports: [FormsModule, RouterLink, IconComponent],
+  imports: [FormsModule, RouterLink, IconComponent, PageHeader],
   templateUrl: './hotel-admin.html',
 })
 export class HotelAdmin implements OnInit {

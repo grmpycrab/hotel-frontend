@@ -1,0 +1,85 @@
+import { DatePipe } from '@angular/common';
+import { Component, computed, input, output } from '@angular/core';
+
+import { Booking, Room } from '../../../core/models/api.models';
+import { addDaysIso, daysBetween } from '../../../core/utils/dates';
+import { statusLabel } from '../../../shared/ui';
+
+interface Bar {
+  booking: Booking;
+  /** 1-based grid columns inside the day area */
+  start: number;
+  span: number;
+  /** stay continues before / after the visible window */
+  clippedStart: boolean;
+  clippedEnd: boolean;
+  label: string;
+}
+
+interface Lane {
+  id: number;
+  number: string;
+  type: string;
+  bars: Bar[];
+}
+
+/** Statuses that hold a room; cancelled and no-show stays are not drawn. */
+const HOLDS_ROOM = ['pending', 'confirmed', 'checked_in', 'checked_out'];
+
+/**
+ * Rooms down the side, days across the top, a bar per stay colored by
+ * booking status. Bars run from the check-in day up to (not including)
+ * the check-out day, like the nights booked.
+ */
+@Component({
+  selector: 'app-booking-timeline',
+  imports: [DatePipe],
+  templateUrl: './booking-timeline.html',
+  styleUrl: './booking-timeline.scss',
+})
+export class BookingTimeline {
+  readonly rooms = input.required<Room[]>();
+  readonly bookings = input.required<Booking[]>();
+  /** first day shown, 'YYYY-MM-DD' */
+  readonly start = input.required<string>();
+  readonly days = input(14);
+  /** highlighted column, usually the hotel's today */
+  readonly today = input<string | null>(null);
+  readonly caption = input('Bookings by room');
+
+  readonly open = output<Booking>();
+
+  protected readonly dates = computed(() => Array.from({ length: this.days() }, (_, i) => addDaysIso(this.start(), i)));
+
+  protected readonly lanes = computed<Lane[]>(() => {
+    const days = this.days();
+    const start = this.start();
+    const lanes = new Map<number, Lane>(
+      this.rooms().map((r) => [r.id, { id: r.id, number: r.room_number, type: r.room_type_name, bars: [] }]),
+    );
+    for (const booking of this.bookings()) {
+      if (!HOLDS_ROOM.includes(booking.status)) continue;
+      const from = daysBetween(start, booking.check_in);
+      const to = daysBetween(start, booking.check_out); // exclusive
+      if (to <= 0 || from >= days) continue;
+      const first = Math.max(from, 0);
+      const last = Math.min(to, days);
+      for (const room of booking.rooms) {
+        lanes.get(room.room_id)?.bars.push({
+          booking,
+          start: first + 1,
+          span: last - first,
+          clippedStart: from < 0,
+          clippedEnd: to > days,
+          label: `Booking #${booking.id}${booking.guest_name ? ', ' + booking.guest_name : ''}, room ${room.room_number}, ${booking.check_in} to ${booking.check_out}, ${statusLabel(booking.status)}`,
+        });
+      }
+    }
+    return [...lanes.values()];
+  });
+
+  protected isWeekend(iso: string): boolean {
+    const day = new Date(`${iso}T00:00:00Z`).getUTCDay();
+    return day === 0 || day === 6;
+  }
+}

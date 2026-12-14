@@ -1,9 +1,8 @@
-<section class="panel">
-  <header class="page-header">
-    <h2><app-icon name="building" /> Hotels</h2>
-    <button type="button" class="btn" (click)="startCreate()">Add hotel</button>
-  </header>
+<app-page-header title="Hotels">
+  <button type="button" class="btn" (click)="startCreate()">Add hotel</button>
+</app-page-header>
 
+<section class="panel">
   @if (notice(); as message) {
     <p class="success" role="status">{{ message }}</p>
   }

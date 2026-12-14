@@ -1,19 +1,21 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 
 import { Guest } from '../../../core/models/api.models';
 import { GuestsService } from '../../../core/services/guests.service';
 import { apiErrorMessage, apiFieldErrors } from '../../../core/utils/api-error';
 import { emptyGuest } from '../guest-form';
 import { IconComponent } from '../../../shared/components/icon/icon.component';
+import { PageHeader, PreviewLock } from '../../../shared/ui';
+import { DetailLink } from '../../details/detail-drawer';
 
 const PER_PAGE = 20;
 
 /** Front desk / admin: search guest records and register walk-in guests. */
 @Component({
   selector: 'app-guest-list',
-  imports: [FormsModule, RouterLink, IconComponent],
+  imports: [FormsModule, IconComponent, PageHeader, PreviewLock, DetailLink],
   templateUrl: './guest-list.html',
 })
 export class GuestList implements OnInit {

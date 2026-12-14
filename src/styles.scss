@@ -49,6 +49,20 @@ h4 {
   margin-top: var(--space-4);
 }
 
+/* detail screen shown inside a drawer: the drawer is the card */
+.panel.embedded {
+  padding: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+}
+
+.embedded-title {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-strong);
+}
+
 /* Nested forms inside a card sit on a muted tint instead of another card */
 .panel .panel {
   margin: var(--space-4) 0;

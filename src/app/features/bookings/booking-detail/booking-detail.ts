@@ -1,31 +1,28 @@
 import { DatePipe } from '@angular/common';
-import { Component, inject, input, OnInit, signal } from '@angular/core';
+import { booleanAttribute, Component, inject, input, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
 
-import { Booking, BookingStatus, PaymentMethod, PaymentSummary, PaymentType } from '../../../core/models/api.models';
+import { Booking, PaymentMethod, PaymentSummary, PaymentType } from '../../../core/models/api.models';
 import { AuthService } from '../../../core/services/auth.service';
 import { BookingAction, BookingsService } from '../../../core/services/bookings.service';
-import { apiErrorMessage, apiFieldErrors } from '../../../core/utils/api-error';
-import { IconComponent } from '../../../shared/components/icon/icon.component';
+import { ActionButton, BookingActions } from '../booking-actions';
+import { apiFieldErrors } from '../../../core/utils/api-error';
 import { MoneyPipe } from '../../../shared/pipes/money.pipe';
-
-interface ActionButton {
-  action: BookingAction;
-  label: string;
-  /** statuses the API allows this action from (BookingModel::TRANSITIONS) */
-  from: BookingStatus[];
-  staffOnly: boolean;
-  confirm?: string;
-}
-
-const ACTIONS: ActionButton[] = [
-  { action: 'confirm', label: 'Confirm', from: ['pending'], staffOnly: true },
-  { action: 'check-in', label: 'Check in', from: ['pending', 'confirmed'], staffOnly: true },
-  { action: 'check-out', label: 'Check out', from: ['checked_in'], staffOnly: true },
-  { action: 'no-show', label: 'Mark no-show', from: ['pending', 'confirmed'], staffOnly: true, confirm: 'Mark this booking as a no-show?' },
-  { action: 'cancel', label: 'Cancel booking', from: ['pending', 'confirmed'], staffOnly: false, confirm: 'Cancel this booking?' },
-];
+import {
+  Avatar,
+  Button,
+  Control,
+  Dialogs,
+  EmptyState,
+  ErrorState,
+  Field,
+  PageHeader,
+  PreviewLock,
+  Skeleton,
+  StatusPill,
+  ToastService,
+  friendlyError,
+} from '../../../shared/ui';
 
 /**
  * One reservation: its rooms, status actions for the signed-in role, and
@@ -35,18 +32,36 @@ const ACTIONS: ActionButton[] = [
  */
 @Component({
   selector: 'app-booking-detail',
-  imports: [MoneyPipe, DatePipe, FormsModule, RouterLink, IconComponent],
+  imports: [
+    MoneyPipe,
+    DatePipe,
+    FormsModule,
+    PageHeader,
+    PreviewLock,
+    Avatar,
+    Button,
+    Control,
+    EmptyState,
+    ErrorState,
+    Field,
+    Skeleton,
+    StatusPill,
+  ],
+  styleUrl: './booking-detail.scss',
   templateUrl: './booking-detail.html',
 })
 export class BookingDetail implements OnInit {
   /** route param, bound via withComponentInputBinding() */
   readonly id = input.required<string>();
+  /** shown inside a detail drawer: no page header (the drawer has its own title) */
+  readonly embedded = input(false, { transform: booleanAttribute });
 
   private readonly bookings = inject(BookingsService);
   private readonly auth = inject(AuthService);
+  private readonly actions = inject(BookingActions);
+  private readonly dialogs = inject(Dialogs);
+  private readonly toast = inject(ToastService);
 
-  protected readonly isStaff = this.auth.hasRole('front_desk', 'hotel_admin');
-  protected readonly canCancel = this.auth.hasRole('guest', 'front_desk', 'hotel_admin');
   protected readonly isFinance = this.auth.hasRole('accounting', 'hotel_admin');
 
   protected readonly methods: PaymentMethod[] = ['cash', 'card', 'gcash', 'bank_transfer', 'other'];
@@ -56,20 +71,28 @@ export class BookingDetail implements OnInit {
   protected readonly payments = signal<PaymentSummary | null>(null);
   protected readonly loading = signal(true);
   protected readonly busy = signal<BookingAction | 'payment' | null>(null);
+  /** load failure (whole screen) */
+  protected readonly loadError = signal<unknown>(null);
+  /** failed action or payment (shown above the actions) */
   protected readonly error = signal<string | null>(null);
-  protected readonly notice = signal<string | null>(null);
   protected readonly fieldErrors = signal<Record<string, string>>({});
 
   protected payment = { amount: '', method: 'cash' as PaymentMethod, type: 'deposit' as PaymentType, reference_no: '' };
 
   ngOnInit(): void {
+    this.load();
+  }
+
+  protected load(): void {
+    this.loading.set(true);
+    this.loadError.set(null);
     this.bookings.get(this.bookingId()).subscribe({
       next: (booking) => {
         this.booking.set(booking);
         this.loading.set(false);
       },
       error: (err: unknown) => {
-        this.error.set(apiErrorMessage(err, 'Could not load the booking.'));
+        this.loadError.set(err);
         this.loading.set(false);
       },
     });
@@ -77,43 +100,57 @@ export class BookingDetail implements OnInit {
     if (this.isFinance) {
       this.bookings.payments(this.bookingId()).subscribe({
         next: (summary) => this.payments.set(summary),
-        error: (err: unknown) => this.error.set(apiErrorMessage(err, 'Could not load payments.')),
+        error: (err: unknown) => this.error.set(friendlyError(err)),
       });
     }
   }
 
   protected actionsFor(booking: Booking): ActionButton[] {
-    return ACTIONS.filter(
-      (a) => a.from.includes(booking.status) && (a.staffOnly ? this.isStaff : this.canCancel),
-    );
+    return this.actions.for(booking);
   }
 
   protected run(button: ActionButton): void {
-    if (button.confirm && !confirm(button.confirm)) {
-      return;
-    }
-
+    const booking = this.booking();
+    if (!booking) return;
     this.busy.set(button.action);
     this.error.set(null);
-    this.notice.set(null);
-
-    this.bookings.act(this.bookingId(), button.action).subscribe({
-      next: (updated) => {
-        this.booking.set(updated);
-        this.notice.set(`Booking is now ${updated.status.replace('_', ' ')}.`);
-        this.busy.set(null);
-      },
+    this.actions.run(booking, button).subscribe({
+      next: (updated) => this.booking.set({ ...booking, ...updated }),
       error: (err: unknown) => {
-        this.error.set(apiErrorMessage(err, 'Could not update the booking.'));
+        this.error.set(friendlyError(err));
         this.busy.set(null);
       },
+      complete: () => this.busy.set(null),
     });
   }
 
+  /** Paid / partial / unpaid / refunded, from the payment totals. */
+  protected paymentStatus(p: PaymentSummary): string {
+    const paid = Number(p.net_paid);
+    if (p.items.some((i) => i.type === 'refund') && paid <= 0) return 'refunded';
+    if (Number(p.balance_due) <= 0) return 'paid';
+    return paid > 0 ? 'partial' : 'unpaid';
+  }
+
   protected recordPayment(): void {
+    if (this.payment.type !== 'refund') {
+      this.savePayment();
+      return;
+    }
+    const b = this.booking();
+    this.dialogs
+      .confirm({
+        title: 'Record a refund?',
+        message: 'The refund is subtracted from what the guest has paid.',
+        affects: [`Booking #${this.bookingId()}${b?.guest_name ? ' · ' + b.guest_name : ''}`, `Refund ${this.payment.amount}`],
+        confirmLabel: 'Record refund',
+      })
+      .subscribe((ok) => ok && this.savePayment());
+  }
+
+  private savePayment(): void {
     this.busy.set('payment');
     this.error.set(null);
-    this.notice.set(null);
     this.fieldErrors.set({});
 
     this.bookings
@@ -126,12 +163,12 @@ export class BookingDetail implements OnInit {
       .subscribe({
         next: (summary) => {
           this.payments.set(summary);
+          this.toast.success(this.payment.type === 'refund' ? 'Refund recorded.' : 'Payment recorded.');
           this.payment = { ...this.payment, amount: '', reference_no: '' };
-          this.notice.set('Payment recorded.');
           this.busy.set(null);
         },
         error: (err: unknown) => {
-          this.error.set(apiErrorMessage(err, 'Could not record the payment.'));
+          this.error.set(friendlyError(err));
           this.fieldErrors.set(apiFieldErrors(err));
           this.busy.set(null);
         },

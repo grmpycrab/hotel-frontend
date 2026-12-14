@@ -1,6 +1,6 @@
-<section class="panel">
-  <header class="page-header"><h2><app-icon name="wallet" /> Payments</h2></header>
+<app-page-header title="Payments" />
 
+<section class="panel">
   <form class="toolbar" (ngSubmit)="load()">
     <label class="field">
       From
@@ -45,7 +45,7 @@
             @for (p of r.items; track p.id) {
               <tr>
                 <td>{{ p.paid_at | date: 'medium' }}</td>
-                <td><a [routerLink]="['/bookings', p.booking_id]">#{{ p.booking_id }}</a></td>
+                <td><a appDetailLink="booking" [detailId]="p.booking_id" (detailClosed)="load()">#{{ p.booking_id }}</a></td>
                 <td>{{ p.type }}</td>
                 <td>{{ p.method.replace('_', ' ') }}</td>
                 <td>{{ p.reference_no }}</td>

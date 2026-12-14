@@ -1,0 +1,175 @@
+:host {
+  display: block;
+}
+
+.timeline {
+  --room-col: 9rem;
+  --day-col: minmax(2.75rem, 1fr);
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+}
+
+.row {
+  display: grid;
+  grid-template-columns: var(--room-col) 1fr;
+  min-width: calc(var(--room-col) + var(--days) * 2.75rem);
+  border-bottom: 1px solid var(--border);
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.header {
+  grid-template-columns: var(--room-col) repeat(var(--days), var(--day-col));
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(--surface-muted);
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+}
+
+.room-cell {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: var(--space-2) var(--space-3);
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  font-size: var(--text-sm);
+
+  .muted {
+    font-size: var(--text-xs);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.header .room-cell {
+  background-color: var(--surface-muted);
+  font-weight: var(--weight-strong);
+}
+
+.day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--space-1) 0;
+
+  strong {
+    font-size: var(--text-sm);
+    color: var(--text);
+  }
+
+  &.today {
+    background: var(--primary-soft);
+    color: var(--primary-text);
+
+    strong {
+      color: var(--primary-text);
+    }
+  }
+}
+
+.lane {
+  display: grid;
+  grid-template-columns: repeat(var(--days), var(--day-col));
+  grid-template-rows: 2.75rem;
+  align-items: center;
+}
+
+/* day cells and bars share the single row; the API never double-books a room */
+.cell {
+  grid-row: 1;
+  align-self: stretch;
+  border-left: 1px solid var(--border);
+
+  &:first-child {
+    border-left: none;
+  }
+
+  &.weekend {
+    background: var(--surface-muted);
+  }
+
+  &.today {
+    background: var(--primary-soft);
+  }
+}
+
+.bar {
+  --pill-bg: var(--status-confirmed-bg);
+  --pill-fg: var(--status-confirmed-fg);
+  grid-row: 1;
+  z-index: 1;
+  min-width: 0;
+  height: 1.75rem;
+  margin: var(--space-1) 2px;
+  padding: 0 var(--space-2);
+  border: 1px solid color-mix(in srgb, var(--pill-fg) 30%, transparent);
+  border-radius: var(--radius-control);
+  background: var(--pill-bg);
+  color: var(--pill-fg);
+  font: inherit;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-strong);
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  transition: box-shadow var(--duration-fast) var(--ease-out);
+
+  &:hover {
+    box-shadow: var(--shadow-card);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+
+  &.clip-start {
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+    margin-left: 0;
+  }
+
+  &.clip-end {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+    margin-right: 0;
+  }
+
+  &[data-status='pending'] {
+    --pill-bg: var(--status-pending-bg);
+    --pill-fg: var(--status-pending-fg);
+    border-style: dashed;
+  }
+
+  &[data-status='checked_in'] {
+    --pill-bg: var(--status-checked-in-bg);
+    --pill-fg: var(--status-checked-in-fg);
+  }
+
+  &[data-status='checked_out'] {
+    --pill-bg: var(--status-checked-out-bg);
+    --pill-fg: var(--status-checked-out-fg);
+  }
+}
+
+.empty {
+  padding: var(--space-4);
+}

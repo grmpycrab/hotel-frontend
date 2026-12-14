@@ -112,7 +112,7 @@
   <ul class="guest-list">
     @for (b of list; track b.id) {
       <li>
-        <a [routerLink]="['/bookings', b.id]">
+        <a appDetailLink="booking" [detailId]="b.id" (detailClosed)="load()">
           @if (!isGuest) { <span class="avatar" aria-hidden="true">{{ initials(b.guest_name) }}</span> }
           <span class="who">
             <strong>{{ isGuest ? 'Booking #' + b.id : b.guest_name }}</strong>

@@ -1,7 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
 
 import { PaymentReport as Report } from '../../core/models/api.models';
 import { PaymentsService } from '../../core/services/payments.service';
@@ -9,11 +8,13 @@ import { apiErrorMessage, apiFieldErrors } from '../../core/utils/api-error';
 import { IconComponent } from '../../shared/components/icon/icon.component';
 import { TenantService } from '../../core/services/tenant.service';
 import { MoneyPipe } from '../../shared/pipes/money.pipe';
+import { PageHeader } from '../../shared/ui';
+import { DetailLink } from '../details/detail-drawer';
 
 /** accounting / hotel_admin: payments and refunds received in a date range. */
 @Component({
   selector: 'app-payment-report',
-  imports: [MoneyPipe, DatePipe, FormsModule, RouterLink, IconComponent],
+  imports: [MoneyPipe, DatePipe, FormsModule, IconComponent, PageHeader, DetailLink],
   templateUrl: './payment-report.html',
 })
 export class PaymentReport implements OnInit {

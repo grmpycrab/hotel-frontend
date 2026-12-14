@@ -1,9 +1,8 @@
-<section class="panel">
-  <header class="page-header">
-    <h2><app-icon name="users" /> Guests</h2>
-    <button type="button" class="btn" (click)="openCreate()">Add guest</button>
-  </header>
+<app-page-header title="Guests">
+  <button type="button" class="btn" appPreviewLock (click)="openCreate()">Add guest</button>
+</app-page-header>
 
+<section class="panel">
   <form class="toolbar" role="search" (ngSubmit)="search()">
     <label class="field">
       Name, email or phone
@@ -40,7 +39,7 @@
         </label>
       </div>
       <div class="form-actions">
-        <button type="submit" class="btn" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Save guest' }}</button>
+        <button appPreviewLock type="submit" class="btn" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Save guest' }}</button>
         <button type="button" class="btn-ghost" (click)="creating.set(false)">Cancel</button>
       </div>
     </form>
@@ -68,7 +67,7 @@
         <tbody>
           @for (g of items(); track g.id) {
             <tr>
-              <td><a [routerLink]="['/guests', g.id]">{{ g.name }}</a></td>
+              <td><a appDetailLink="guest" [detailId]="g.id" (detailClosed)="load()">{{ g.name }}</a></td>
               <td>{{ g.email }}</td>
               <td>{{ g.phone }}</td>
               <td>{{ g.user_id ? 'Online account' : 'Walk-in' }}</td>

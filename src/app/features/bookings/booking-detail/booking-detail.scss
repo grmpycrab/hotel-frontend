@@ -1,0 +1,88 @@
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.who {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+
+  div {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+.pills {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.section-title {
+  margin: var(--space-5) 0 var(--space-2);
+  font-size: var(--text-md);
+  font-weight: var(--weight-strong);
+}
+
+.panel > .section-title:first-child {
+  margin-top: 0;
+}
+
+.notes {
+  margin: var(--space-3) 0 0;
+}
+
+.rooms,
+.payments {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+
+  li {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    font-variant-numeric: tabular-nums;
+  }
+
+  li + li {
+    border-top: 1px solid var(--border);
+  }
+}
+
+.when {
+  display: block;
+  font-size: var(--text-xs);
+}
+
+.refund {
+  color: var(--danger-text);
+}
+
+.due {
+  color: var(--warning-text);
+  font-weight: var(--weight-strong);
+}
+
+.pay-form {
+  margin-top: var(--space-5);
+
+  h4 {
+    margin: 0 0 var(--space-3);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-strong);
+  }
+}
+
+.form-actions {
+  margin-top: var(--space-4);
+}

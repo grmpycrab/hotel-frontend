@@ -33,6 +33,9 @@
           >
             <app-icon [name]="link.icon" />
             <span class="link-text">{{ link.label }}</span>
+            @if (link.badge === 'pending' && pendingCount() > 0) {
+              <span class="nav-badge" [attr.aria-label]="pendingCount() + ' pending'">{{ pendingCount() > 99 ? '99+' : pendingCount() }}</span>
+            }
           </a>
         }
       </nav>
@@ -48,7 +51,11 @@
         <button type="button" class="back-btn" (click)="back()">
           <app-icon name="back" /> <span>Back</span>
         </button>
-        <span class="page-title">{{ pageTitle() }}</span>
+        <button type="button" class="search-btn" aria-label="Search (Ctrl+K)" aria-keyshortcuts="Control+K Meta+K" (click)="openSearch()">
+          <app-icon name="search" />
+          <span class="search-text">Search…</span>
+          <kbd>Ctrl K</kbd>
+        </button>
 
         <div class="topbar-right">
           @if (user()?.can_preview) {

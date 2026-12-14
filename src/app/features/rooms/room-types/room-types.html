@@ -1,12 +1,8 @@
-<section class="panel">
-  <header class="page-header">
-    <h2><app-icon name="tag" /> Room types &amp; rates</h2>
-    <div class="form-actions">
-      <a class="btn-ghost" routerLink="/rooms">Rooms</a>
-      <button type="button" class="btn" (click)="startCreate()">Add room type</button>
-    </div>
-  </header>
+<app-page-header title="Room types & rates" [crumbs]="[{ label: 'Rooms', link: '/rooms' }]">
+  <button type="button" class="btn" appPreviewLock (click)="startCreate()">Add room type</button>
+</app-page-header>
 
+<section class="panel">
   @if (error(); as message) {
     <p class="error" role="alert">{{ message }}</p>
   }
@@ -41,7 +37,7 @@
         </label>
       </div>
       <div class="form-actions">
-        <button type="submit" class="btn" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Save' }}</button>
+        <button appPreviewLock type="submit" class="btn" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Save' }}</button>
         <button type="button" class="btn-ghost" (click)="editingId.set(null)">Cancel</button>
       </div>
     </form>
@@ -75,7 +71,7 @@
               <td class="num">{{ type.capacity }}</td>
               <td>{{ (type.amenities ?? []).join(', ') }}</td>
               <td class="actions">
-                <button type="button" class="btn-ghost" (click)="startEdit(type)">Edit</button>
+                <button appPreviewLock type="button" class="btn-ghost" (click)="startEdit(type)">Edit</button>
                 <button type="button" class="btn-ghost" (click)="showPlans(type)">Rate plans</button>
               </td>
             </tr>
@@ -118,7 +114,7 @@
                 <td>{{ p.end_date | date: 'mediumDate' }}</td>
                 <td class="num">{{ p.price | money }}</td>
                 <td>{{ p.is_promo ? 'Yes' : 'No' }}</td>
-                <td class="actions"><button type="button" class="btn-ghost" (click)="deletePlan(p)">Delete</button></td>
+                <td class="actions"><button appPreviewLock type="button" class="btn-ghost" (click)="deletePlan(p)">Delete</button></td>
               </tr>
             }
           </tbody>
@@ -160,7 +156,7 @@
         </label>
       </div>
       <div class="form-actions">
-        <button type="submit" class="btn" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Add plan' }}</button>
+        <button appPreviewLock type="submit" class="btn" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Add plan' }}</button>
       </div>
     </form>
   </section>

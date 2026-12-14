@@ -1,9 +1,7 @@
-<section class="panel">
-  <header class="page-header">
-    <h2><app-icon name="plus" /> New booking</h2>
-    <a class="btn-ghost" routerLink="/bookings">Back to bookings</a>
-  </header>
+<div class="page-narrow">
+<app-page-header title="New booking" [crumbs]="[{ label: 'Bookings', link: '/bookings' }]" />
 
+<section class="panel">
   <form class="toolbar" (ngSubmit)="search()">
     <label class="field">
       Check-in
@@ -153,7 +151,7 @@
         }
 
         <div class="form-actions">
-          <button type="submit" class="btn" [disabled]="saving() || selected().size === 0">
+          <button appPreviewLock type="submit" class="btn" [disabled]="saving() || selected().size === 0">
             {{ saving() ? 'Booking…' : 'Book ' + selected().size + ' room' + (selected().size === 1 ? '' : 's') }}
           </button>
         </div>
@@ -161,3 +159,4 @@
     }
   </section>
 }
+</div>

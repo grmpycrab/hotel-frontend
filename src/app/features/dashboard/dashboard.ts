@@ -14,6 +14,7 @@ import { TenantService } from '../../core/services/tenant.service';
 import { IconComponent, IconName } from '../../shared/components/icon/icon.component';
 import { CountUpDirective } from '../../shared/directives/count-up.directive';
 import { RoomBoard } from './room-board';
+import { DetailLink } from '../details/detail-drawer';
 
 /** A KPI card: a number plus the context that makes it meaningful. */
 interface Kpi {
@@ -43,7 +44,7 @@ const TODAY_STATUSES = ['pending', 'confirmed', 'checked_in', 'checked_out'];
  */
 @Component({
   selector: 'app-dashboard',
-  imports: [DatePipe, DecimalPipe, NgTemplateOutlet, RouterLink, IconComponent, CountUpDirective, RoomBoard],
+  imports: [DatePipe, DecimalPipe, NgTemplateOutlet, RouterLink, IconComponent, CountUpDirective, RoomBoard, DetailLink],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.scss',
 })
@@ -185,6 +186,11 @@ export class Dashboard implements OnInit {
   });
 
   ngOnInit(): void {
+    this.load();
+  }
+
+  /** Loads (or, after a detail drawer closes, reloads) every panel. */
+  protected load(): void {
     let pendingCalls = 0;
     const done = () => {
       if (--pendingCalls === 0) this.loading.set(false);

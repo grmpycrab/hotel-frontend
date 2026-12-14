@@ -1,13 +1,13 @@
 import { DatePipe } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
 
 import { RatePlan, RoomType } from '../../../core/models/api.models';
 import { RoomsService, RoomTypeInput } from '../../../core/services/rooms.service';
 import { apiErrorMessage, apiFieldErrors } from '../../../core/utils/api-error';
 import { IconComponent } from '../../../shared/components/icon/icon.component';
 import { MoneyPipe } from '../../../shared/pipes/money.pipe';
+import { PageHeader, PreviewLock } from '../../../shared/ui';
 
 interface TypeForm {
   name: string;
@@ -24,7 +24,7 @@ interface TypeForm {
  */
 @Component({
   selector: 'app-room-types',
-  imports: [MoneyPipe, DatePipe, FormsModule, RouterLink, IconComponent],
+  imports: [MoneyPipe, DatePipe, FormsModule, IconComponent, PageHeader, PreviewLock],
   templateUrl: './room-types.html',
 })
 export class RoomTypes implements OnInit {

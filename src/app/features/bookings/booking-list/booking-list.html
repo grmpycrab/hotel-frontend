@@ -1,11 +1,10 @@
-<section class="panel">
-  <header class="page-header">
-    <h2><app-icon name="calendar" /> {{ isGuest ? 'My bookings' : 'Bookings' }}</h2>
-    @if (canBook) {
-      <a class="btn" routerLink="/bookings/new">New booking</a>
-    }
-  </header>
+<app-page-header [title]="isGuest ? 'My bookings' : 'Bookings'">
+  @if (canBook) {
+    <a class="btn" routerLink="/bookings/new">New booking</a>
+  }
+</app-page-header>
 
+<section class="panel">
   <form class="toolbar" (ngSubmit)="search()">
     <label class="field">
       Status
@@ -58,7 +57,7 @@
         <tbody>
           @for (booking of bookings(); track booking.id) {
             <tr>
-              <td><a [routerLink]="['/bookings', booking.id]">{{ booking.id }}</a></td>
+              <td><a appDetailLink="booking" [detailId]="booking.id" (detailClosed)="load()">{{ booking.id }}</a></td>
               <td>{{ booking.guest_name }}</td>
               <td>{{ roomNumbers(booking) }}</td>
               <td>{{ booking.check_in | date: 'mediumDate' }}</td>
@@ -66,9 +65,9 @@
               <td><span class="status" [attr.data-status]="booking.status">{{ booking.status.replace('_', ' ') }}</span></td>
               <td class="num">{{ booking.total_price | money }}</td>
               <td class="actions">
-                <a class="btn-ghost" [routerLink]="['/bookings', booking.id]">Open</a>
+                <a class="btn-ghost" appDetailLink="booking" [detailId]="booking.id" (detailClosed)="load()">Open</a>
                 @if (canCancel(booking)) {
-                  <button type="button" class="btn-ghost" [disabled]="cancellingId() === booking.id" (click)="cancel(booking)">
+                  <button appPreviewLock type="button" class="btn-ghost" [disabled]="cancellingId() === booking.id" (click)="cancel(booking)">
                     {{ cancellingId() === booking.id ? 'Cancelling…' : 'Cancel' }}
                   </button>
                 }

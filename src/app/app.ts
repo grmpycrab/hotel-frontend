@@ -1,36 +1,19 @@
 import { Location } from '@angular/common';
 import { Component, computed, HostListener, inject, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { filter, map } from 'rxjs';
+import { catchError, debounceTime, filter, map, of, switchMap } from 'rxjs';
 
+import { navFor } from './core/nav';
 import { Role } from './core/models/api.models';
 import { AuthService } from './core/services/auth.service';
-import { IconComponent, IconName } from './shared/components/icon/icon.component';
+import { BookingsService } from './core/services/bookings.service';
+import { IconComponent } from './shared/components/icon/icon.component';
+import { CommandPaletteService } from './shared/components/command-palette/command-palette';
 import { RoleSwitcher } from './shared/components/role-switcher/role-switcher';
 import { ThemeService } from './shared/theme/theme.service';
 import { TenantService } from './core/services/tenant.service';
 import { ToastHost } from './shared/ui/toast';
-
-interface NavLink {
-  path: string;
-  label: string;
-  icon: IconName;
-  roles: Role[];
-}
-
-/** Main navigation; each link is shown only to the roles its route allows. */
-const NAV: NavLink[] = [
-  { path: '/dashboard', label: 'Dashboard', icon: 'dashboard', roles: ['guest', 'front_desk', 'hotel_admin', 'accounting'] },
-  { path: '/bookings', label: 'Bookings', icon: 'calendar', roles: ['guest', 'front_desk', 'hotel_admin', 'accounting'] },
-  { path: '/bookings/new', label: 'New booking', icon: 'plus', roles: ['guest', 'front_desk', 'hotel_admin'] },
-  { path: '/rooms', label: 'Rooms', icon: 'bed', roles: ['hotel_admin', 'front_desk'] },
-  { path: '/room-types', label: 'Room types & rates', icon: 'tag', roles: ['hotel_admin'] },
-  { path: '/guests', label: 'Guests', icon: 'users', roles: ['hotel_admin', 'front_desk'] },
-  { path: '/payments', label: 'Payments', icon: 'wallet', roles: ['hotel_admin', 'accounting'] },
-  { path: '/staff', label: 'Staff', icon: 'badge', roles: ['hotel_admin'] },
-  { path: '/admin/hotels', label: 'Hotels', icon: 'building', roles: ['super_admin'] },
-];
 
 const ROLE_LABELS: Record<Role, string> = {
   super_admin: 'Platform admin',
@@ -54,8 +37,11 @@ export class App {
   private readonly router = inject(Router);
   private readonly location = inject(Location);
   private readonly theme = inject(ThemeService);
+  private readonly tenant = inject(TenantService);
+  private readonly bookings = inject(BookingsService);
+  private readonly palette = inject(CommandPaletteService);
   /** current hotel (name, logo) for the sidebar; null for super_admin */
-  protected readonly hotel = inject(TenantService).hotel;
+  protected readonly hotel = this.tenant.hotel;
 
   protected readonly user = this.auth.user;
   protected readonly mode = this.theme.mode;
@@ -68,26 +54,38 @@ export class App {
     { initialValue: this.router.url },
   );
 
-  /** Title of the deepest active route, shown in the top bar. */
-  protected readonly pageTitle = computed(() => {
-    this.url();
-    let route = this.router.routerState.snapshot.root;
-    let title = route.title ?? '';
-    while (route.firstChild) {
-      route = route.firstChild;
-      title = route.title ?? title;
-    }
-    return title;
-  });
-
   protected readonly showShell = computed(
     () => this.user() !== null && !BARE_PAGES.some((p) => this.url().split('?')[0] === p),
   );
 
-  protected readonly navLinks = computed(() => {
+  protected readonly navLinks = computed(() => navFor(this.user()?.role));
+
+  /** Staff roles see the number of pending bookings from today on (same count as the dashboard). */
+  private readonly showPending = computed(() => {
     const role = this.user()?.role;
-    return role ? NAV.filter((link) => link.roles.includes(role)) : [];
+    return role === 'hotel_admin' || role === 'front_desk' || role === 'accounting';
   });
+
+  /** Pending-bookings badge on the Bookings link; refreshed on every navigation. */
+  protected readonly pendingCount = signal(0);
+
+  constructor() {
+    this.router.events
+      .pipe(
+        filter((e) => e instanceof NavigationEnd),
+        debounceTime(300),
+        switchMap(() =>
+          this.showPending() && this.showShell()
+            ? this.bookings.list({ status: 'pending', from: this.tenant.today(), per_page: 1 }).pipe(
+                map((page) => page.pagination.total),
+                catchError(() => of(this.pendingCount())),
+              )
+            : of(0),
+        ),
+        takeUntilDestroyed(),
+      )
+      .subscribe((count) => this.pendingCount.set(count));
+  }
 
   protected readonly roleLabel = computed(() => {
     const role = this.user()?.role;
@@ -113,6 +111,19 @@ export class App {
       this.drawerOpen.update((open) => !open);
     } else {
       this.sidebarCollapsed.update((c) => !c);
+    }
+  }
+
+  protected openSearch(): void {
+    this.palette.open();
+  }
+
+  /** Ctrl+K / Cmd+K opens the search palette anywhere in the app shell. */
+  @HostListener('document:keydown', ['$event'])
+  protected onKeydown(event: KeyboardEvent): void {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k' && this.showShell()) {
+      event.preventDefault();
+      this.palette.open();
     }
   }
 
