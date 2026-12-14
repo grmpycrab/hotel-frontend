@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, HostListener, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
@@ -22,6 +22,9 @@ import {
   TableColumn,
   TableRowActions,
   ToastService,
+  DISCARD_CHANGES,
+  Dialogs,
+  HasUnsavedChanges,
 } from '../../shared/ui';
 
 /** fields this form shows API errors next to (see formError) */
@@ -72,7 +75,7 @@ interface HotelForm {
   templateUrl: './hotel-admin.html',
   styleUrl: './hotel-admin.scss',
 })
-export class HotelAdmin implements OnInit {
+export class HotelAdmin implements OnInit, HasUnsavedChanges {
   private readonly admin = inject(AdminService);
   private readonly toast = inject(ToastService);
 
@@ -92,9 +95,14 @@ export class HotelAdmin implements OnInit {
   /** null = closed, 0 = new hotel */
   protected readonly editingId = signal<number | null>(null);
   protected form: HotelForm = emptyForm();
+  /** the form as it was when it was opened */
+  private pristine = '';
+  private readonly dialogs = inject(Dialogs);
 
   protected readonly featuresFor = signal<Hotel | null>(null);
   protected readonly features = signal<FeatureFlag[]>([]);
+  /** feature key being saved */
+  protected readonly featureBusy = signal<string | null>(null);
   protected newFeature = '';
 
   protected readonly columns: TableColumn<Hotel>[] = [
@@ -129,6 +137,7 @@ export class HotelAdmin implements OnInit {
 
   protected startCreate(): void {
     this.form = emptyForm();
+    this.pristine = JSON.stringify(this.form);
     this.fieldErrors.set({});
     this.notice.set(null);
     this.editingId.set(0);
@@ -147,9 +156,31 @@ export class HotelAdmin implements OnInit {
       logo_url: h.logo_url ?? '',
       status: h.status,
     };
+    this.pristine = JSON.stringify(this.form);
     this.fieldErrors.set({});
     this.notice.set(null);
     this.editingId.set(h.id);
+  }
+
+  /** Cancel asks first when the form was changed. */
+  protected cancelEdit(): void {
+    if (!this.hasUnsavedChanges()) {
+      this.editingId.set(null);
+      return;
+    }
+    this.dialogs.confirm(DISCARD_CHANGES).subscribe((discard) => {
+      if (discard) this.editingId.set(null);
+    });
+  }
+
+  hasUnsavedChanges(): boolean {
+    return this.editingId() !== null && !this.saving() && JSON.stringify(this.form) !== this.pristine;
+  }
+
+  /** Browser close / reload with unsaved edits asks first. */
+  @HostListener('window:beforeunload', ['$event'])
+  protected onBeforeUnload(event: BeforeUnloadEvent): void {
+    if (this.hasUnsavedChanges()) event.preventDefault();
   }
 
   protected save(): void {
@@ -228,13 +259,16 @@ export class HotelAdmin implements OnInit {
 
     this.error.set(null);
     this.fieldErrors.set({});
+    this.featureBusy.set(key);
     this.admin.setFeature(hotel.id, key, enabled).subscribe({
       next: (flags) => {
+        this.featureBusy.set(null);
         this.features.set(withKnown(flags));
         this.newFeature = '';
         this.toast.success(`${key.replaceAll('_', ' ')} turned ${enabled ? 'on' : 'off'} for ${hotel.name}.`);
       },
       error: (err: unknown) => {
+        this.featureBusy.set(null);
         this.toast.error(friendlyError(err));
         this.fieldErrors.set(apiFieldErrors(err));
         this.features.update((list) => [...list]); // re-render: undo the checkbox flip

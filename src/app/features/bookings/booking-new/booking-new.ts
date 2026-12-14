@@ -26,6 +26,7 @@ import {
   Skeleton,
   StatusPill,
   ToastService,
+  HasUnsavedChanges,
 } from '../../../shared/ui';
 
 type StepId = 'dates' | 'room' | 'guest' | 'payment' | 'review';
@@ -76,7 +77,7 @@ const FIELD_STEP: Record<string, StepId> = {
   styleUrl: './booking-new.scss',
   host: { '(input)': 'dirty = true', '(change)': 'dirty = true' },
 })
-export class BookingNew implements OnInit {
+export class BookingNew implements OnInit, HasUnsavedChanges {
   private readonly roomsService = inject(RoomsService);
   private readonly bookings = inject(BookingsService);
   private readonly guests = inject(GuestsService);
@@ -139,6 +140,11 @@ export class BookingNew implements OnInit {
 
   ngOnInit(): void {
     this.roomsService.roomTypes().subscribe({ next: (types) => this.roomTypes.set(types), error: () => undefined });
+  }
+
+  /** Leaving for another screen with unsaved input asks first (route hook). */
+  hasUnsavedChanges(): boolean {
+    return this.dirty && !this.saving();
   }
 
   /** Browser close / reload with unsaved input asks first. */

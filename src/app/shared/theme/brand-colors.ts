@@ -1,12 +1,16 @@
 /**
  * Turns a hotel's accent colour into the --primary token family for one
- * mode, keeping text readable: --primary-text reaches 4.5:1 on the surface,
+ * mode, keeping text readable: --primary-text reaches 4.5:1 on the surface
+ * and on the tinted fills it sits on (--primary-soft pills and chips, the
+ * dark sidebar's active row),
  * --on-primary is whichever of light/dark text reads better on --primary,
  * and in dark mode the accent is lifted until it stands out on charcoal.
  */
 export type ThemeMode = 'light' | 'dark';
 
 const SURFACE: Record<ThemeMode, string> = { light: '#ffffff', dark: '#1e1e1e' };
+/** Dark-mode sidebar (--sidebar); its active row is --primary at 22% over it. */
+const DARK_SIDEBAR = '#1a1a1a';
 const INK: Record<ThemeMode, string> = { light: '#0f172a', dark: '#f2f2f2' };
 const LIGHT_TEXT = '#ffffff';
 const DARK_TEXT = '#1a0a05';
@@ -18,26 +22,31 @@ export function brandTokens(accent: string | null | undefined, mode: ThemeMode):
 
   // Fills must stand out from the surface (3:1, the non-text minimum).
   let primary = accent.toLowerCase();
-  if (mode === 'dark') primary = untilContrast(primary, '#ffffff', surface, 3);
+  if (mode === 'dark') primary = untilContrast(primary, '#ffffff', [surface], 3);
 
-  // As text, the colour must reach 4.5:1: darken (light) or lighten (dark) toward the ink.
-  const primaryText = untilContrast(primary, INK[mode], surface, 4.5);
+  const primarySoft = mix(primary, surface, mode === 'dark' ? 0.18 : 0.1);
+
+  // As text, the colour must reach 4.5:1 on every background it is used on:
+  // darken (light) or lighten (dark) toward the ink.
+  const textBackgrounds = [surface, primarySoft];
+  if (mode === 'dark') textBackgrounds.push(mix(primary, DARK_SIDEBAR, 0.22));
+  const primaryText = untilContrast(primary, INK[mode], textBackgrounds, 4.5);
   const onPrimary = contrast(LIGHT_TEXT, primary) >= contrast(DARK_TEXT, primary) ? LIGHT_TEXT : DARK_TEXT;
 
   return {
     '--primary': primary,
     '--primary-hover': mix(primary, lift, 0.85),
-    '--primary-soft': mix(primary, surface, mode === 'dark' ? 0.18 : 0.1),
+    '--primary-soft': primarySoft,
     '--primary-text': primaryText,
     '--on-primary': onPrimary,
   };
 }
 
-/** Mixes `color` toward `target` in 5% steps until it has `ratio` contrast with `bg`. */
-function untilContrast(color: string, target: string, bg: string, ratio: number): string {
+/** Mixes `color` toward `target` in 5% steps until it has `ratio` contrast with every one of `bgs`. */
+function untilContrast(color: string, target: string, bgs: string[], ratio: number): string {
   for (let keep = 1; keep >= 0; keep -= 0.05) {
     const candidate = mix(color, target, keep);
-    if (contrast(candidate, bg) >= ratio) return candidate;
+    if (bgs.every((bg) => contrast(candidate, bg) >= ratio)) return candidate;
   }
   return target;
 }

@@ -1,6 +1,7 @@
 import { Component, computed, input, output } from '@angular/core';
 
 import { Booking, Room } from '../../core/models/api.models';
+import { IconComponent, IconName } from '../../shared/components/icon/icon.component';
 
 export type RoomState = 'occupied' | 'departing' | 'arriving' | 'available' | 'blocked';
 
@@ -12,13 +13,15 @@ export interface RoomTile {
   label: string;
 }
 
-const LEGEND: { state: RoomState; label: string }[] = [
-  { state: 'occupied', label: 'Occupied' },
-  { state: 'departing', label: 'Departing' },
-  { state: 'arriving', label: 'Arriving' },
-  { state: 'available', label: 'Available' },
-  { state: 'blocked', label: 'Maintenance' },
+/** Each state also has its own icon, so the board never relies on colour alone. */
+const LEGEND: { state: RoomState; label: string; icon: IconName }[] = [
+  { state: 'occupied', label: 'Occupied', icon: 'bed' },
+  { state: 'departing', label: 'Departing', icon: 'arrowOut' },
+  { state: 'arriving', label: 'Arriving', icon: 'arrowIn' },
+  { state: 'available', label: 'Available', icon: 'check' },
+  { state: 'blocked', label: 'Maintenance', icon: 'ban' },
 ];
+const ICON = Object.fromEntries(LEGEND.map((l) => [l.state, l.icon])) as Record<RoomState, IconName>;
 
 /**
  * Whole property at a glance: one tile per room, coloured by what is
@@ -27,10 +30,11 @@ const LEGEND: { state: RoomState; label: string }[] = [
  */
 @Component({
   selector: 'app-room-board',
+  imports: [IconComponent],
   template: `
     <ul class="legend" aria-label="Legend">
       @for (l of legend; track l.state) {
-        <li><span class="swatch" [attr.data-state]="l.state"></span>{{ l.label }} <b>{{ counts()[l.state] }}</b></li>
+        <li><span class="swatch" [attr.data-state]="l.state"><app-icon [name]="l.icon" /></span>{{ l.label }} <b>{{ counts()[l.state] }}</b></li>
       }
     </ul>
     <ul class="board">
@@ -43,7 +47,10 @@ const LEGEND: { state: RoomState; label: string }[] = [
             [title]="t.label"
             [attr.aria-label]="t.label"
             (click)="open.emit(t)"
-          >{{ t.room.room_number }}</button>
+          >
+            {{ t.room.room_number }}
+            <app-icon class="state-icon" [name]="icon[t.state]" />
+          </button>
         </li>
       } @empty {
         <li class="none">No rooms yet. Add them on the Rooms screen.</li>
@@ -61,6 +68,7 @@ export class RoomBoard {
   readonly open = output<RoomTile>();
 
   protected readonly legend = LEGEND;
+  protected readonly icon = ICON;
 
   protected readonly tiles = computed<RoomTile[]>(() => {
     const today = this.today();

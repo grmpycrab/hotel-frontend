@@ -16,7 +16,7 @@ const FIELDS = ['name', 'base_rate', 'capacity', 'amenities', 'description'];
   selector: 'app-room-type-form',
   imports: [FormsModule, Drawer, Field, Control, Button, PreviewLock],
   template: `
-    <app-drawer [title]="data ? 'Edit ' + data.name : 'Add room type'">
+    <app-drawer #drawer [dirty]="isDirty()" [title]="data ? 'Edit ' + data.name : 'Add room type'">
       <form id="type-form" novalidate (ngSubmit)="save()">
         <app-field label="Name" [error]="errors()['name']">
           <input appControl name="name" required maxlength="100" [(ngModel)]="form.name" />
@@ -39,7 +39,7 @@ const FIELDS = ['name', 'base_rate', 'capacity', 'amenities', 'description'];
           <p class="error" role="alert">{{ message }}</p>
         }
       </form>
-      <button drawer-footer appButton variant="ghost" type="button" (click)="ref.close()">Cancel</button>
+      <button drawer-footer appButton variant="ghost" type="button" (click)="drawer.close()">Cancel</button>
       <button drawer-footer appButton appPreviewLock type="submit" form="type-form" [loading]="saving()">Save room type</button>
     </app-drawer>
   `,
@@ -67,6 +67,13 @@ export class RoomTypeForm {
     capacity: this.data?.capacity ?? 2,
     amenities: (this.data?.amenities ?? []).join(', '),
   };
+
+  /** snapshot of the form as opened, to tell when it has been edited */
+  private readonly pristine = JSON.stringify(this.form);
+
+  protected isDirty(): boolean {
+    return JSON.stringify(this.form) !== this.pristine;
+  }
 
   protected save(): void {
     const amenities = this.form.amenities.split(',').map((a) => a.trim()).filter(Boolean);

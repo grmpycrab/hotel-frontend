@@ -31,6 +31,7 @@
             [title]="bar.label"
             (click)="open.emit(bar.booking)"
           >
+            <app-icon [name]="icon[bar.booking.status]" />
             {{ bar.booking.guest_name ?? '#' + bar.booking.id }}
           </button>
         }
@@ -40,3 +41,9 @@
     <p class="muted empty">No rooms yet.</p>
   }
 </div>
+
+<ul class="legend" aria-label="Legend">
+  @for (l of legend; track l.status) {
+    <li><span class="bar-swatch" [attr.data-status]="l.status"><app-icon [name]="l.icon" /></span>{{ l.label }}</li>
+  }
+</ul>

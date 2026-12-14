@@ -102,44 +102,7 @@
   font-size: var(--text-sm);
 }
 
-.legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-4);
-  margin: var(--space-3) 0 0;
-  padding: 0;
-  list-style: none;
-  font-size: var(--text-sm);
-  color: var(--text-secondary);
 
-  li {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-  }
-}
-
-.swatch {
-  width: 0.875rem;
-  height: 0.875rem;
-  border-radius: var(--radius-control);
-  border: 1px solid var(--border-strong);
-
-  &[data-status='pending'] {
-    background: var(--status-pending-bg);
-    border-style: dashed;
-    border-color: var(--status-pending-fg);
-  }
-
-  &[data-status='confirmed'] {
-    background: var(--status-confirmed-bg);
-  }
-
-  &[data-status='checked_in'] {
-    background: var(--status-checked-in-bg);
-  }
-
-  &[data-status='checked_out'] {
-    background: var(--status-checked-out-bg);
-  }
+.nowrap {
+  white-space: nowrap;
 }

@@ -59,12 +59,6 @@
       caption="Bookings calendar"
       (open)="open($event)"
     />
-    <ul class="legend" aria-label="Legend">
-      <li><span class="swatch" data-status="pending"></span> Pending</li>
-      <li><span class="swatch" data-status="confirmed"></span> Confirmed</li>
-      <li><span class="swatch" data-status="checked_in"></span> Checked in</li>
-      <li><span class="swatch" data-status="checked_out"></span> Checked out</li>
-    </ul>
   } @else if (!visible().length) {
     @if (search().trim()) {
       <app-empty-state icon="search" title="No matching bookings" [message]="searchIsPartial() ? 'Only the bookings on this page were searched. Try a filter or another page.' : 'Try a different name, booking number or room.'" />
@@ -102,8 +96,8 @@
         </span>
       </ng-template>
       <ng-template appCell="stay" let-b>
-        {{ b.check_in | date: 'MMM d' }} – {{ b.check_out | date: 'MMM d, y' }}
-        <span class="muted">· {{ nights(b) }} night{{ nights(b) === 1 ? '' : 's' }}</span>
+        <span class="nowrap">{{ b.check_in | date: 'MMM d' }} – {{ b.check_out | date: 'MMM d, y' }}</span>
+        <span class="muted nowrap">&nbsp;· {{ nights(b) }} night{{ nights(b) === 1 ? '' : 's' }}</span>
       </ng-template>
       <ng-template appCell="status" let-b><app-status-pill [status]="b.status" /></ng-template>
       <ng-template appCell="total" let-b>{{ b.total_price | money }}</ng-template>

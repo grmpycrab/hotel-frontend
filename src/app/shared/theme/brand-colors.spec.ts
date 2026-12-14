@@ -13,7 +13,8 @@ describe('brandTokens', () => {
         const t = brandTokens(accent, mode)!;
         const surface = mode === 'light' ? '#ffffff' : '#1e1e1e';
         expect(contrast(t['--primary-text'], surface), `${accent} ${mode} text`).toBeGreaterThanOrEqual(4.5);
-        expect(contrast(t['--on-primary'], t['--primary']), `${accent} ${mode} on-primary`).toBeGreaterThanOrEqual(3);
+        expect(contrast(t['--primary-text'], t['--primary-soft']), `${accent} ${mode} text on soft`).toBeGreaterThanOrEqual(4.5);
+        expect(contrast(t['--on-primary'], t['--primary']), `${accent} ${mode} on-primary`).toBeGreaterThanOrEqual(4.5);
       }
     }
   });

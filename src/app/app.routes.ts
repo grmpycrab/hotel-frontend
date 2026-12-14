@@ -3,6 +3,7 @@ import { Routes } from '@angular/router';
 
 import { authGuard, guestOnlyGuard } from './core/guards/auth.guard';
 import { AuthService } from './core/services/auth.service';
+import { confirmDiscardChanges } from './shared/ui/unsaved-changes';
 
 export const routes: Routes = [
   {
@@ -70,6 +71,7 @@ export const routes: Routes = [
     title: 'Guest',
     canActivate: [authGuard],
     data: { roles: ['hotel_admin', 'front_desk'] },
+    canDeactivate: [confirmDiscardChanges],
     loadComponent: () => import('./features/guests/guest-detail/guest-detail').then((m) => m.GuestDetail),
   },
   {
@@ -98,6 +100,7 @@ export const routes: Routes = [
     title: 'Hotels',
     canActivate: [authGuard],
     data: { roles: ['super_admin'] },
+    canDeactivate: [confirmDiscardChanges],
     loadComponent: () => import('./features/super-admin/hotel-admin').then((m) => m.HotelAdmin),
   },
   {

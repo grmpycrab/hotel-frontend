@@ -77,7 +77,7 @@
     }
     <div class="form-actions">
       <button appButton type="submit" [loading]="saving()">Save hotel</button>
-      <button appButton variant="ghost" type="button" (click)="editingId.set(null)">Cancel</button>
+      <button appButton variant="ghost" type="button" (click)="cancelEdit()">Cancel</button>
     </div>
   </form>
 }
@@ -126,7 +126,7 @@
       @for (f of features(); track f.feature_key) {
         <li>
           <label class="check">
-            <input type="checkbox" [checked]="f.is_enabled" (change)="setFeature(f.feature_key, $any($event.target).checked)" />
+            <input type="checkbox" [checked]="f.is_enabled" [disabled]="featureBusy() !== null" (change)="setFeature(f.feature_key, $any($event.target).checked)" />
             {{ f.feature_key.replaceAll('_', ' ') }}
           </label>
         </li>
@@ -137,7 +137,7 @@
       <app-field label="Enable another feature" helper="snake_case key" [error]="fieldErrors()['feature_key']">
         <input appControl name="newFeature" required maxlength="100" pattern="[a-z][a-z0-9_]{1,99}" [(ngModel)]="newFeature" />
       </app-field>
-      <button appButton variant="secondary" type="submit">Enable</button>
+      <button appButton variant="secondary" type="submit" [loading]="featureBusy() === newFeature.trim()" [disabled]="featureBusy() !== null">Enable</button>
     </form>
   </section>
 }

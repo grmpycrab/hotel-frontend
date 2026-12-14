@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { Subject } from 'rxjs';
+import { EMPTY, Subject } from 'rxjs';
 
 import { Dialogs } from '../../shared/ui';
 import { DetailDrawer } from './detail-drawer';
@@ -64,7 +64,7 @@ describe('DetailDrawer', () => {
     for (const kind of ['booking', 'guest'] as const) {
       TestBed.resetTestingModule();
       TestBed.configureTestingModule({
-        providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting(), { provide: DIALOG_DATA, useValue: { kind, id: 5 } }, { provide: DialogRef, useValue: { close: () => undefined } }],
+        providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting(), { provide: DIALOG_DATA, useValue: { kind, id: 5 } }, { provide: DialogRef, useValue: { close: () => undefined, backdropClick: EMPTY, keydownEvents: EMPTY } }],
       });
       const fixture = TestBed.createComponent(DetailDrawer);
       fixture.detectChanges();

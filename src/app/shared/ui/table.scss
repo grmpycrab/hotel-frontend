@@ -1,5 +1,7 @@
 :host {
   display: block;
+  /* cards vs. table follows the table's own width (sidebar open or not) */
+  container-type: inline-size;
 }
 
 .wrap {
@@ -172,8 +174,10 @@ tr:focus-within .row-actions > * {
   }
 }
 
-/* Under 768px each row becomes a card; cells show their column label. */
-@media (max-width: 767px) {
+/* When the table is narrower than 720px (phones, and tablets up to about
+   1024px wide with the sidebar open) each row becomes a card; cells show
+   their column label. */
+@container (max-width: 720px) {
   thead {
     position: absolute;
     width: 1px;
@@ -221,6 +225,9 @@ tr:focus-within .row-actions > * {
   .row-actions {
     width: auto;
     opacity: 1;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: var(--space-2);
 
     &::before {
       content: none;

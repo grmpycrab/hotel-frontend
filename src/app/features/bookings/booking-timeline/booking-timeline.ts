@@ -3,6 +3,7 @@ import { Component, computed, input, output } from '@angular/core';
 
 import { Booking, Room } from '../../../core/models/api.models';
 import { addDaysIso, daysBetween } from '../../../core/utils/dates';
+import { IconComponent, IconName } from '../../../shared/components/icon/icon.component';
 import { statusLabel } from '../../../shared/ui';
 
 interface Bar {
@@ -26,6 +27,14 @@ interface Lane {
 /** Statuses that hold a room; cancelled and no-show stays are not drawn. */
 const HOLDS_ROOM = ['pending', 'confirmed', 'checked_in', 'checked_out'];
 
+/** Each drawn status also gets an icon, so bars never rely on colour alone. */
+const STATUS_ICON: Record<string, IconName> = {
+  pending: 'clock',
+  confirmed: 'check',
+  checked_in: 'bed',
+  checked_out: 'arrowOut',
+};
+
 /**
  * Rooms down the side, days across the top, a bar per stay colored by
  * booking status. Bars run from the check-in day up to (not including)
@@ -33,7 +42,7 @@ const HOLDS_ROOM = ['pending', 'confirmed', 'checked_in', 'checked_out'];
  */
 @Component({
   selector: 'app-booking-timeline',
-  imports: [DatePipe],
+  imports: [DatePipe, IconComponent],
   templateUrl: './booking-timeline.html',
   styleUrl: './booking-timeline.scss',
 })
@@ -48,6 +57,9 @@ export class BookingTimeline {
   readonly caption = input('Bookings by room');
 
   readonly open = output<Booking>();
+
+  protected readonly icon = STATUS_ICON;
+  protected readonly legend = HOLDS_ROOM.map((status) => ({ status, label: statusLabel(status), icon: STATUS_ICON[status] }));
 
   protected readonly dates = computed(() => Array.from({ length: this.days() }, (_, i) => addDaysIso(this.start(), i)));
 

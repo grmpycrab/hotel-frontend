@@ -42,6 +42,11 @@
   background: var(--sidebar);
   color: var(--sidebar-fg);
   border-right: 1px solid var(--sidebar-border);
+
+  /* the sidebar stays dark in both modes: use the lifted accent for the ring */
+  :focus-visible {
+    outline-color: var(--sidebar-accent);
+  }
 }
 
 .brand {

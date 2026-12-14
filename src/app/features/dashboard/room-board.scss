@@ -24,9 +24,12 @@
 }
 
 .swatch {
-  width: 0.8rem;
-  height: 0.8rem;
+  display: inline-grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
   border-radius: var(--radius-control);
+  font-size: 0.8rem;
 }
 
 .board {
@@ -44,6 +47,7 @@
 }
 
 .tile {
+  position: relative;
   display: grid;
   place-items: center;
   width: 100%;
@@ -67,6 +71,15 @@
     transform: translateY(-2px);
     box-shadow: var(--focus-ring);
   }
+}
+
+/* state icon in the corner, matching the legend */
+.state-icon {
+  position: absolute;
+  top: var(--space-1);
+  right: var(--space-1);
+  font-size: 0.75rem;
+  opacity: 0.85;
 }
 
 /* Tile and legend colours per state, from the room status tokens */

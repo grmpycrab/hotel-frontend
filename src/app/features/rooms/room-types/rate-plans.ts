@@ -67,12 +67,19 @@ export class RatePlans implements OnInit {
   protected readonly loading = signal(true);
   protected readonly loadError = signal<unknown>(null);
   protected readonly saving = signal(false);
+  /** plan being deleted (its button shows a spinner) */
+  protected readonly deletingId = signal<number | null>(null);
   protected readonly error = signal<string | null>(null);
   protected readonly errors = signal<Record<string, string>>({});
 
   /** first day of the month shown */
   protected readonly month = signal(this.today.slice(0, 8) + '01');
   protected plan = emptyPlan();
+
+  /** the add-plan form has something typed in it */
+  protected isDirty(): boolean {
+    return JSON.stringify(this.plan) !== JSON.stringify(emptyPlan());
+  }
 
   protected readonly weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
@@ -148,14 +155,31 @@ export class RatePlans implements OnInit {
       })
       .subscribe((ok) => {
         if (!ok) return;
+        this.deletingId.set(plan.id);
         this.rooms.deleteRatePlan(plan.id).subscribe({
           next: () => {
+            this.deletingId.set(null);
             this.plans.update((list) => list.filter((p) => p.id !== plan.id));
-            this.toast.success(`Rate plan "${plan.name}" deleted.`);
+            this.toast.success(`Rate plan "${plan.name}" deleted.`, { label: 'Undo', run: () => this.restorePlan(plan) });
           },
-          error: (err: unknown) => this.toast.error(friendlyError(err)),
+          error: (err: unknown) => {
+            this.deletingId.set(null);
+            this.toast.error(friendlyError(err));
+          },
         });
       });
+  }
+
+  /** Undo for a delete: the API has no restore, so the same plan is created again (new id). */
+  private restorePlan(plan: RatePlan): void {
+    const { name, start_date, end_date, price, is_promo } = plan;
+    this.rooms.createRatePlan(this.type.id, { name, start_date, end_date, price, is_promo }).subscribe({
+      next: (created) => {
+        this.plans.update((list) => sortPlans([...list, created]));
+        this.toast.success(`Rate plan "${created.name}" restored.`);
+      },
+      error: (err: unknown) => this.toast.error(friendlyError(err)),
+    });
   }
 }
 

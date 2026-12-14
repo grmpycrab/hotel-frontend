@@ -11,6 +11,7 @@ import {
   EmptyState,
   ErrorState,
   FilterChip,
+  friendlyError,
   FilterChips,
   PageHeader,
   PreviewLock,
@@ -128,10 +129,26 @@ export class StaffList implements OnInit {
           );
         } else if (result.passwordSet) {
           this.notice.set(`Password reset for ${saved.username}. They must change it on next sign-in.`);
+        } else if (member.status === 'active' && saved.status === 'inactive') {
+          this.toast.success(`${saved.name} deactivated. They can no longer sign in.`, {
+            label: 'Undo',
+            run: () => this.reactivate(saved),
+          });
         } else {
           this.toast.success(`${saved.name} saved.`);
         }
       });
+  }
+
+  /** Undo for a deactivation: turn the account back on. */
+  private reactivate(member: StaffMember): void {
+    this.staff.update(member.id, { status: 'active' }, this.hotelId()).subscribe({
+      next: (saved) => {
+        this.members.update((list) => sortStaff(list.map((m) => (m.id === saved.id ? saved : m))));
+        this.toast.success(`${saved.name} is active again.`);
+      },
+      error: (err: unknown) => this.toast.error(friendlyError(err)),
+    });
   }
 
   protected roleName(role: StaffRole): string {

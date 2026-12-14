@@ -1,8 +1,9 @@
 import { Dialog, DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { Overlay } from '@angular/cdk/overlay';
 import { ComponentType } from '@angular/cdk/portal';
-import { Component, inject, Injectable, input } from '@angular/core';
-import { Observable, map } from 'rxjs';
+import { booleanAttribute, Component, DestroyRef, inject, Injectable, input } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Observable, filter, map, merge } from 'rxjs';
 
 import { IconComponent } from '../components/icon/icon.component';
 import { Button } from './button';
@@ -18,6 +19,14 @@ export interface ConfirmOptions {
   /** red confirm button for destructive actions (default true) */
   danger?: boolean;
 }
+
+/** Asked before unsaved edits are thrown away (drawer close, leaving a page). */
+export const DISCARD_CHANGES: ConfirmOptions = {
+  title: 'Discard your changes?',
+  message: "What you've entered hasn't been saved.",
+  confirmLabel: 'Discard',
+  cancelLabel: 'Keep editing',
+};
 
 /**
  * Modal confirm for destructive actions (cancel booking, refund, delete)
@@ -47,11 +56,13 @@ export class Dialogs {
    * Opens `component` in a drawer from the right. The component reads `data`
    * with inject(DIALOG_DATA) and closes with inject(DialogRef).close(result).
    * Wrap its template in <app-drawer title="…">. `wide` gives room for
-   * full detail screens (booking, guest).
+   * full detail screens (booking, guest). Esc and backdrop clicks go
+   * through the drawer frame, so it can ask before discarding edits.
    */
   drawer<R, D>(component: ComponentType<unknown>, data?: D, options: { wide?: boolean } = {}): DialogRef<R> {
     return this.dialog.open<R>(component, {
       data,
+      disableClose: true,
       panelClass: 'app-drawer-panel',
       backdropClass: 'app-backdrop',
       autoFocus: 'first-heading',
@@ -115,14 +126,19 @@ export class ConfirmDialog {
   protected readonly ref = inject<DialogRef<boolean>>(DialogRef);
 }
 
-/** Frame for drawer content: title, close button, scrolling body, optional footer. */
+/**
+ * Frame for drawer content: title, close button, scrolling body, optional footer.
+ * Bind [dirty] on a form drawer: Esc, the backdrop, the close button and
+ * close() (wire the form's Cancel to it) then ask before discarding edits.
+ * Saving closes through DialogRef directly and is never asked about.
+ */
 @Component({
   selector: 'app-drawer',
   imports: [IconComponent],
   template: `
     <header>
       <h2 tabindex="-1">{{ title() }}</h2>
-      <button type="button" class="close" aria-label="Close" (click)="ref.close()"><app-icon name="close" /></button>
+      <button type="button" class="close" aria-label="Close" (click)="close()"><app-icon name="close" /></button>
     </header>
     <div class="body"><ng-content /></div>
     <footer><ng-content select="[drawer-footer]" /></footer>
@@ -176,5 +192,30 @@ export class ConfirmDialog {
 })
 export class Drawer {
   readonly title = input.required<string>();
-  protected readonly ref = inject(DialogRef);
+  /** the form inside has unsaved edits */
+  readonly dirty = input(false, { transform: booleanAttribute });
+
+  private readonly ref = inject(DialogRef);
+  private readonly dialogs = inject(Dialogs);
+  private asking = false;
+
+  constructor() {
+    merge(this.ref.backdropClick, this.ref.keydownEvents.pipe(filter((e) => e.key === 'Escape' && !e.defaultPrevented)))
+      .pipe(takeUntilDestroyed(inject(DestroyRef)))
+      .subscribe(() => this.close());
+  }
+
+  /** Closes without a result, asking first when there are unsaved edits. */
+  close(): void {
+    if (!this.dirty()) {
+      this.ref.close();
+      return;
+    }
+    if (this.asking) return;
+    this.asking = true;
+    this.dialogs.confirm(DISCARD_CHANGES).subscribe((discard) => {
+      this.asking = false;
+      if (discard) this.ref.close();
+    });
+  }
 }

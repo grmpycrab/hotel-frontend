@@ -49,7 +49,7 @@
         }
         <div class="form-actions">
           <button appButton appPreviewLock type="submit" [loading]="saving()">Save changes</button>
-          <button appButton variant="ghost" type="button" (click)="editing.set(false)">Cancel</button>
+          <button appButton variant="ghost" type="button" (click)="cancelEdit()">Cancel</button>
         </div>
       </form>
     }

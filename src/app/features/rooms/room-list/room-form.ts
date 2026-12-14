@@ -22,7 +22,7 @@ export interface RoomFormData {
   selector: 'app-room-form',
   imports: [FormsModule, Drawer, Field, Control, Button, PreviewLock],
   template: `
-    <app-drawer [title]="data.room ? 'Edit room ' + data.room.room_number : 'Add room'">
+    <app-drawer #drawer [dirty]="isDirty()" [title]="data.room ? 'Edit room ' + data.room.room_number : 'Add room'">
       <form id="room-form" novalidate (ngSubmit)="save()">
         <app-field label="Room number" [error]="errors()['room_number']">
           <input appControl name="room_number" required maxlength="20" [(ngModel)]="form.room_number" />
@@ -49,7 +49,7 @@ export interface RoomFormData {
           <p class="error" role="alert">{{ message }}</p>
         }
       </form>
-      <button drawer-footer appButton variant="ghost" type="button" (click)="ref.close()">Cancel</button>
+      <button drawer-footer appButton variant="ghost" type="button" (click)="drawer.close()">Cancel</button>
       <button drawer-footer appButton appPreviewLock type="submit" form="room-form" [loading]="saving()">Save room</button>
     </app-drawer>
   `,
@@ -70,6 +70,13 @@ export class RoomForm {
     floor: this.data.room?.floor ?? '',
     status: this.data.room?.status ?? ('available' as RoomStatus),
   };
+
+  /** snapshot of the form as opened, to tell when it has been edited */
+  private readonly pristine = JSON.stringify(this.form);
+
+  protected isDirty(): boolean {
+    return JSON.stringify(this.form) !== this.pristine;
+  }
 
   protected label(s: RoomStatus): string {
     return statusLabel(s);

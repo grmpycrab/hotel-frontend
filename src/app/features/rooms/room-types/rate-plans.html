@@ -1,4 +1,4 @@
-<app-drawer [title]="'Rates · ' + type.name">
+<app-drawer [title]="'Rates · ' + type.name" [dirty]="isDirty()">
   <p class="muted intro">
     A plan replaces the base rate ({{ type.base_rate | money }}) on the nights it covers.
     Where plans overlap, a promo wins, then the plan that starts latest.
@@ -37,7 +37,10 @@
               [title]="d.plan ? d.plan.name : 'Base rate'"
               [attr.aria-label]="(d.iso | date: 'EEE MMM d') + ': ' + (d.price | money) + (d.plan ? ', ' + d.plan.name : ', base rate')"
             >
-              <span class="num">{{ d.day }}</span>
+              <span class="num">
+                {{ d.day }}
+                @if (d.plan) { <app-icon class="mark" [name]="d.plan.is_promo ? 'tag' : 'calendar'" /> }
+              </span>
               <span class="price">{{ d.price | money: '1.0-0' }}</span>
             </span>
           }
@@ -46,8 +49,8 @@
       <ul class="legend">
         <li><span class="swatch base"></span> Base rate</li>
         <li><span class="swatch weekend"></span> Weekend</li>
-        <li><span class="swatch plan"></span> Season plan</li>
-        <li><span class="swatch promo"></span> Promo</li>
+        <li><span class="swatch plan"><app-icon name="calendar" /></span> Season plan</li>
+        <li><span class="swatch promo"><app-icon name="tag" /></span> Promo</li>
       </ul>
     </section>
 
@@ -61,7 +64,7 @@
               <span class="muted">{{ p.start_date | date: 'MMM d, y' }} – {{ p.end_date | date: 'MMM d, y' }} (last night)</span>
             </span>
             <span class="amount">{{ p.price | money }}</span>
-            <button appButton appPreviewLock variant="ghost" size="sm" type="button" [attr.aria-label]="'Delete ' + p.name" (click)="deletePlan(p)">Delete</button>
+            <button appButton appPreviewLock variant="ghost" size="sm" type="button" [attr.aria-label]="'Delete ' + p.name" [loading]="deletingId() === p.id" [disabled]="deletingId() !== null" (click)="deletePlan(p)">Delete</button>
           </li>
         }
       </ul>

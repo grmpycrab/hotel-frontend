@@ -22,7 +22,7 @@
 
   --text: #0f172a;
   --text-secondary: #475569;
-  --text-muted: #64748b;
+  --text-muted: #5b6b80;
 
   /* ---------- Colour: brand ---------- */
   --primary: #4f46e5;
@@ -64,7 +64,8 @@
   --scrim: rgba(15, 23, 42, 0.45);
   /* text on a hotel's own brand colour (public directory) */
   --on-brand: #ffffff;
-  --focus-ring: 0 0 0 3px color-mix(in srgb, var(--primary) 35%, transparent);
+  /* keyboard focus: a surface gap then a solid accent band (3:1 against both) */
+  --focus-ring: 0 0 0 2px var(--surface), 0 0 0 4px var(--primary);
 
   /* ---------- Typography ---------- */
   --font-sans: 'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;

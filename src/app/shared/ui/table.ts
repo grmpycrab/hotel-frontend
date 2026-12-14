@@ -33,7 +33,7 @@ export class TableRowActions {
 
 /**
  * Data table: sortable headers, row hover, actions on hover, sticky header,
- * pagination, and rows that collapse into cards under 768px.
+ * pagination, and rows that collapse into cards when the table is under 720px wide.
  * Sorting is done here unless `serverSort` is set (then listen to sortChange).
  */
 @Component({

@@ -31,7 +31,7 @@ export const ROLE_LABEL: Record<StaffRole, string> = {
   selector: 'app-staff-form',
   imports: [FormsModule, Drawer, Field, Control, Button, PreviewLock],
   template: `
-    <app-drawer [title]="m ? 'Edit ' + m.name : 'Add staff member'">
+    <app-drawer #drawer [dirty]="isDirty()" [title]="m ? 'Edit ' + m.name : 'Add staff member'">
       <form id="staff-form" novalidate (ngSubmit)="save()">
         @if (m) {
           <p class="muted">Login ID: <code>{{ m.username }}</code></p>
@@ -81,7 +81,7 @@ export const ROLE_LABEL: Record<StaffRole, string> = {
           <p class="error" role="alert">{{ message }}</p>
         }
       </form>
-      <button drawer-footer appButton variant="ghost" type="button" (click)="ref.close()">Cancel</button>
+      <button drawer-footer appButton variant="ghost" type="button" (click)="drawer.close()">Cancel</button>
       <button drawer-footer appButton appPreviewLock type="submit" form="staff-form" [loading]="saving()">{{ m ? 'Save changes' : 'Create account' }}</button>
     </app-drawer>
   `,
@@ -111,6 +111,13 @@ export class StaffForm {
     status: this.m?.status ?? ('active' as 'active' | 'inactive'),
     password: '',
   };
+
+  /** snapshot of the form as opened, to tell when it has been edited */
+  private readonly pristine = JSON.stringify(this.form);
+
+  protected isDirty(): boolean {
+    return JSON.stringify(this.form) !== this.pristine;
+  }
 
   protected save(): void {
     this.saving.set(true);

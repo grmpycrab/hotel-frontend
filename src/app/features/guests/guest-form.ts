@@ -21,7 +21,7 @@ export function emptyGuest() {
   selector: 'app-guest-form',
   imports: [FormsModule, Drawer, Field, Control, Button, PreviewLock],
   template: `
-    <app-drawer title="Add guest">
+    <app-drawer #drawer [dirty]="isDirty()" title="Add guest">
       <form id="guest-form" novalidate (ngSubmit)="save()">
         <app-field label="Full name" [error]="errors()['name']">
           <input appControl name="name" required maxlength="150" autocomplete="off" [(ngModel)]="form.name" />
@@ -39,7 +39,7 @@ export function emptyGuest() {
           <p class="error" role="alert">{{ message }}</p>
         }
       </form>
-      <button drawer-footer appButton variant="ghost" type="button" (click)="ref.close()">Cancel</button>
+      <button drawer-footer appButton variant="ghost" type="button" (click)="drawer.close()">Cancel</button>
       <button drawer-footer appButton appPreviewLock type="submit" form="guest-form" [loading]="saving()">Save guest</button>
     </app-drawer>
   `,
@@ -52,6 +52,12 @@ export class GuestForm {
   protected readonly error = signal<string | null>(null);
   protected readonly errors = signal<Record<string, string>>({});
   protected form = emptyGuest();
+  /** snapshot of the form as opened, to tell when it has been edited */
+  private readonly pristine = JSON.stringify(this.form);
+
+  protected isDirty(): boolean {
+    return JSON.stringify(this.form) !== this.pristine;
+  }
 
   protected save(): void {
     this.saving.set(true);

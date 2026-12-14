@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { booleanAttribute, Component, computed, inject, input, OnInit, signal } from '@angular/core';
+import { booleanAttribute, Component, computed, HostListener, inject, input, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
 import { Booking, Guest } from '../../../core/models/api.models';
@@ -20,6 +20,9 @@ import {
   Skeleton,
   StatusPill,
   ToastService,
+  DISCARD_CHANGES,
+  Dialogs,
+  HasUnsavedChanges,
 } from '../../../shared/ui';
 import { DetailLink } from '../../details/detail-link';
 import { emptyGuest } from '../guest-form';
@@ -40,7 +43,7 @@ const STAYED = ['checked_in', 'checked_out'];
   templateUrl: './guest-detail.html',
   styleUrl: './guest-detail.scss',
 })
-export class GuestDetail implements OnInit {
+export class GuestDetail implements OnInit, HasUnsavedChanges {
   /** route param */
   readonly id = input.required<string>();
   /** shown inside a detail drawer: no page header (the drawer has its own title) */
@@ -57,6 +60,9 @@ export class GuestDetail implements OnInit {
   protected readonly error = signal<string | null>(null);
   protected readonly fieldErrors = signal<Record<string, string>>({});
   protected form = emptyGuest();
+  /** the form as it was when editing started */
+  private pristine = '';
+  private readonly dialogs = inject(Dialogs);
 
   protected readonly history = computed<Booking[]>(() =>
     [...(this.guest()?.bookings ?? [])].sort((a, b) => b.check_in.localeCompare(a.check_in)),
@@ -106,9 +112,31 @@ export class GuestDetail implements OnInit {
   protected startEdit(): void {
     const g = this.guest();
     if (g) this.setGuest(g);
+    this.pristine = JSON.stringify(this.form);
     this.error.set(null);
     this.fieldErrors.set({});
     this.editing.set(true);
+  }
+
+  /** Cancel asks first when the details were changed. */
+  protected cancelEdit(): void {
+    if (!this.hasUnsavedChanges()) {
+      this.editing.set(false);
+      return;
+    }
+    this.dialogs.confirm(DISCARD_CHANGES).subscribe((discard) => {
+      if (discard) this.editing.set(false);
+    });
+  }
+
+  hasUnsavedChanges(): boolean {
+    return this.editing() && !this.saving() && JSON.stringify(this.form) !== this.pristine;
+  }
+
+  /** Browser close / reload with unsaved edits asks first. */
+  @HostListener('window:beforeunload', ['$event'])
+  protected onBeforeUnload(event: BeforeUnloadEvent): void {
+    if (this.hasUnsavedChanges()) event.preventDefault();
   }
 
   protected save(): void {
