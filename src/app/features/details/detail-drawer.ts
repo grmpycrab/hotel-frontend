@@ -1,5 +1,5 @@
 import { DIALOG_DATA } from '@angular/cdk/dialog';
-import { Component, inject } from '@angular/core';
+import { Component, inject, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { Button, Drawer } from '../../shared/ui';
@@ -18,7 +18,7 @@ import { DetailData, DETAIL_PAGE } from './detail-link';
   selector: 'app-detail-drawer',
   imports: [Drawer, Button, RouterLink, BookingDetail, GuestDetail],
   template: `
-    <app-drawer [title]="title">
+    <app-drawer [title]="title" [dirty]="hasUnsavedChanges()">
       @switch (data.kind) {
         @case ('booking') { <app-booking-detail [id]="id" embedded /> }
         @case ('guest') { <app-guest-detail [id]="id" embedded /> }
@@ -32,4 +32,12 @@ export class DetailDrawer {
   protected readonly id = String(this.data.id);
   protected readonly page = DETAIL_PAGE[this.data.kind];
   protected readonly title = this.data.kind === 'booking' ? `Booking #${this.data.id}` : 'Guest';
+
+  private readonly booking = viewChild(BookingDetail);
+  private readonly guest = viewChild(GuestDetail);
+
+  /** the embedded screen holds unsaved edits (guest edit, payment form) */
+  protected hasUnsavedChanges(): boolean {
+    return (this.booking() ?? this.guest())?.hasUnsavedChanges() ?? false;
+  }
 }

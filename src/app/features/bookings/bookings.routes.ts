@@ -20,6 +20,7 @@ export const BOOKINGS_ROUTES: Routes = [
   {
     path: ':id',
     title: 'Booking',
+    canDeactivate: [confirmDiscardChanges],
     loadComponent: () => import('./booking-detail/booking-detail').then((m) => m.BookingDetail),
   },
 ];

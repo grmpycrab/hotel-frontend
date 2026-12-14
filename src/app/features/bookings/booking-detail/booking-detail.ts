@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { booleanAttribute, Component, inject, input, OnInit, signal } from '@angular/core';
+import { booleanAttribute, Component, HostListener, inject, input, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
 import { Booking, PaymentMethod, PaymentSummary, PaymentType } from '../../../core/models/api.models';
@@ -23,6 +23,7 @@ import {
   ToastService,
   formError,
   friendlyError,
+  HasUnsavedChanges,
 } from '../../../shared/ui';
 
 /** fields this form shows API errors next to (see formError) */
@@ -54,7 +55,7 @@ const FIELDS = ['amount'];
   styleUrl: './booking-detail.scss',
   templateUrl: './booking-detail.html',
 })
-export class BookingDetail implements OnInit {
+export class BookingDetail implements OnInit, HasUnsavedChanges {
   /** route param, bound via withComponentInputBinding() */
   readonly id = input.required<string>();
   /** shown inside a detail drawer: no page header (the drawer has its own title) */
@@ -82,6 +83,17 @@ export class BookingDetail implements OnInit {
   protected readonly fieldErrors = signal<Record<string, string>>({});
 
   protected payment = { amount: '', method: 'cash' as PaymentMethod, type: 'deposit' as PaymentType, reference_no: '' };
+
+  /** An amount or reference typed into the payment form and not yet recorded. */
+  hasUnsavedChanges(): boolean {
+    return this.busy() !== 'payment' && (String(this.payment.amount ?? '').trim() !== '' || String(this.payment.reference_no ?? '').trim() !== '');
+  }
+
+  /** Browser close / reload with an unrecorded payment asks first. */
+  @HostListener('window:beforeunload', ['$event'])
+  protected onBeforeUnload(event: BeforeUnloadEvent): void {
+    if (this.hasUnsavedChanges()) event.preventDefault();
+  }
 
   ngOnInit(): void {
     this.load();

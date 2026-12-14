@@ -174,10 +174,10 @@ tr:focus-within .row-actions > * {
   }
 }
 
-/* When the table is narrower than 720px (phones, and tablets up to about
-   1024px wide with the sidebar open) each row becomes a card; cells show
-   their column label. */
-@container (max-width: 720px) {
+/* Rows become cards (cells show their column label) when the table itself
+   is narrow: under 640px (phones), or under 720px for tables with the
+   `cards-early` class, whose many columns or row buttons need more room. */
+@mixin cards {
   thead {
     position: absolute;
     width: 1px;
@@ -232,5 +232,15 @@ tr:focus-within .row-actions > * {
     &::before {
       content: none;
     }
+  }
+}
+
+@container (max-width: 640px) {
+  @include cards;
+}
+
+@container (max-width: 720px) {
+  :host(.cards-early) {
+    @include cards;
   }
 }
