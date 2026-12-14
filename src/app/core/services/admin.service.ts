@@ -18,9 +18,14 @@ export interface HotelInput {
 }
 
 export interface NewHotel extends HotelInput {
-  /** first hotel_admin, who then manages the hotel's own staff */
-  admin?: { name: string; email: string; password: string };
+  /** 2–6 letters/digits; set once, cannot be changed later */
+  code: string;
+  /** first hotel_admin (login ID {code}-HA-001), who then manages the hotel's own staff */
+  admin?: { name: string; email?: string; password: string };
 }
+
+/** Create response: the hotel plus the generated login ID of its first admin. */
+export type CreatedHotel = Hotel & { admin_username?: string };
 
 /** super_admin platform management: tenants and their feature switches. */
 @Injectable({ providedIn: 'root' })
@@ -32,8 +37,8 @@ export class AdminService {
     return this.http.get<ApiResponse<Hotel[]>>(this.url).pipe(map((res) => res.data));
   }
 
-  createHotel(hotel: NewHotel): Observable<Hotel> {
-    return this.http.post<ApiResponse<Hotel>>(this.url, hotel).pipe(map((res) => res.data));
+  createHotel(hotel: NewHotel): Observable<CreatedHotel> {
+    return this.http.post<ApiResponse<CreatedHotel>>(this.url, hotel).pipe(map((res) => res.data));
   }
 
   updateHotel(id: number, changes: Partial<HotelInput>): Observable<Hotel> {

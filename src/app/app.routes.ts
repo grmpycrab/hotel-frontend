@@ -18,6 +18,20 @@ export const routes: Routes = [
     loadComponent: () => import('./features/auth/login/login').then((m) => m.Login),
   },
   {
+    path: 'forgot-password',
+    title: 'Forgot password',
+    canActivate: [guestOnlyGuard],
+    loadComponent: () =>
+      import('./features/auth/forgot-password/forgot-password').then((m) => m.ForgotPassword),
+  },
+  {
+    path: 'change-password',
+    title: 'Change password',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/auth/change-password/change-password').then((m) => m.ChangePassword),
+  },
+  {
     path: 'bookings',
     canActivate: [authGuard],
     data: { roles: ['guest', 'front_desk', 'hotel_admin', 'accounting'] },
@@ -70,6 +84,13 @@ export const routes: Routes = [
     title: 'Staff',
     canActivate: [authGuard],
     data: { roles: ['hotel_admin'] },
+    loadComponent: () => import('./features/staff/staff-list').then((m) => m.StaffList),
+  },
+  {
+    path: 'admin/hotels/:hotelId/staff',
+    title: 'Hotel staff',
+    canActivate: [authGuard],
+    data: { roles: ['super_admin'] },
     loadComponent: () => import('./features/staff/staff-list').then((m) => m.StaffList),
   },
   {

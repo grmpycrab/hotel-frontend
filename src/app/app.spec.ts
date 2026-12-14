@@ -31,7 +31,7 @@ describe('App', () => {
       JSON.stringify({
         token: 'x.y.z',
         expiresAt: Math.floor(Date.now() / 1000) + 3600,
-        user: { id: 4, name: 'Accounts', email: 'a@x.test', role: 'accounting', hotel_id: 1 },
+        user: { id: 4, username: 'SEA-AS-001', name: 'Accounts', email: 'a@x.test', role: 'accounting', hotel_id: 1, must_change_password: false },
       }),
     );
     const fixture = TestBed.createComponent(App);

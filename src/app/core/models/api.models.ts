@@ -20,11 +20,15 @@ export type Role = 'super_admin' | 'hotel_admin' | 'front_desk' | 'accounting' |
 
 export interface AuthUser {
   id: number;
+  /** Staff login ID such as SEA-FD-001; null for guests (they sign in with email). */
+  username: string | null;
   name: string;
-  email: string;
+  email: string | null;
   role: Role;
   /** null only for super_admin */
   hotel_id: number | null;
+  /** Set on new or reset accounts: every screen is blocked until the password is changed. */
+  must_change_password: boolean;
 }
 
 export interface LoginResult {
@@ -167,17 +171,28 @@ export type StaffRole = 'hotel_admin' | 'front_desk' | 'accounting';
 
 export interface StaffMember {
   id: number;
+  hotel_id: number;
   role: StaffRole;
+  /** Generated login ID ({hotel code}-{HA|FD|AS}-NNN); never changes, even if the role does. */
+  username: string;
   name: string;
-  email: string;
+  email: string | null;
   phone: string | null;
   status: 'active' | 'inactive';
+  /** true until the person replaces the temporary password */
+  must_change_password: boolean;
+  /** set when they used "Forgot password"; cleared by a reset */
+  password_reset_requested_at: string | null;
 }
 
 export type HotelStatus = 'active' | 'suspended' | 'trial';
 
 export interface Hotel extends HotelListing {
   id: number;
+  /** Prefix of every staff login ID (SEA → SEA-FD-001). Fixed once the hotel exists. */
+  code: string;
+  /** staff "forgot password" requests waiting for an admin (list endpoint only) */
+  pending_resets?: number;
   address: string | null;
   status: HotelStatus;
 }

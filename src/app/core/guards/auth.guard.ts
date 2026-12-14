@@ -19,6 +19,11 @@ export const authGuard: CanActivateFn = (route, state) => {
     return router.createUrlTree(['/login'], { queryParams: { returnUrl: state.url } });
   }
 
+  // New or reset accounts must set their own password first; the API blocks everything else anyway.
+  if (auth.mustChangePassword() && !state.url.startsWith('/change-password')) {
+    return router.createUrlTree(['/change-password']);
+  }
+
   const roles = route.data['roles'] as Role[] | undefined;
   if (roles?.length && !auth.hasRole(...roles)) {
     return router.createUrlTree(['/forbidden']);

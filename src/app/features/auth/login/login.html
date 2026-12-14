@@ -34,15 +34,15 @@
     <div class="form-card">
       <div class="seal" aria-hidden="true"><app-icon name="building" /></div>
       <h2>Sign in</h2>
-      <p class="hint">Use the account your hotel gave you.</p>
+      <p class="hint">Staff: use your login ID (e.g. SEA-FD-001). Guests: use your email.</p>
 
       <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
-        <div class="float-field" [class.invalid]="form.controls.email.touched && form.controls.email.invalid">
-          <input id="email" type="email" formControlName="email" autocomplete="username" placeholder=" " />
-          <label for="email">Email</label>
+        <div class="float-field" [class.invalid]="form.controls.login.touched && form.controls.login.invalid">
+          <input id="login" type="text" formControlName="login" autocomplete="username" autocapitalize="characters" spellcheck="false" placeholder=" " />
+          <label for="login">Login ID or email</label>
         </div>
-        @if (form.controls.email.touched && form.controls.email.invalid) {
-          <span class="field-error">Enter a valid email address.</span>
+        @if (form.controls.login.touched && form.controls.login.invalid) {
+          <span class="field-error">Enter your login ID or email.</span>
         }
 
         <div class="float-field" [class.invalid]="form.controls.password.touched && form.controls.password.invalid">
@@ -67,6 +67,7 @@
         @if (form.controls.password.touched && form.controls.password.invalid) {
           <span class="field-error">Enter your password.</span>
         }
+        <p class="forgot"><a routerLink="/forgot-password">Forgot password?</a></p>
 
         @if (error(); as message) {
           <p class="error" role="alert">{{ message }}</p>

@@ -4,6 +4,10 @@
     <button type="button" class="btn" (click)="startCreate()">Add hotel</button>
   </header>
 
+  @if (notice(); as message) {
+    <p class="success" role="status">{{ message }}</p>
+  }
+
   @if (error(); as message) {
     <p class="error" role="alert">{{ message }}</p>
   }
@@ -23,6 +27,14 @@
           <span class="muted">{{ form.subdomain || 'name' }}.platform.com</span>
           @if (fieldErrors()['subdomain']; as e) { <span class="field-error">{{ e }}</span> }
         </label>
+        @if (editingId() === 0) {
+          <label class="field">
+            Hotel code
+            <input name="code" required minlength="2" maxlength="6" pattern="[A-Za-z0-9]{2,6}" autocapitalize="characters" [(ngModel)]="form.code" />
+            <span class="muted">Staff IDs: {{ (form.code || 'SEA').toUpperCase() }}-FD-001. Cannot be changed later.</span>
+            @if (fieldErrors()['code']; as e) { <span class="field-error">{{ e }}</span> }
+          </label>
+        }
         <label class="field">
           Status
           <select name="status" [(ngModel)]="form.status">
@@ -73,12 +85,12 @@
                 @if (fieldErrors()['admin.name']; as e) { <span class="field-error">{{ e }}</span> }
               </label>
               <label class="field">
-                Email
-                <input type="email" name="aemail" required maxlength="150" [(ngModel)]="form.admin.email" />
+                Email (optional)
+                <input type="email" name="aemail" maxlength="150" [(ngModel)]="form.admin.email" />
                 @if (fieldErrors()['admin.email']; as e) { <span class="field-error">{{ e }}</span> }
               </label>
               <label class="field">
-                Password
+                Temporary password
                 <input type="password" name="apassword" autocomplete="new-password" required minlength="8" maxlength="72"
                        [(ngModel)]="form.admin.password" />
                 @if (fieldErrors()['admin.password']; as e) { <span class="field-error">{{ e }}</span> }
@@ -108,6 +120,7 @@
         <thead>
           <tr>
             <th scope="col">Hotel</th>
+            <th scope="col">Code</th>
             <th scope="col">Subdomain</th>
             <th scope="col">City</th>
             <th scope="col">Status</th>
@@ -118,12 +131,19 @@
           @for (h of hotels(); track h.id) {
             <tr>
               <td>{{ h.name }}</td>
+              <td><code>{{ h.code }}</code></td>
               <td>{{ h.subdomain }}</td>
               <td>{{ h.city }}</td>
               <td><span class="status" [attr.data-status]="h.status">{{ h.status }}</span></td>
               <td class="actions">
                 <button type="button" class="btn-ghost" (click)="startEdit(h)">Edit</button>
                 <button type="button" class="btn-ghost" (click)="showFeatures(h)">Features</button>
+                <a class="btn-ghost" [routerLink]="['/admin/hotels', h.id, 'staff']">
+                  Staff
+                  @if (h.pending_resets) {
+                    <span class="status" data-status="pending" [title]="h.pending_resets + ' password reset request(s)'">{{ h.pending_resets }}</span>
+                  }
+                </a>
               </td>
             </tr>
           }

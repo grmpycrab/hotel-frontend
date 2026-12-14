@@ -216,6 +216,17 @@ form {
   cursor: progress;
 }
 
+.forgot {
+  margin: -0.25rem 0 0.75rem;
+  text-align: right;
+  font-size: 0.85rem;
+
+  a {
+    color: var(--hotel-accent);
+    font-weight: 600;
+  }
+}
+
 .links {
   margin: 2rem 0 0;
   text-align: center;
@@ -246,5 +257,14 @@ form {
     height: 4rem;
     font-size: 1.8rem;
     margin-bottom: 0.75rem;
+  }
+}
+
+/* Single-column variant (change-password page reuses this layout). */
+.login-page.single {
+  grid-template-columns: 1fr;
+
+  .form-side {
+    border-left: 0;
   }
 }

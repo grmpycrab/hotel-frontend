@@ -64,9 +64,12 @@
                 <div class="menu" role="menu">
                   <div class="menu-head">
                     <strong>{{ u.name }}</strong>
-                    <span>{{ u.email }}</span>
+                    <span>{{ u.username ?? u.email }}</span>
                     <span class="role-pill">{{ roleLabel() }}</span>
                   </div>
+                  <a routerLink="/change-password" role="menuitem" (click)="menuOpen.set(false)">
+                    <app-icon name="key" /> Change password
+                  </a>
                   <button type="button" role="menuitem" (click)="logout()">
                     <app-icon name="logout" /> Sign out
                   </button>

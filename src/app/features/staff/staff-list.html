@@ -1,8 +1,15 @@
 <section class="panel">
   <header class="page-header">
     <h2><app-icon name="badge" /> Staff</h2>
+    @if (hotelId()) {
+      <a class="btn-ghost" routerLink="/admin/hotels">Back to hotels</a>
+    }
     <button type="button" class="btn" (click)="startCreate()">Add staff member</button>
   </header>
+
+  @if (notice(); as message) {
+    <p class="success" role="status">{{ message }}</p>
+  }
 
   @if (error(); as message) {
     <p class="error" role="alert">{{ message }}</p>
@@ -18,8 +25,8 @@
           @if (fieldErrors()['name']; as e) { <span class="field-error">{{ e }}</span> }
         </label>
         <label class="field">
-          Email
-          <input type="email" name="email" required maxlength="150" [(ngModel)]="form.email" [disabled]="editingId() !== 0" />
+          Email (optional)
+          <input type="email" name="email" maxlength="150" [(ngModel)]="form.email" />
           @if (fieldErrors()['email']; as e) { <span class="field-error">{{ e }}</span> }
         </label>
         <label class="field">
@@ -43,12 +50,15 @@
           </label>
         }
         <label class="field">
-          {{ editingId() === 0 ? 'Password' : 'New password (optional)' }}
+          {{ editingId() === 0 ? 'Temporary password' : 'Reset password (optional)' }}
           <input type="password" name="password" autocomplete="new-password" minlength="8" maxlength="72"
                  [required]="editingId() === 0" [(ngModel)]="form.password" />
           @if (fieldErrors()['password']; as e) { <span class="field-error">{{ e }}</span> }
         </label>
       </div>
+      @if (editingId() === 0) {
+        <p class="muted">A login ID such as <strong>{{ form.role === 'hotel_admin' ? 'HA' : form.role === 'front_desk' ? 'FD' : 'AS' }}-001</strong> (with the hotel code in front) is generated on save. It stays the same if the role changes later.</p>
+      }
       @if (fieldErrors()['id']; as e) { <p class="field-error">{{ e }}</p> }
       <div class="form-actions">
         <button type="submit" class="btn" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Save' }}</button>
@@ -64,6 +74,7 @@
       <table class="data">
         <thead>
           <tr>
+            <th scope="col">Login ID</th>
             <th scope="col">Name</th>
             <th scope="col">Email</th>
             <th scope="col">Role</th>
@@ -74,11 +85,16 @@
         <tbody>
           @for (m of members(); track m.id) {
             <tr>
+              <td><code>{{ m.username }}</code></td>
               <td>{{ m.name }}@if (m.id === myId) { <span class="muted"> (you)</span>}</td>
-              <td>{{ m.email }}</td>
+              <td>{{ m.email ?? '—' }}</td>
               <td>{{ m.role.replace('_', ' ') }}</td>
-              <td><span class="status" [attr.data-status]="m.status">{{ m.status }}</span></td>
-              <td class="actions"><button type="button" class="btn-ghost" (click)="startEdit(m)">Edit</button></td>
+              <td><span class="status" [attr.data-status]="m.status">{{ m.status }}</span>
+                @if (m.must_change_password) { <span class="muted"> · temp password</span> }
+                @if (m.password_reset_requested_at) {
+                  <span class="status" data-status="pending" [title]="'Requested ' + m.password_reset_requested_at">Reset requested</span>
+                }</td>
+              <td class="actions"><button type="button" class="btn-ghost" (click)="startEdit(m)">{{ m.password_reset_requested_at ? 'Reset password' : 'Edit' }}</button></td>
             </tr>
           }
         </tbody>

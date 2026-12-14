@@ -1,8 +1,9 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 
 import { FeatureFlag, Hotel, HotelStatus } from '../../core/models/api.models';
-import { AdminService, HotelInput, NewHotel } from '../../core/services/admin.service';
+import { AdminService, CreatedHotel, HotelInput, NewHotel } from '../../core/services/admin.service';
 import { apiErrorMessage, apiFieldErrors } from '../../core/utils/api-error';
 import { IconComponent } from '../../shared/components/icon/icon.component';
 
@@ -12,6 +13,8 @@ const KNOWN_FEATURES = ['online_payments'];
 interface HotelForm {
   name: string;
   subdomain: string;
+  /** create only */
+  code: string;
   city: string;
   country: string;
   currency: string;
@@ -30,7 +33,7 @@ interface HotelForm {
  */
 @Component({
   selector: 'app-hotel-admin',
-  imports: [FormsModule, IconComponent],
+  imports: [FormsModule, RouterLink, IconComponent],
   templateUrl: './hotel-admin.html',
 })
 export class HotelAdmin implements OnInit {
@@ -43,6 +46,8 @@ export class HotelAdmin implements OnInit {
   protected readonly saving = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly fieldErrors = signal<Record<string, string>>({});
+  /** Shown after creating a hotel: the first admin's generated login ID. */
+  protected readonly notice = signal<string | null>(null);
 
   /** null = closed, 0 = new hotel */
   protected readonly editingId = signal<number | null>(null);
@@ -68,6 +73,7 @@ export class HotelAdmin implements OnInit {
   protected startCreate(): void {
     this.form = emptyForm();
     this.fieldErrors.set({});
+    this.notice.set(null);
     this.editingId.set(0);
   }
 
@@ -85,6 +91,7 @@ export class HotelAdmin implements OnInit {
       status: h.status,
     };
     this.fieldErrors.set({});
+    this.notice.set(null);
     this.editingId.set(h.id);
   }
 
@@ -111,9 +118,13 @@ export class HotelAdmin implements OnInit {
 
     let request;
     if (id === 0) {
-      const body: NewHotel = { ...hotel };
+      const body: NewHotel = { ...hotel, code: f.code.trim().toUpperCase() };
       if (f.withAdmin) {
-        body.admin = { name: f.admin.name.trim(), email: f.admin.email.trim(), password: f.admin.password };
+        body.admin = {
+          name: f.admin.name.trim(),
+          email: f.admin.email.trim() || undefined,
+          password: f.admin.password,
+        };
       }
       request = this.admin.createHotel(body);
     } else {
@@ -121,7 +132,12 @@ export class HotelAdmin implements OnInit {
     }
 
     request.subscribe({
-      next: (saved) => {
+      next: (saved: CreatedHotel) => {
+        if (saved.admin_username) {
+          this.notice.set(
+            `${saved.name} created. Admin login ID: ${saved.admin_username}. They must change the temporary password on first sign-in.`,
+          );
+        }
         this.hotels.update((list) =>
           (id === 0 ? [...list, saved] : list.map((h) => (h.id === saved.id ? saved : h))).sort((a, b) =>
             a.name.localeCompare(b.name),
@@ -180,6 +196,7 @@ function emptyForm(): HotelForm {
   return {
     name: '',
     subdomain: '',
+    code: '',
     city: '',
     country: '',
     currency: 'PHP',

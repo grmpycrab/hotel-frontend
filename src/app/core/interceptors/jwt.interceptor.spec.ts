@@ -18,7 +18,7 @@ describe('jwtInterceptor', () => {
       data: {
         token: 'test-token',
         expires_at: Math.floor(Date.now() / 1000) + 3600,
-        user: { id: 3, name: 'Desk', email: 'desk@seaside.test', role: 'front_desk', hotel_id: 1 },
+        user: { id: 3, username: 'SEA-FD-001', name: 'Desk', email: 'desk@seaside.test', role: 'front_desk', hotel_id: 1, must_change_password: false },
       },
     });
   };

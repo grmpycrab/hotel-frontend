@@ -19,7 +19,7 @@ function signInAs(role: Role): void {
     JSON.stringify({
       token: 'x.y.z',
       expiresAt: Math.floor(Date.now() / 1000) + 3600,
-      user: { id: 3, name: 'Test', email: 't@x.test', role, hotel_id: 1 },
+      user: { id: 3, username: 'SEA-FD-001', name: 'Test', email: 't@x.test', role, hotel_id: 1, must_change_password: false },
     }),
   );
 }

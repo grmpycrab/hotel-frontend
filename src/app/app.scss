@@ -242,7 +242,8 @@ nav {
   background: var(--surface);
   box-shadow: var(--shadow);
 
-  button {
+  button,
+  a {
     display: flex;
     align-items: center;
     gap: 0.6rem;
@@ -255,9 +256,11 @@ nav {
     font: inherit;
     text-align: left;
     cursor: pointer;
+    text-decoration: none;
   }
 
-  button:hover {
+  button:hover,
+  a:hover {
     background: var(--surface-muted);
   }
 }

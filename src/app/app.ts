@@ -38,7 +38,7 @@ const ROLE_LABELS: Record<Role, string> = {
 };
 
 /** Pages that render full-screen, without the sidebar shell. */
-const BARE_PAGES = ['/login', '/hotels'];
+const BARE_PAGES = ['/login', '/forgot-password', '/hotels', '/change-password'];
 
 @Component({
   selector: 'app-root',

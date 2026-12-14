@@ -34,21 +34,40 @@ export class AuthService {
   readonly user = computed(() => this.session()?.user ?? null);
   readonly token = computed(() => this.session()?.token ?? null);
   readonly isAuthenticated = computed(() => this.session() !== null);
+  readonly mustChangePassword = computed(() => this.session()?.user.must_change_password === true);
 
   constructor() {
     this.scheduleExpiry(this.session());
   }
 
-  login(email: string, password: string): Observable<AuthUser> {
+  /** `login` is a staff login ID (SEA-FD-001) or, for guests, an email address. */
+  login(login: string, password: string): Observable<AuthUser> {
+    return this.startSession(this.http.post<ApiResponse<LoginResult>>(`${this.apiUrl}/auth/login`, { login, password }));
+  }
+
+  /** Changes the password; the API answers with a fresh token without the forced-change flag. */
+  changePassword(currentPassword: string, newPassword: string): Observable<AuthUser> {
+    return this.startSession(
+      this.http.post<ApiResponse<LoginResult>>(`${this.apiUrl}/auth/change-password`, {
+        current_password: currentPassword,
+        new_password: newPassword,
+      }),
+    );
+  }
+
+  /** Staff only: asks the hotel's admins to reset the password. Resolves to the API's message. */
+  forgotPassword(login: string): Observable<string> {
     return this.http
-      .post<ApiResponse<LoginResult>>(`${this.apiUrl}/auth/login`, { email, password })
-      .pipe(
-        map((res) => res.data),
-        tap((data) =>
-          this.setSession({ token: data.token, expiresAt: data.expires_at, user: data.user }),
-        ),
-        map((data) => data.user),
-      );
+      .post<ApiResponse<null>>(`${this.apiUrl}/auth/forgot-password`, { login })
+      .pipe(map((res) => res.message));
+  }
+
+  private startSession(request: Observable<ApiResponse<LoginResult>>): Observable<AuthUser> {
+    return request.pipe(
+      map((res) => res.data),
+      tap((data) => this.setSession({ token: data.token, expiresAt: data.expires_at, user: data.user })),
+      map((data) => data.user),
+    );
   }
 
   /** Clear the session; optionally send the user to the login page. */

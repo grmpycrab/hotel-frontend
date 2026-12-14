@@ -18,7 +18,7 @@ export class Login {
   private readonly route = inject(ActivatedRoute);
 
   protected readonly form = inject(NonNullableFormBuilder).group({
-    email: ['', [Validators.required, Validators.email]],
+    login: ['', Validators.required],
     password: ['', Validators.required],
   });
 
@@ -34,11 +34,11 @@ export class Login {
 
     this.submitting.set(true);
     this.error.set(null);
-    const { email, password } = this.form.getRawValue();
+    const { login, password } = this.form.getRawValue();
 
-    this.auth.login(email, password).subscribe({
-      next: () => {
-        void this.router.navigateByUrl(this.safeReturnUrl());
+    this.auth.login(login.trim(), password).subscribe({
+      next: (user) => {
+        void this.router.navigateByUrl(user.must_change_password ? '/change-password' : this.safeReturnUrl());
       },
       error: (err: unknown) => {
         this.submitting.set(false);
