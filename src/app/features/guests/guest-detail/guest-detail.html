@@ -58,7 +58,7 @@
       <div><dt>Stays</dt><dd>{{ stats().stays }}</dd></div>
       <div><dt>Nights</dt><dd>{{ stats().nights }}</dd></div>
       <div><dt>Total spent</dt><dd>{{ stats().spent | money }}</dd></div>
-      <div><dt>Last stay</dt><dd>{{ stats().last ? (stats().last | date: 'MMM d, y' : 'UTC') : '—' }}</dd></div>
+      <div><dt>Last stay</dt><dd>{{ stats().last ? (stats().last | date: 'MMM d, y') : '—' }}</dd></div>
     </dl>
     @if (g.id_number) {
       <p class="muted id">ID number: {{ g.id_number }}</p>
@@ -71,7 +71,7 @@
           <li>
             <a appDetailLink="booking" [detailId]="b.id" (detailClosed)="load()">
               <span class="when">
-                <strong>{{ b.check_in | date: 'MMM d' : 'UTC' }} – {{ b.check_out | date: 'MMM d, y' : 'UTC' }}</strong>
+                <strong>{{ b.check_in | date: 'MMM d' }} – {{ b.check_out | date: 'MMM d, y' }}</strong>
                 <span class="muted">#{{ b.id }} · {{ nights(b) }} night{{ nights(b) === 1 ? '' : 's' }} · {{ b.rooms.length }} room{{ b.rooms.length === 1 ? '' : 's' }}</span>
               </span>
               <span class="amount">{{ b.total_price | money }}</span>

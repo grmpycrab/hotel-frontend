@@ -3,8 +3,8 @@
     <div class="room-cell">Room</div>
     @for (d of dates(); track d) {
       <div class="day" [class.today]="d === today()" [class.weekend]="isWeekend(d)">
-        <span>{{ d | date: 'EEE' : 'UTC' }}</span>
-        <strong>{{ d | date: 'd' : 'UTC' }}</strong>
+        <span>{{ d | date: 'EEE' }}</span>
+        <strong>{{ d | date: 'd' }}</strong>
       </div>
     }
   </div>

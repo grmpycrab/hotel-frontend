@@ -12,6 +12,7 @@ import {
   EmptyState,
   ErrorState,
   Field,
+  formError,
   friendlyError,
   PageHeader,
   Skeleton,
@@ -22,6 +23,9 @@ import {
   TableRowActions,
   ToastService,
 } from '../../shared/ui';
+
+/** fields this form shows API errors next to (see formError) */
+const FIELDS = ['name', 'subdomain', 'code', 'status', 'city', 'country', 'currency', 'address', 'theme_color', 'logo_url', 'admin.name', 'admin.email', 'admin.password', 'feature_key'];
 
 /** Feature switches the platform knows about; any other key can be typed in. */
 const KNOWN_FEATURES = ['online_payments'];
@@ -201,8 +205,8 @@ export class HotelAdmin implements OnInit {
         this.editingId.set(null);
       },
       error: (err: unknown) => {
-        this.error.set(friendlyError(err));
         this.fieldErrors.set(apiFieldErrors(err));
+        this.error.set(formError(err, this.fieldErrors(), FIELDS));
         this.saving.set(false);
       },
     });

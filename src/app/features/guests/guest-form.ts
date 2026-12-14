@@ -5,7 +5,11 @@ import { FormsModule } from '@angular/forms';
 import { Guest } from '../../core/models/api.models';
 import { GuestsService } from '../../core/services/guests.service';
 import { apiFieldErrors } from '../../core/utils/api-error';
-import { Button, Control, Drawer, Field, friendlyError, PreviewLock } from '../../shared/ui';
+import { Button, Control, Drawer, Field, formError,
+  friendlyError, PreviewLock } from '../../shared/ui';
+
+/** fields this form shows API errors next to (see formError) */
+const FIELDS = ['name', 'email', 'phone', 'id_number'];
 
 /** Blank guest form model shared by the guest list (create) and detail (edit) screens. */
 export function emptyGuest() {
@@ -63,8 +67,8 @@ export class GuestForm {
       .subscribe({
         next: (guest) => this.ref.close(guest),
         error: (err: unknown) => {
-          this.error.set(friendlyError(err));
           this.errors.set(apiFieldErrors(err));
+          this.error.set(formError(err, this.errors(), FIELDS));
           this.saving.set(false);
         },
       });

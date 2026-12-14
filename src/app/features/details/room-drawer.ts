@@ -8,7 +8,7 @@ import { Booking, Room } from '../../core/models/api.models';
 import { AuthService } from '../../core/services/auth.service';
 import { MoneyPipe } from '../../shared/pipes/money.pipe';
 import { Button, Dialogs, Drawer, StatusPill } from '../../shared/ui';
-import { DetailLink } from './detail-drawer';
+import { DetailLink } from './detail-link';
 
 export interface RoomDrawerData {
   room: Room;
@@ -39,7 +39,7 @@ export interface RoomDrawerData {
       @if (data.booking; as b) {
         <a class="stay" appDetailLink="booking" [detailId]="b.id">
           <strong>{{ b.guest_name ?? 'Booking #' + b.id }}</strong>
-          <span class="muted">#{{ b.id }} · {{ b.check_in | date: 'MMM d' : 'UTC' }} – {{ b.check_out | date: 'MMM d' : 'UTC' }}</span>
+          <span class="muted">#{{ b.id }} · {{ b.check_in | date: 'MMM d' }} – {{ b.check_out | date: 'MMM d' }}</span>
           <app-status-pill [status]="b.status" />
         </a>
       } @else {

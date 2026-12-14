@@ -49,8 +49,14 @@ th {
   font: inherit;
   cursor: pointer;
 
+  /* unsorted: arrow appears only as a hover / focus hint, so it never reads as "ascending" */
   app-icon {
-    opacity: 0.35;
+    opacity: 0;
+    transition: opacity var(--duration-fast) var(--ease-out);
+  }
+
+  &:is(:hover, :focus-visible) app-icon {
+    opacity: 0.5;
   }
 
   app-icon.on {
@@ -87,22 +93,26 @@ tbody tr {
   }
 }
 
-/* actions appear on hover or keyboard focus (always visible on touch) */
+/* actions appear on hover or keyboard focus (always visible on touch).
+   Fade the contents, not the cell: an invisible cell also hides its row border. */
 .row-actions {
   width: 1%;
   text-align: right;
   white-space: nowrap;
-  opacity: 0;
-  transition: opacity var(--duration-fast) var(--ease-out);
+
+  > * {
+    opacity: 0;
+    transition: opacity var(--duration-fast) var(--ease-out);
+  }
 }
 
-tr:hover .row-actions,
-tr:focus-within .row-actions {
+tr:hover .row-actions > *,
+tr:focus-within .row-actions > * {
   opacity: 1;
 }
 
 @media (hover: none) {
-  .row-actions {
+  .row-actions > * {
     opacity: 1;
   }
 }

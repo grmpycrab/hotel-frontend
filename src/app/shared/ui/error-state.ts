@@ -58,3 +58,17 @@ export function friendlyError(error: unknown): string {
   }
   return 'Please try again.';
 }
+
+/**
+ * Form-level message for a failed save. When the API's per-field errors are
+ * all shown next to inputs, say only that (or nothing for a single one);
+ * repeating them, or the generic "Validation failed", just adds noise.
+ * Errors for keys the form has no input for (e.g. `status`) are spelled out.
+ */
+export function formError(error: unknown, fieldErrors: Record<string, string>, shownKeys: readonly string[]): string | null {
+  const keys = Object.keys(fieldErrors);
+  if (!keys.length) return friendlyError(error);
+  const hidden = keys.filter((k) => !shownKeys.includes(k)).map((k) => fieldErrors[k]);
+  if (hidden.length) return hidden.join(' ');
+  return keys.length === 1 ? null : 'Check the highlighted fields.';
+}

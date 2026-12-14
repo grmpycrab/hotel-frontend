@@ -308,13 +308,15 @@ legend {
 /* reason tooltip on hover and keyboard focus */
 .preview-locked:is(:hover, :focus-visible)::after {
   content: attr(data-lock-reason);
+  /* below the control and aligned to its right edge: header buttons sit at the
+     top-right, where an "above, centered" tip would hide under the top bar or
+     run off the screen and make the page scroll sideways */
   position: absolute;
   z-index: 20;
-  bottom: calc(100% + var(--space-2));
-  left: 50%;
-  transform: translateX(-50%);
+  top: calc(100% + var(--space-2));
+  right: 0;
   width: max-content;
-  max-width: 16rem;
+  max-width: min(16rem, 80vw);
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-control);
   background: var(--text);

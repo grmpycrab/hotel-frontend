@@ -28,7 +28,7 @@
           <app-icon name="chevronRight" />
         </button>
         <span class="range">
-          {{ calendarStart() | date: 'MMM d' : 'UTC' }} – {{ calendarEnd() | date: 'MMM d, y' : 'UTC' }}
+          {{ calendarStart() | date: 'MMM d' }} – {{ calendarEnd() | date: 'MMM d, y' }}
         </span>
       </div>
     }
@@ -102,7 +102,7 @@
         </span>
       </ng-template>
       <ng-template appCell="stay" let-b>
-        {{ b.check_in | date: 'MMM d' : 'UTC' }} – {{ b.check_out | date: 'MMM d, y' : 'UTC' }}
+        {{ b.check_in | date: 'MMM d' }} – {{ b.check_out | date: 'MMM d, y' }}
         <span class="muted">· {{ nights(b) }} night{{ nights(b) === 1 ? '' : 's' }}</span>
       </ng-template>
       <ng-template appCell="status" let-b><app-status-pill [status]="b.status" /></ng-template>

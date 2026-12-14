@@ -33,13 +33,13 @@ const PAD_BOTTOM = 18;
         }
       </svg>
       <div class="axis" aria-hidden="true">
-        <span>{{ days()[0]?.date | date: 'MMM d' : 'UTC' }}</span>
-        <span>{{ days()[days().length - 1]?.date | date: 'MMM d' : 'UTC' }}</span>
+        <span>{{ days()[0]?.date | date: 'MMM d' }}</span>
+        <span>{{ days()[days().length - 1]?.date | date: 'MMM d' }}</span>
       </div>
       @if (active() !== null && bars()[active()!]; as b) {
         <div class="tip" role="presentation" [style.left.%]="((b.x + b.width / 2) / w) * 100">
           <strong>{{ b.day.net | money }}</strong>
-          <span>{{ b.day.date | date: 'EEE, MMM d' : 'UTC' }}</span>
+          <span>{{ b.day.date | date: 'EEE, MMM d' }}</span>
         </div>
       }
       <table class="visually-hidden">
@@ -47,7 +47,7 @@ const PAD_BOTTOM = 18;
         <thead><tr><th scope="col">Day</th><th scope="col">Net received</th></tr></thead>
         <tbody>
           @for (d of days(); track d.date) {
-            <tr><td>{{ d.date | date: 'mediumDate' : 'UTC' }}</td><td>{{ d.net | money }}</td></tr>
+            <tr><td>{{ d.date | date: 'mediumDate' }}</td><td>{{ d.net | money }}</td></tr>
           }
         </tbody>
       </table>

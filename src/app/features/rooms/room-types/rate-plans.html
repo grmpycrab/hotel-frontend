@@ -14,12 +14,12 @@
         <button appButton variant="ghost" size="sm" type="button" aria-label="Previous month" (click)="shiftMonth(-1)">
           <app-icon name="chevronLeft" />
         </button>
-        <h3 id="cal-title">{{ month() | date: 'MMMM y' : 'UTC' }}</h3>
+        <h3 id="cal-title">{{ month() | date: 'MMMM y' }}</h3>
         <button appButton variant="ghost" size="sm" type="button" aria-label="Next month" (click)="shiftMonth(1)">
           <app-icon name="chevronRight" />
         </button>
       </header>
-      <div class="grid" role="grid" [attr.aria-label]="'Price per night, ' + (month() | date: 'MMMM y' : 'UTC')">
+      <div class="grid" role="grid" [attr.aria-label]="'Price per night, ' + (month() | date: 'MMMM y')">
         @for (w of weekdays; track w) {
           <span class="weekday" aria-hidden="true">{{ w }}</span>
         }
@@ -35,7 +35,7 @@
               [class.promo]="d.plan?.is_promo"
               [class.past]="d.past"
               [title]="d.plan ? d.plan.name : 'Base rate'"
-              [attr.aria-label]="(d.iso | date: 'EEE MMM d' : 'UTC') + ': ' + (d.price | money) + (d.plan ? ', ' + d.plan.name : ', base rate')"
+              [attr.aria-label]="(d.iso | date: 'EEE MMM d') + ': ' + (d.price | money) + (d.plan ? ', ' + d.plan.name : ', base rate')"
             >
               <span class="num">{{ d.day }}</span>
               <span class="price">{{ d.price | money: '1.0-0' }}</span>
@@ -58,7 +58,7 @@
           <li>
             <span class="who">
               <strong>{{ p.name }} @if (p.is_promo) { <span class="tag">Promo</span> }</strong>
-              <span class="muted">{{ p.start_date | date: 'MMM d, y' : 'UTC' }} – {{ p.end_date | date: 'MMM d, y' : 'UTC' }} (last night)</span>
+              <span class="muted">{{ p.start_date | date: 'MMM d, y' }} – {{ p.end_date | date: 'MMM d, y' }} (last night)</span>
             </span>
             <span class="amount">{{ p.price | money }}</span>
             <button appButton appPreviewLock variant="ghost" size="sm" type="button" [attr.aria-label]="'Delete ' + p.name" (click)="deletePlan(p)">Delete</button>

@@ -44,7 +44,7 @@
         @case ('room') {
           <h2 class="step-title">Choose rooms</h2>
           <p class="muted lead">
-            {{ stay.check_in | date: 'EEE, MMM d' : 'UTC' }} – {{ stay.check_out | date: 'EEE, MMM d' : 'UTC' }} ·
+            {{ stay.check_in | date: 'EEE, MMM d' }} – {{ stay.check_out | date: 'EEE, MMM d' }} ·
             {{ nights() }} night{{ nights() === 1 ? '' : 's' }} · {{ +party.adults + (+party.children || 0) }} guests
           </p>
 
@@ -182,7 +182,7 @@
         @case ('review') {
           <h2 class="step-title">Review and book</h2>
           <dl class="review">
-            <div><dt>Stay</dt><dd>{{ stay.check_in | date: 'EEE, MMM d, y' : 'UTC' }} – {{ stay.check_out | date: 'EEE, MMM d, y' : 'UTC' }} <button type="button" class="link" (click)="goTo(0)">Edit</button></dd></div>
+            <div><dt>Stay</dt><dd>{{ stay.check_in | date: 'EEE, MMM d, y' }} – {{ stay.check_out | date: 'EEE, MMM d, y' }} <button type="button" class="link" (click)="goTo(0)">Edit</button></dd></div>
             <div><dt>Guests</dt><dd>{{ party.adults }} adult{{ +party.adults === 1 ? '' : 's' }}{{ +party.children ? ', ' + party.children + ' children' : '' }}</dd></div>
             <div><dt>Rooms</dt><dd>
               @for (r of selectedRooms(); track r.id; let last = $last) { {{ r.room_number }} ({{ r.room_type_name }}){{ last ? '' : ', ' }} }
@@ -220,8 +220,8 @@
     <aside class="panel summary-panel" aria-label="Booking summary">
       <h2 class="step-title">Summary</h2>
       <dl>
-        <div><dt>Check-in</dt><dd>{{ stay.check_in | date: 'EEE, MMM d' : 'UTC' }}</dd></div>
-        <div><dt>Check-out</dt><dd>{{ stay.check_out | date: 'EEE, MMM d' : 'UTC' }}</dd></div>
+        <div><dt>Check-in</dt><dd>{{ stay.check_in | date: 'EEE, MMM d' }}</dd></div>
+        <div><dt>Check-out</dt><dd>{{ stay.check_out | date: 'EEE, MMM d' }}</dd></div>
         <div><dt>Nights</dt><dd>{{ nights() }}</dd></div>
         <div><dt>Guests</dt><dd>{{ +party.adults + (+party.children || 0) }}</dd></div>
         @if (guestName()) {

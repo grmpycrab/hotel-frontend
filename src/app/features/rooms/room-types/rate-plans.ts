@@ -10,7 +10,11 @@ import { addDaysIso } from '../../../core/utils/dates';
 import { apiFieldErrors } from '../../../core/utils/api-error';
 import { IconComponent } from '../../../shared/components/icon/icon.component';
 import { MoneyPipe } from '../../../shared/pipes/money.pipe';
-import { Button, Control, Dialogs, Drawer, EmptyState, ErrorState, Field, friendlyError, PreviewLock, Skeleton, ToastService } from '../../../shared/ui';
+import { Button, Control, Dialogs, Drawer, EmptyState, ErrorState, Field, formError,
+  friendlyError, PreviewLock, Skeleton, ToastService } from '../../../shared/ui';
+
+/** fields this form shows API errors next to (see formError) */
+const FIELDS = ['name', 'start_date', 'end_date', 'price'];
 
 interface Day {
   iso: string;
@@ -126,8 +130,8 @@ export class RatePlans implements OnInit {
           this.saving.set(false);
         },
         error: (err: unknown) => {
-          this.error.set(friendlyError(err));
           this.errors.set(apiFieldErrors(err));
+          this.error.set(formError(err, this.errors(), FIELDS));
           this.saving.set(false);
         },
       });

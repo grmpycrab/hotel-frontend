@@ -5,7 +5,11 @@ import { FormsModule } from '@angular/forms';
 import { RoomType } from '../../../core/models/api.models';
 import { RoomsService, RoomTypeInput } from '../../../core/services/rooms.service';
 import { apiFieldErrors } from '../../../core/utils/api-error';
-import { Button, Control, Drawer, Field, friendlyError, PreviewLock } from '../../../shared/ui';
+import { Button, Control, Drawer, Field, formError,
+  friendlyError, PreviewLock } from '../../../shared/ui';
+
+/** fields this form shows API errors next to (see formError) */
+const FIELDS = ['name', 'base_rate', 'capacity', 'amenities', 'description'];
 
 /** Add or edit a room type in a drawer; closes with the saved type. */
 @Component({
@@ -79,8 +83,8 @@ export class RoomTypeForm {
     (this.data ? this.rooms.updateRoomType(this.data.id, body) : this.rooms.createRoomType(body)).subscribe({
       next: (saved) => this.ref.close(saved),
       error: (err: unknown) => {
-        this.error.set(friendlyError(err));
         this.errors.set(apiFieldErrors(err));
+        this.error.set(formError(err, this.errors(), FIELDS));
         this.saving.set(false);
       },
     });

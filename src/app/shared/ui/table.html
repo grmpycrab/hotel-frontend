@@ -32,7 +32,8 @@
           @for (c of columns(); track c.key) {
             <td [class.end]="c.align === 'end'" [attr.data-label]="c.label">
               @if (cellTemplates().get(c.key); as tpl) {
-                <ng-container *ngTemplateOutlet="tpl; context: { $implicit: row }" />
+                <!-- one wrapper: in the mobile card layout the cell is a flex row (label | value) -->
+                <span class="cell-value"><ng-container *ngTemplateOutlet="tpl; context: { $implicit: row }" /></span>
               } @else {
                 {{ cellValue(row, c) ?? '—' }}
               }

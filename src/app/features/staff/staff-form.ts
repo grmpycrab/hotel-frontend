@@ -5,7 +5,11 @@ import { FormsModule } from '@angular/forms';
 import { StaffMember, StaffRole } from '../../core/models/api.models';
 import { StaffChanges, StaffService } from '../../core/services/staff.service';
 import { apiFieldErrors } from '../../core/utils/api-error';
-import { Button, Control, Drawer, Field, friendlyError, PreviewLock } from '../../shared/ui';
+import { Button, Control, Drawer, Field, formError,
+  friendlyError, PreviewLock } from '../../shared/ui';
+
+/** fields this form shows API errors next to (see formError) */
+const FIELDS = ['name', 'email', 'phone', 'role', 'status', 'password', 'id'];
 
 export interface StaffFormData {
   /** null: new account */
@@ -127,8 +131,8 @@ export class StaffForm {
     request.subscribe({
       next: (member) => this.ref.close({ member, passwordSet: !!this.form.password }),
       error: (err: unknown) => {
-        this.error.set(friendlyError(err));
         this.errors.set(apiFieldErrors(err));
+        this.error.set(formError(err, this.errors(), FIELDS));
         this.saving.set(false);
       },
     });

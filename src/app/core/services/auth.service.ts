@@ -90,7 +90,9 @@ export class AuthService {
     this.setSession(null);
 
     if (options.redirect) {
-      const queryParams = { returnUrl: options.returnUrl || undefined, reason: options.reason || undefined };
+      // Never come back to the login page itself (that nests ?returnUrl=/login?returnUrl=…).
+      const returnUrl = options.returnUrl && !isLoginUrl(options.returnUrl) ? options.returnUrl : undefined;
+      const queryParams = { returnUrl, reason: options.reason || undefined };
       void this.router.navigate(['/login'], { queryParams });
     }
   }
@@ -152,4 +154,8 @@ export class AuthService {
       return null;
     }
   }
+}
+
+function isLoginUrl(url: string): boolean {
+  return url === '/login' || url.startsWith('/login?') || url.startsWith('/login/');
 }

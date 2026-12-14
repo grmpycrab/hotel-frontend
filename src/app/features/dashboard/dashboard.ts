@@ -14,7 +14,7 @@ import { addDaysIso, localStamp, relativeStamp } from '../../core/utils/dates';
 import { IconComponent, IconName } from '../../shared/components/icon/icon.component';
 import { Avatar, Button, Dialogs, EmptyState, ErrorState, KpiCard, KpiTrend, LiveDot, Skeleton, StatusPill, statusLabel } from '../../shared/ui';
 import { BookingTimeline } from '../bookings/booking-timeline/booking-timeline';
-import { DetailDrawers, DetailLink } from '../details/detail-drawer';
+import { DetailDrawers, DetailLink } from '../details/detail-link';
 import { openRoomDrawer } from '../details/room-drawer';
 import { RoomBoard, RoomTile } from './room-board';
 
@@ -201,7 +201,7 @@ export class Dashboard implements OnInit {
           format: (n) => `${Math.round(n)}%`,
           detail: `${occ.booked} of ${this.sellable()} rooms`,
           sparkline: history,
-          trend: trendAgainstAverage(history, 'vs previous 6 nights'),
+          trend: pointsAgainstAverage(history, 'vs previous 6 nights'),
           icon: 'bed',
           link: '/rooms',
         },
@@ -396,12 +396,28 @@ function signedAmount(p: Payment): number {
   return p.type === 'refund' ? -Number(p.amount) : Number(p.amount);
 }
 
-/** Last value against the average of the ones before it; null when there is nothing to compare. */
+/** Days before today that need activity before a % trend means anything. */
+const MIN_BASELINE_DAYS = 3;
+
+/**
+ * Last value against the average of the ones before it. Null when the
+ * baseline is too thin (fewer than MIN_BASELINE_DAYS days with any value):
+ * one small day would otherwise turn into "+7,100%".
+ */
 function trendAgainstAverage(values: number[], caption: string): KpiTrend | null {
   const before = values.slice(0, -1);
-  const avg = before.reduce((s, v) => s + v, 0) / (before.length || 1);
-  if (!avg) return null;
+  if (before.filter((v) => v !== 0).length < MIN_BASELINE_DAYS) return null;
+  const avg = before.reduce((s, v) => s + v, 0) / before.length;
+  if (avg <= 0) return null;
   return { percent: Math.round(((values[values.length - 1] - avg) / avg) * 100), caption };
+}
+
+/** Occupancy is already a percentage: compare in percentage points, not percent of percent. */
+function pointsAgainstAverage(values: number[], caption: string): KpiTrend | null {
+  const before = values.slice(0, -1);
+  if (!before.length) return null;
+  const avg = before.reduce((s, v) => s + v, 0) / before.length;
+  return { percent: Math.round(values[values.length - 1] - avg), unit: 'pts', caption };
 }
 
 function greetingFor(hour: number): string {

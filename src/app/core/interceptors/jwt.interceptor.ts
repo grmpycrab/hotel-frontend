@@ -30,11 +30,17 @@ export const jwtInterceptor: HttpInterceptorFn = (req, next) => {
   return next(authReq).pipe(
     catchError((error: unknown) => {
       // A 401 from login itself just means wrong credentials: let the form show it.
+      // Only a 401 for the current session's token ends that session. A request
+      // sent without a token (already signed out) or with an older token (a
+      // second 401 racing the first, or one from before a re-login) must not
+      // sign the user out again or send them back to the login page.
       if (
         error instanceof HttpErrorResponse &&
         error.status === 401 &&
         isApiRequest &&
-        !isLoginRequest
+        !isLoginRequest &&
+        token !== null &&
+        token === auth.token()
       ) {
         // Tell them why (deactivated account, suspended hotel, password changed, expired).
         const reason = typeof error.error?.message === 'string' ? error.error.message : undefined;

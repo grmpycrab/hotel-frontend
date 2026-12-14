@@ -5,7 +5,11 @@ import { FormsModule } from '@angular/forms';
 import { Room, RoomStatus, RoomType } from '../../../core/models/api.models';
 import { RoomInput, RoomsService } from '../../../core/services/rooms.service';
 import { apiFieldErrors } from '../../../core/utils/api-error';
-import { Button, Control, Drawer, Field, friendlyError, PreviewLock, statusLabel } from '../../../shared/ui';
+import { Button, Control, Drawer, Field, formError,
+  friendlyError, PreviewLock, statusLabel } from '../../../shared/ui';
+
+/** fields this form shows API errors next to (see formError) */
+const FIELDS = ['room_number', 'room_type_id', 'floor', 'status'];
 
 export interface RoomFormData {
   /** null: add a room */
@@ -72,6 +76,14 @@ export class RoomForm {
   }
 
   protected save(): void {
+    const missing: Record<string, string> = {};
+    if (!this.form.room_number.trim()) missing['room_number'] = 'Enter a room number.';
+    if (!this.form.room_type_id) missing['room_type_id'] = 'Choose a room type.';
+    if (Object.keys(missing).length) {
+      this.errors.set(missing);
+      this.error.set(null);
+      return;
+    }
     const body: RoomInput = {
       room_type_id: Number(this.form.room_type_id),
       room_number: this.form.room_number.trim(),
@@ -85,8 +97,8 @@ export class RoomForm {
     (id ? this.rooms.updateRoom(id, body) : this.rooms.createRoom(body)).subscribe({
       next: (saved) => this.ref.close(saved),
       error: (err: unknown) => {
-        this.error.set(friendlyError(err));
         this.errors.set(apiFieldErrors(err));
+        this.error.set(formError(err, this.errors(), FIELDS));
         this.saving.set(false);
       },
     });

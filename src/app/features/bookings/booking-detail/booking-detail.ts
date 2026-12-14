@@ -21,8 +21,12 @@ import {
   Skeleton,
   StatusPill,
   ToastService,
+  formError,
   friendlyError,
 } from '../../../shared/ui';
+
+/** fields this form shows API errors next to (see formError) */
+const FIELDS = ['amount'];
 
 /**
  * One reservation: its rooms, status actions for the signed-in role, and
@@ -168,8 +172,8 @@ export class BookingDetail implements OnInit {
           this.busy.set(null);
         },
         error: (err: unknown) => {
-          this.error.set(friendlyError(err));
           this.fieldErrors.set(apiFieldErrors(err));
+          this.error.set(formError(err, this.fieldErrors(), FIELDS));
           this.busy.set(null);
         },
       });

@@ -75,6 +75,35 @@ describe('jwtInterceptor', () => {
     });
   });
 
+  it('does not redirect for a 401 on a request sent while signed out', () => {
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    http.get('/api/hotel').subscribe({ error: () => undefined });
+    httpMock
+      .expectOne('/api/hotel')
+      .flush({ message: 'Missing or malformed Authorization header' }, { status: 401, statusText: 'Unauthorized' });
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it('handles only the first of two 401s for the same session', () => {
+    signIn();
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    http.get('/api/staff').subscribe({ error: () => undefined });
+    http.get('/api/hotel').subscribe({ error: () => undefined });
+    httpMock.expectOne('/api/staff').flush({ message: 'Token expired' }, { status: 401, statusText: 'Unauthorized' });
+    httpMock.expectOne('/api/hotel').flush({ message: 'Token expired' }, { status: 401, statusText: 'Unauthorized' });
+    expect(navigate).toHaveBeenCalledTimes(1);
+  });
+
+  it('never uses the login page as the return address', () => {
+    signIn();
+    const router = TestBed.inject(Router);
+    vi.spyOn(router, 'url', 'get').mockReturnValue('/login?returnUrl=%2Fstaff');
+    const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+    http.get('/api/bookings').subscribe({ error: () => undefined });
+    httpMock.expectOne('/api/bookings').flush({ message: 'Token expired' }, { status: 401, statusText: 'Unauthorized' });
+    expect(navigate).toHaveBeenCalledWith(['/login'], { queryParams: { returnUrl: undefined, reason: 'Token expired' } });
+  });
+
   it('leaves the session alone when login itself returns 401', () => {
     auth.login('x@y.test', 'wrong').subscribe({ error: () => undefined });
     httpMock.expectOne('/api/auth/login').flush({ message: 'Invalid credentials' }, { status: 401, statusText: 'Unauthorized' });

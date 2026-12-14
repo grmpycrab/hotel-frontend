@@ -13,6 +13,7 @@ import {
   Control,
   ErrorState,
   Field,
+  formError,
   friendlyError,
   PageHeader,
   PreviewLock,
@@ -20,8 +21,11 @@ import {
   StatusPill,
   ToastService,
 } from '../../../shared/ui';
-import { DetailLink } from '../../details/detail-drawer';
+import { DetailLink } from '../../details/detail-link';
 import { emptyGuest } from '../guest-form';
+
+/** fields this form shows API errors next to (see formError) */
+const FIELDS = ['name', 'email', 'phone', 'id_number'];
 
 /** Stays that count towards history and spend (the guest actually came). */
 const STAYED = ['checked_in', 'checked_out'];
@@ -127,8 +131,8 @@ export class GuestDetail implements OnInit {
           this.editing.set(false);
         },
         error: (err: unknown) => {
-          this.error.set(friendlyError(err));
           this.fieldErrors.set(apiFieldErrors(err));
+          this.error.set(formError(err, this.fieldErrors(), FIELDS));
           this.saving.set(false);
         },
       });

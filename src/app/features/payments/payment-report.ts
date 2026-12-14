@@ -24,7 +24,7 @@ import {
   TableCell,
   TableColumn,
 } from '../../shared/ui';
-import { DetailDrawers } from '../details/detail-drawer';
+import { DetailDrawers } from '../details/detail-link';
 import { DayTotal, RevenueChart } from './revenue-chart';
 
 type Preset = 'month' | '7d' | '30d' | 'custom';

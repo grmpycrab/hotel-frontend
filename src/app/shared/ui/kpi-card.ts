@@ -6,8 +6,10 @@ import { IconComponent, IconName } from '../components/icon/icon.component';
 import { CountUpDirective } from '../directives/count-up.directive';
 
 export interface KpiTrend {
-  /** change in percent, e.g. 6 or -3.5 */
+  /** change in percent, e.g. 6 or -3.5 (or in points when unit is 'pts') */
   percent: number;
+  /** '%' (default) for a relative change; 'pts' for a change of a percentage, e.g. occupancy */
+  unit?: '%' | 'pts';
   /** "vs last week" */
   caption: string;
   /** whether a rise is good (green) or bad (red); default: rise is good */
@@ -44,7 +46,7 @@ export interface KpiTrend {
       @if (trend(); as t) {
         <span class="trend" [class.good]="trendGood()" [class.bad]="!trendGood() && t.percent !== 0">
           <span aria-hidden="true">{{ t.percent > 0 ? '▲' : t.percent < 0 ? '▼' : '•' }}</span>
-          {{ (t.percent < 0 ? -t.percent : t.percent) | number: '1.0-1' }}% {{ t.caption }}
+          {{ (t.percent < 0 ? -t.percent : t.percent) | number: '1.0-1' }}{{ t.unit === 'pts' ? ' pts' : '%' }} {{ t.caption }}
         </span>
       }
       @if (detail()) { <span class="detail">{{ detail() }}</span> }

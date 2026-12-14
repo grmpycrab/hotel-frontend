@@ -31,7 +31,7 @@ import {
   TableRowActions,
   ToastService,
 } from '../../../shared/ui';
-import { DetailDrawers } from '../../details/detail-drawer';
+import { DetailDrawers } from '../../details/detail-link';
 import { ActionButton, BookingActions } from '../booking-actions';
 import { BookingTimeline } from '../booking-timeline/booking-timeline';
 

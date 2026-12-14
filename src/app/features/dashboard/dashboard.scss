@@ -37,6 +37,11 @@ app-kpi-card,
   grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
   gap: var(--space-4);
   margin-bottom: var(--space-4);
+
+  /* one card (accounting) shouldn't stretch across the page */
+  &:has(> :only-child) {
+    max-width: 24rem;
+  }
 }
 
 /* ---------- Panels ---------- */

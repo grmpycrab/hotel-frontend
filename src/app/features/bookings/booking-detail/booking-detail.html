@@ -52,7 +52,7 @@
     <ul class="rooms">
       @for (room of b.rooms; track room.room_id) {
         <li>
-          <span><strong>Room {{ room.room_number }}</strong> <span class="muted">{{ room.room_type_name }}</span></span>
+          <span><strong>Room {{ room.room_number }}</strong> · <span class="muted">{{ room.room_type_name }}</span></span>
           <span>{{ room.price | money }}</span>
         </li>
       }
