@@ -1,106 +1,77 @@
-<app-page-header title="Rooms">
+<app-page-header title="Rooms" subtitle="Live status of every room">
   @if (canEdit) {
-    <a class="btn-ghost" routerLink="/room-types">Room types &amp; rates</a>
-    <button type="button" class="btn" appPreviewLock (click)="startCreate()">Add room</button>
+    <a appButton variant="ghost" routerLink="/room-types">Room types &amp; rates</a>
+    <button appButton appPreviewLock type="button" (click)="openForm(null)"><app-icon name="plus" /> Add room</button>
   }
 </app-page-header>
 
 <section class="panel">
-  <form class="toolbar" (ngSubmit)="load()">
-    <label class="field">
-      Status
-      <select name="status" [(ngModel)]="filter.status">
-        <option value="">Any</option>
-        @for (s of statuses; track s) { <option [value]="s">{{ s.replaceAll('_', ' ') }}</option> }
+  <div class="toolbar">
+    <app-filter-chips [chips]="viewChips()" [selected]="viewSelection" (selectedChange)="setView($event)" />
+    <div class="filters">
+      <label class="visually-hidden" for="room-floor">Floor</label>
+      <select id="room-floor" class="compact" [ngModel]="floor()" (ngModelChange)="floor.set($event)">
+        <option value="">All floors</option>
+        @for (f of floors(); track f) {
+          <option [value]="f">Floor {{ f }}</option>
+        }
       </select>
-    </label>
-    <label class="field">
-      Type
-      <select name="type" [(ngModel)]="filter.room_type_id">
-        <option value="">Any</option>
-        @for (t of roomTypes(); track t.id) { <option [ngValue]="t.id">{{ t.name }}</option> }
+      <label class="visually-hidden" for="room-type">Room type</label>
+      <select id="room-type" class="compact" [ngModel]="typeId()" (ngModelChange)="typeId.set($event)">
+        <option value="">All types</option>
+        @for (t of roomTypes(); track t.id) {
+          <option [ngValue]="t.id">{{ t.name }}</option>
+        }
       </select>
-    </label>
-    <button type="submit" class="btn-ghost">Filter</button>
-  </form>
-
-  @if (error(); as message) {
-    <p class="error" role="alert">{{ message }}</p>
-  }
-
-  @if (editingId() !== null) {
-    <form class="panel" (ngSubmit)="save()" aria-labelledby="room-form-title">
-      <h3 id="room-form-title">{{ editingId() === 0 ? 'Add room' : 'Edit room ' + form.room_number }}</h3>
-      <div class="form-grid">
-        <label class="field">
-          Room number
-          <input name="room_number" required maxlength="20" [(ngModel)]="form.room_number" />
-          @if (fieldErrors()['room_number']; as e) { <span class="field-error">{{ e }}</span> }
-        </label>
-        <label class="field">
-          Type
-          <select name="room_type_id" required [(ngModel)]="form.room_type_id">
-            <option [ngValue]="null" disabled>Choose…</option>
-            @for (t of roomTypes(); track t.id) { <option [ngValue]="t.id">{{ t.name }}</option> }
-          </select>
-          @if (fieldErrors()['room_type_id']; as e) { <span class="field-error">{{ e }}</span> }
-        </label>
-        <label class="field">
-          Floor
-          <input name="floor" maxlength="10" [(ngModel)]="form.floor" />
-          @if (fieldErrors()['floor']; as e) { <span class="field-error">{{ e }}</span> }
-        </label>
-        <label class="field">
-          Status
-          <select name="status" [(ngModel)]="form.status">
-            @for (s of statuses; track s) { <option [value]="s">{{ s.replaceAll('_', ' ') }}</option> }
-          </select>
-        </label>
-      </div>
-      <div class="form-actions">
-        <button appPreviewLock type="submit" class="btn" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Save' }}</button>
-        <button type="button" class="btn-ghost" (click)="close()">Cancel</button>
-      </div>
-    </form>
-  }
+    </div>
+  </div>
 
   @if (loading()) {
-    <p class="muted" aria-live="polite">Loading rooms…</p>
+    <app-skeleton [variant]="view() === 'grid' ? 'cards' : 'rows'" [count]="view() === 'grid' ? 3 : 6" />
+  } @else if (error()) {
+    <app-error-state title="Couldn't load rooms" [error]="error()" (retry)="load()" />
   } @else if (rooms().length === 0) {
-    <div class="empty-state">
-      <app-icon name="inbox" />
-      <strong>No rooms found</strong>
-    </div>
+    <app-empty-state icon="bed" title="No rooms yet" message="Add your rooms to start taking bookings.">
+      @if (canEdit) {
+        <button appButton appPreviewLock type="button" (click)="openForm(null)">Add room</button>
+      }
+    </app-empty-state>
+  } @else if (shown().length === 0) {
+    @if (view() === 'maintenance') {
+      <app-empty-state icon="bed" title="Every room is in service" message="Rooms set to maintenance or out of order show up here." />
+    } @else {
+      <app-empty-state icon="search" title="No rooms match" message="Try another floor or room type.">
+        <button appButton variant="secondary" type="button" (click)="clearFilters()">Clear filters</button>
+      </app-empty-state>
+    }
+  } @else if (view() === 'grid') {
+    <app-room-board [rooms]="shown()" [bookings]="todays()" [today]="today" (open)="openTile($event)" />
   } @else {
-    <div class="table-wrap">
-      <table class="data">
-        <thead>
-          <tr>
-            <th scope="col">Room</th>
-            <th scope="col">Floor</th>
-            <th scope="col">Type</th>
-            <th scope="col" class="num">Sleeps</th>
-            <th scope="col" class="num">Base rate</th>
-            <th scope="col">Status</th>
-            @if (canEdit) { <th scope="col"><span class="visually-hidden">Actions</span></th> }
-          </tr>
-        </thead>
-        <tbody>
-          @for (room of rooms(); track room.id) {
-            <tr>
-              <td>{{ room.room_number }}</td>
-              <td>{{ room.floor }}</td>
-              <td>{{ room.room_type_name }}</td>
-              <td class="num">{{ room.capacity }}</td>
-              <td class="num">{{ room.base_rate | money }}</td>
-              <td><span class="status" [attr.data-status]="room.status">{{ room.status.replaceAll('_', ' ') }}</span></td>
-              @if (canEdit) {
-                <td class="actions"><button appPreviewLock type="button" class="btn-ghost" (click)="startEdit(room)">Edit</button></td>
-              }
-            </tr>
+    <app-table
+      caption="Rooms"
+      [rows]="shown()"
+      [columns]="columns"
+      [highlight]="highlight()"
+      clickable
+      (rowClick)="openRoom($event)"
+    >
+      <ng-template appCell="base_rate" let-row>{{ row.base_rate | money }}</ng-template>
+      <ng-template appCell="floor" let-row>{{ row.floor || '—' }}</ng-template>
+      <ng-template appCell="status" let-row><app-status-pill [status]="row.status" /></ng-template>
+      @if (canEdit) {
+        <ng-template appRowActions let-row>
+          @if (row.status === 'available') {
+            <button appButton appPreviewLock variant="ghost" size="sm" type="button" [loading]="busyId() === row.id" (click)="setStatus(row, 'maintenance')">
+              Set to maintenance
+            </button>
+          } @else {
+            <button appButton appPreviewLock variant="secondary" size="sm" type="button" [loading]="busyId() === row.id" (click)="setStatus(row, 'available')">
+              Mark ready
+            </button>
           }
-        </tbody>
-      </table>
-    </div>
+          <button appButton appPreviewLock variant="ghost" size="sm" type="button" (click)="openForm(row)">Edit</button>
+        </ng-template>
+      }
+    </app-table>
   }
 </section>

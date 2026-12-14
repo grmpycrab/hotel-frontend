@@ -25,3 +25,31 @@ export function addDaysIso(iso: string, days: number): string {
 export function daysBetween(from: string, to: string): number {
   return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
 }
+
+/** 'YYYY-MM-DD HH:MM:SS' for a moment in `timeZone`, the format the API uses for created_at / paid_at. */
+export function localStamp(d: Date, timeZone?: string): string {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(d);
+  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? '00';
+  return `${get('year')}-${get('month')}-${get('day')} ${get('hour')}:${get('minute')}:${get('second')}`;
+}
+
+/** "just now", "5 min ago", "3 h ago", "2 d ago" between two API stamps in the same time zone. */
+export function relativeStamp(stamp: string, now: string): string {
+  const ms = Date.parse(`${now.replace(' ', 'T')}Z`) - Date.parse(`${stamp.replace(' ', 'T')}Z`);
+  const min = Math.floor(ms / 60_000);
+  if (Number.isNaN(min)) return '';
+  if (min < 1) return 'just now';
+  if (min < 60) return `${min} min ago`;
+  const h = Math.floor(min / 60);
+  if (h < 24) return `${h} h ago`;
+  return `${Math.floor(h / 24)} d ago`;
+}

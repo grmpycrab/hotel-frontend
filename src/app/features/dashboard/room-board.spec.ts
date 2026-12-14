@@ -22,7 +22,7 @@ describe('RoomBoard', () => {
     ]);
     fixture.detectChanges();
 
-    const tiles = [...fixture.nativeElement.querySelectorAll('.tile')] as HTMLAnchorElement[];
+    const tiles = [...fixture.nativeElement.querySelectorAll('.tile')] as HTMLButtonElement[];
     expect(tiles.map((t) => [t.textContent?.trim(), t.dataset['state']])).toEqual([
       ['10', 'available'],
       ['101', 'occupied'],
@@ -30,8 +30,10 @@ describe('RoomBoard', () => {
       ['103', 'arriving'],
       ['104', 'blocked'],
     ]);
-    expect(tiles[1].getAttribute('href')).toBe('/bookings/7');
-    expect(tiles[0].getAttribute('href')).toBe('/rooms');
+    let opened: unknown = null;
+    fixture.componentInstance.open.subscribe((t) => (opened = t));
+    tiles[1].click();
+    expect(opened).toMatchObject({ state: 'occupied', booking: { id: 7 } });
     expect(tiles[1].getAttribute('aria-label')).toContain('Ana Cruz');
   });
 });

@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, contentChild, contentChildren, Directive, inject, input, model, output, TemplateRef } from '@angular/core';
+import { booleanAttribute, Component, computed, contentChild, contentChildren, Directive, inject, input, model, output, TemplateRef } from '@angular/core';
 
 import { IconComponent } from '../components/icon/icon.component';
 
@@ -57,7 +57,7 @@ export class Table<T extends Record<string, any>> {
   readonly pageSize = input(20);
   readonly total = input<number | null>(null);
   /** rows open something on click/Enter (e.g. a drawer) */
-  readonly clickable = input(false);
+  readonly clickable = input(false, { transform: booleanAttribute });
 
   readonly rowClick = output<T>();
   readonly pageChange = output<number>();

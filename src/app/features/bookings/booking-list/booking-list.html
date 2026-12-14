@@ -1,89 +1,129 @@
 <app-page-header [title]="isGuest ? 'My bookings' : 'Bookings'">
   @if (canBook) {
-    <a class="btn" routerLink="/bookings/new">New booking</a>
+    <a appButton appPreviewLock routerLink="/bookings/new"><app-icon name="plus" /> New booking</a>
   }
 </app-page-header>
 
 <section class="panel">
-  <form class="toolbar" (ngSubmit)="search()">
-    <label class="field">
-      Status
-      <select name="status" [(ngModel)]="filter.status">
-        <option value="">Any</option>
-        @for (s of statuses; track s) {
-          <option [value]="s">{{ s.replace('_', ' ') }}</option>
-        }
-      </select>
-    </label>
-    <label class="field">
-      Staying from
-      <input type="date" name="from" [(ngModel)]="filter.from" />
-    </label>
-    <label class="field">
-      to
-      <input type="date" name="to" [(ngModel)]="filter.to" />
-    </label>
-    <button type="submit" class="btn-ghost">Filter</button>
-  </form>
-
-  @if (error(); as message) {
-    <p class="error" role="alert">{{ message }}</p>
-  }
-
-  @if (loading()) {
-    <p class="muted" aria-live="polite">Loading bookings…</p>
-  } @else if (bookings().length === 0) {
-    <div class="empty-state">
-      <app-icon name="inbox" />
-      <strong>No bookings found</strong>
-    </div>
-  } @else {
-    <p class="muted" aria-live="polite">{{ total() }} booking{{ total() === 1 ? '' : 's' }}</p>
-
-    <div class="table-wrap">
-      <table class="data">
-        <thead>
-          <tr>
-            <th scope="col">#</th>
-            <th scope="col">Guest</th>
-            <th scope="col">Rooms</th>
-            <th scope="col">Check-in</th>
-            <th scope="col">Check-out</th>
-            <th scope="col">Status</th>
-            <th scope="col" class="num">Total</th>
-            <th scope="col"><span class="visually-hidden">Actions</span></th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (booking of bookings(); track booking.id) {
-            <tr>
-              <td><a appDetailLink="booking" [detailId]="booking.id" (detailClosed)="load()">{{ booking.id }}</a></td>
-              <td>{{ booking.guest_name }}</td>
-              <td>{{ roomNumbers(booking) }}</td>
-              <td>{{ booking.check_in | date: 'mediumDate' }}</td>
-              <td>{{ booking.check_out | date: 'mediumDate' }}</td>
-              <td><span class="status" [attr.data-status]="booking.status">{{ booking.status.replace('_', ' ') }}</span></td>
-              <td class="num">{{ booking.total_price | money }}</td>
-              <td class="actions">
-                <a class="btn-ghost" appDetailLink="booking" [detailId]="booking.id" (detailClosed)="load()">Open</a>
-                @if (canCancel(booking)) {
-                  <button appPreviewLock type="button" class="btn-ghost" [disabled]="cancellingId() === booking.id" (click)="cancel(booking)">
-                    {{ cancellingId() === booking.id ? 'Cancelling…' : 'Cancel' }}
-                  </button>
-                }
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
-    </div>
-
-    @if (lastPage() > 1) {
-      <nav class="form-actions" aria-label="Pages">
-        <button type="button" class="btn-ghost" [disabled]="page() === 1" (click)="goTo(page() - 1)">Previous</button>
-        <span class="muted">Page {{ page() }} of {{ lastPage() }}</span>
-        <button type="button" class="btn-ghost" [disabled]="page() === lastPage()" (click)="goTo(page() + 1)">Next</button>
-      </nav>
+  <div class="toolbar">
+    @if (view() === 'list') {
+      <app-filter-chips [chips]="chips" [selected]="selected()" (selectedChange)="onChips($event)" />
+      <label class="search">
+        <app-icon name="search" />
+        <span class="visually-hidden">Search bookings</span>
+        <input
+          type="search"
+          placeholder="Guest, booking # or room"
+          [ngModel]="search()"
+          (ngModelChange)="search.set($event)"
+        />
+      </label>
+    } @else {
+      <div class="calendar-nav" role="group" aria-label="Calendar dates">
+        <button appButton variant="secondary" size="sm" type="button" aria-label="Previous week" (click)="shiftCalendar(-7)">
+          <app-icon name="chevronLeft" />
+        </button>
+        <button appButton variant="secondary" size="sm" type="button" (click)="shiftCalendar(0)">Today</button>
+        <button appButton variant="secondary" size="sm" type="button" aria-label="Next week" (click)="shiftCalendar(7)">
+          <app-icon name="chevronRight" />
+        </button>
+        <span class="range">
+          {{ calendarStart() | date: 'MMM d' : 'UTC' }} – {{ calendarEnd() | date: 'MMM d, y' : 'UTC' }}
+        </span>
+      </div>
     }
+
+    @if (canSeeCalendar) {
+      <div class="view-toggle" role="group" aria-label="View">
+        <button type="button" [attr.aria-pressed]="view() === 'list'" (click)="setView('list')">
+          <app-icon name="list" /> List
+        </button>
+        <button type="button" [attr.aria-pressed]="view() === 'calendar'" (click)="setView('calendar')">
+          <app-icon name="calendar" /> Calendar
+        </button>
+      </div>
+    }
+  </div>
+
+  @if (loading() && !bookings().length) {
+    <app-skeleton [variant]="view() === 'list' ? 'rows' : 'text'" [count]="6" />
+  } @else if (error()) {
+    <app-error-state title="Couldn't load bookings" [error]="error()" (retry)="load()" />
+  } @else if (view() === 'calendar') {
+    <app-booking-timeline
+      [rooms]="rooms()"
+      [bookings]="bookings()"
+      [start]="calendarStart()"
+      [days]="calendarDays"
+      [today]="today"
+      caption="Bookings calendar"
+      (open)="open($event)"
+    />
+    <ul class="legend" aria-label="Legend">
+      <li><span class="swatch" data-status="pending"></span> Pending</li>
+      <li><span class="swatch" data-status="confirmed"></span> Confirmed</li>
+      <li><span class="swatch" data-status="checked_in"></span> Checked in</li>
+      <li><span class="swatch" data-status="checked_out"></span> Checked out</li>
+    </ul>
+  } @else if (!visible().length) {
+    @if (search().trim()) {
+      <app-empty-state icon="search" title="No matching bookings" [message]="searchIsPartial() ? 'Only the bookings on this page were searched. Try a filter or another page.' : 'Try a different name, booking number or room.'" />
+    } @else {
+      <app-empty-state icon="calendar" title="No bookings" [message]="emptyMessage()">
+        @if (canBook && !selected().length) {
+          <a appButton appPreviewLock routerLink="/bookings/new">New booking</a>
+        }
+      </app-empty-state>
+    }
+  } @else {
+    @if (searchIsPartial()) {
+      <p class="muted hint">Searching the {{ bookings().length }} bookings on this page.</p>
+    }
+    <app-table
+      caption="Bookings"
+      [rows]="visible()"
+      [columns]="columns"
+      [highlight]="highlight()"
+      [page]="page()"
+      [pageSize]="20"
+      [total]="search().trim() ? null : total()"
+      clickable
+      (rowClick)="open($event)"
+      (pageChange)="goTo($event)"
+    >
+      <ng-template appCell="id" let-b>#{{ b.id }}</ng-template>
+      <ng-template appCell="guest" let-b>
+        <span class="guest">
+          <app-avatar [name]="b.guest_name ?? '?'" />
+          <span>
+            <strong>{{ b.guest_name }}</strong>
+            <span class="muted">{{ b.guest_email }}</span>
+          </span>
+        </span>
+      </ng-template>
+      <ng-template appCell="stay" let-b>
+        {{ b.check_in | date: 'MMM d' : 'UTC' }} – {{ b.check_out | date: 'MMM d, y' : 'UTC' }}
+        <span class="muted">· {{ nights(b) }} night{{ nights(b) === 1 ? '' : 's' }}</span>
+      </ng-template>
+      <ng-template appCell="status" let-b><app-status-pill [status]="b.status" /></ng-template>
+      <ng-template appCell="total" let-b>{{ b.total_price | money }}</ng-template>
+      <ng-template appRowActions let-b>
+        @for (a of rowActions(b); track a.action) {
+          <button
+            appButton
+            appPreviewLock
+            size="sm"
+            type="button"
+            [variant]="a.confirm ? 'ghost' : 'secondary'"
+            [loading]="busyId() === b.id"
+            [disabled]="busyId() !== null"
+            (click)="run(b, a)"
+          >
+            {{ a.action === 'cancel' ? 'Cancel' : a.label }}
+          </button>
+        }
+        <button appButton variant="ghost" size="sm" type="button" (click)="open(b)">View</button>
+      </ng-template>
+    </app-table>
   }
 </section>

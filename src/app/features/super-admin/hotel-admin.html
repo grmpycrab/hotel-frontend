@@ -1,178 +1,143 @@
-<app-page-header title="Hotels">
-  <button type="button" class="btn" (click)="startCreate()">Add hotel</button>
+<app-page-header title="Hotels" subtitle="Tenants on the platform">
+  <button appButton type="button" (click)="startCreate()"><app-icon name="plus" /> Add hotel</button>
 </app-page-header>
 
-<section class="panel">
-  @if (notice(); as message) {
-    <p class="success" role="status">{{ message }}</p>
-  }
+@if (notice(); as message) {
+  <div class="notice" role="status">
+    <p>{{ message }}</p>
+    <button appButton variant="ghost" size="sm" type="button" aria-label="Dismiss" (click)="notice.set(null)"><app-icon name="close" /></button>
+  </div>
+}
 
-  @if (error(); as message) {
-    <p class="error" role="alert">{{ message }}</p>
-  }
-
-  @if (editingId() !== null) {
-    <form class="panel" (ngSubmit)="save()" aria-labelledby="hotel-form-title">
-      <h3 id="hotel-form-title">{{ editingId() === 0 ? 'Add hotel' : 'Edit ' + form.name }}</h3>
-      <div class="form-grid">
-        <label class="field">
-          Name
-          <input name="name" required maxlength="150" [(ngModel)]="form.name" />
-          @if (fieldErrors()['name']; as e) { <span class="field-error">{{ e }}</span> }
-        </label>
-        <label class="field">
-          Subdomain
-          <input name="subdomain" required maxlength="63" pattern="[a-z0-9]([a-z0-9\-]*[a-z0-9])?" [(ngModel)]="form.subdomain" />
-          <span class="muted">{{ form.subdomain || 'name' }}.platform.com</span>
-          @if (fieldErrors()['subdomain']; as e) { <span class="field-error">{{ e }}</span> }
-        </label>
-        @if (editingId() === 0) {
-          <label class="field">
-            Hotel code
-            <input name="code" required minlength="2" maxlength="6" pattern="[A-Za-z0-9]{2,6}" autocapitalize="characters" [(ngModel)]="form.code" />
-            <span class="muted">Staff IDs: {{ (form.code || 'SEA').toUpperCase() }}-FD-001. Cannot be changed later.</span>
-            @if (fieldErrors()['code']; as e) { <span class="field-error">{{ e }}</span> }
-          </label>
-        }
-        <label class="field">
-          Status
-          <select name="status" [(ngModel)]="form.status">
-            @for (s of statuses; track s) { <option [value]="s">{{ s }}</option> }
-          </select>
-        </label>
-        <label class="field">
-          City
-          <input name="city" maxlength="100" [(ngModel)]="form.city" />
-        </label>
-        <label class="field">
-          Country
-          <input name="country" maxlength="100" [(ngModel)]="form.country" />
-        </label>
-        <label class="field">
-          Currency
-          <input name="currency" maxlength="3" [(ngModel)]="form.currency" />
-          @if (fieldErrors()['currency']; as e) { <span class="field-error">{{ e }}</span> }
-        </label>
-        <label class="field full">
-          Address
-          <input name="address" maxlength="255" [(ngModel)]="form.address" />
-        </label>
-        <label class="field">
-          Theme color
-          <input name="theme_color" placeholder="#0E7490" maxlength="7" [(ngModel)]="form.theme_color" />
-          @if (fieldErrors()['theme_color']; as e) { <span class="field-error">{{ e }}</span> }
-        </label>
-        <label class="field">
-          Logo URL (https)
-          <input type="url" name="logo_url" maxlength="255" [(ngModel)]="form.logo_url" />
-          @if (fieldErrors()['logo_url']; as e) { <span class="field-error">{{ e }}</span> }
-        </label>
-      </div>
-
+@if (editingId() !== null) {
+  <form class="panel edit" novalidate (ngSubmit)="save()" aria-labelledby="hotel-form-title">
+    <h2 id="hotel-form-title">{{ editingId() === 0 ? 'Add hotel' : 'Edit ' + form.name }}</h2>
+    <div class="form-grid">
+      <app-field label="Name" [error]="fieldErrors()['name']">
+        <input appControl name="name" required maxlength="150" [(ngModel)]="form.name" />
+      </app-field>
+      <app-field label="Subdomain" [helper]="(form.subdomain || 'name') + '.platform.com'" [error]="fieldErrors()['subdomain']">
+        <input appControl name="subdomain" required maxlength="63" pattern="[a-z0-9]([a-z0-9\-]*[a-z0-9])?" [(ngModel)]="form.subdomain" />
+      </app-field>
       @if (editingId() === 0) {
-        <fieldset class="panel">
-          <legend>
-            <label class="field inline">
-              <input type="checkbox" name="withAdmin" [(ngModel)]="form.withAdmin" /> Create the hotel's first admin
-            </label>
-          </legend>
-          @if (form.withAdmin) {
-            <div class="form-grid">
-              <label class="field">
-                Name
-                <input name="aname" required maxlength="150" [(ngModel)]="form.admin.name" />
-                @if (fieldErrors()['admin.name']; as e) { <span class="field-error">{{ e }}</span> }
-              </label>
-              <label class="field">
-                Email (optional)
-                <input type="email" name="aemail" maxlength="150" [(ngModel)]="form.admin.email" />
-                @if (fieldErrors()['admin.email']; as e) { <span class="field-error">{{ e }}</span> }
-              </label>
-              <label class="field">
-                Temporary password
-                <input type="password" name="apassword" autocomplete="new-password" required minlength="8" maxlength="72"
-                       [(ngModel)]="form.admin.password" />
-                @if (fieldErrors()['admin.password']; as e) { <span class="field-error">{{ e }}</span> }
-              </label>
-            </div>
-          }
-        </fieldset>
+        <app-field label="Hotel code" [helper]="'Staff IDs: ' + (form.code || 'SEA').toUpperCase() + '-FD-001. Cannot be changed later.'" [error]="fieldErrors()['code']">
+          <input appControl name="code" required minlength="2" maxlength="6" pattern="[A-Za-z0-9]{2,6}" autocapitalize="characters" [(ngModel)]="form.code" />
+        </app-field>
       }
-
-      <div class="form-actions">
-        <button type="submit" class="btn" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Save' }}</button>
-        <button type="button" class="btn-ghost" (click)="editingId.set(null)">Cancel</button>
-      </div>
-    </form>
-  }
-
-  @if (loading()) {
-    <p class="muted" aria-live="polite">Loading hotels…</p>
-  } @else if (hotels().length === 0) {
-    <div class="empty-state">
-      <app-icon name="inbox" />
-      <strong>No hotels yet</strong>
-    </div>
-  } @else {
-    <div class="table-wrap">
-      <table class="data">
-        <thead>
-          <tr>
-            <th scope="col">Hotel</th>
-            <th scope="col">Code</th>
-            <th scope="col">Subdomain</th>
-            <th scope="col">City</th>
-            <th scope="col">Status</th>
-            <th scope="col"><span class="visually-hidden">Actions</span></th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (h of hotels(); track h.id) {
-            <tr>
-              <td>{{ h.name }}</td>
-              <td><code>{{ h.code }}</code></td>
-              <td>{{ h.subdomain }}</td>
-              <td>{{ h.city }}</td>
-              <td><span class="status" [attr.data-status]="h.status">{{ h.status }}</span></td>
-              <td class="actions">
-                <button type="button" class="btn-ghost" (click)="startEdit(h)">Edit</button>
-                <button type="button" class="btn-ghost" (click)="showFeatures(h)">Features</button>
-                <a class="btn-ghost" [routerLink]="['/admin/hotels', h.id, 'staff']">
-                  Staff
-                  @if (h.pending_resets) {
-                    <span class="status" data-status="pending" [title]="h.pending_resets + ' password reset request(s)'">{{ h.pending_resets }}</span>
-                  }
-                </a>
-              </td>
-            </tr>
+      <app-field label="Status" [error]="fieldErrors()['status']">
+        <select appControl name="status" [(ngModel)]="form.status">
+          @for (s of statuses; track s) {
+            <option [value]="s">{{ statusName(s) }}</option>
           }
-        </tbody>
-      </table>
+        </select>
+      </app-field>
+      <app-field label="City" optional [error]="fieldErrors()['city']">
+        <input appControl name="city" maxlength="100" [(ngModel)]="form.city" />
+      </app-field>
+      <app-field label="Country" optional [error]="fieldErrors()['country']">
+        <input appControl name="country" maxlength="100" [(ngModel)]="form.country" />
+      </app-field>
+      <app-field label="Currency" helper="3-letter code, e.g. PHP" [error]="fieldErrors()['currency']">
+        <input appControl name="currency" maxlength="3" [(ngModel)]="form.currency" />
+      </app-field>
+      <app-field class="full" label="Address" optional [error]="fieldErrors()['address']">
+        <input appControl name="address" maxlength="255" [(ngModel)]="form.address" />
+      </app-field>
+      <app-field label="Theme color" optional helper="Hex, e.g. #0E7490" [error]="fieldErrors()['theme_color']">
+        <input appControl name="theme_color" placeholder="#0E7490" maxlength="7" [(ngModel)]="form.theme_color" />
+      </app-field>
+      <app-field label="Logo URL" optional helper="https only" [error]="fieldErrors()['logo_url']">
+        <input appControl type="url" name="logo_url" maxlength="255" [(ngModel)]="form.logo_url" />
+      </app-field>
     </div>
+
+    @if (editingId() === 0) {
+      <fieldset class="first-admin">
+        <legend>
+          <label class="check"><input type="checkbox" name="withAdmin" [(ngModel)]="form.withAdmin" /> Create the hotel's first admin</label>
+        </legend>
+        @if (form.withAdmin) {
+          <div class="form-grid">
+            <app-field label="Name" [error]="fieldErrors()['admin.name']">
+              <input appControl name="aname" required maxlength="150" [(ngModel)]="form.admin.name" />
+            </app-field>
+            <app-field label="Email" optional [error]="fieldErrors()['admin.email']">
+              <input appControl type="email" name="aemail" maxlength="150" [(ngModel)]="form.admin.email" />
+            </app-field>
+            <app-field label="Temporary password" helper="At least 8 characters" [error]="fieldErrors()['admin.password']">
+              <input appControl type="password" name="apassword" autocomplete="new-password" required minlength="8" maxlength="72" [(ngModel)]="form.admin.password" />
+            </app-field>
+          </div>
+        }
+      </fieldset>
+    }
+
+    @if (error(); as message) {
+      <p class="error" role="alert">{{ message }}</p>
+    }
+    <div class="form-actions">
+      <button appButton type="submit" [loading]="saving()">Save hotel</button>
+      <button appButton variant="ghost" type="button" (click)="editingId.set(null)">Cancel</button>
+    </div>
+  </form>
+}
+
+<section class="panel">
+  @if (loading()) {
+    <app-skeleton variant="rows" [count]="5" />
+  } @else if (loadError()) {
+    <app-error-state title="Couldn't load hotels" [error]="loadError()" (retry)="load()" />
+  } @else if (hotels().length === 0) {
+    <app-empty-state icon="building" title="No hotels yet" message="Add the first tenant to get started.">
+      <button appButton type="button" (click)="startCreate()">Add hotel</button>
+    </app-empty-state>
+  } @else {
+    <app-table caption="Hotels" [rows]="hotels()" [columns]="columns">
+      <ng-template appCell="name" let-row>
+        <strong>{{ row.name }}</strong>
+        @if (row.city) { <span class="muted"> · {{ row.city }}</span> }
+      </ng-template>
+      <ng-template appCell="code" let-row><code>{{ row.code }}</code></ng-template>
+      <ng-template appCell="status" let-row>
+        <app-status-pill [status]="row.status" />
+      </ng-template>
+      <ng-template appRowActions let-row>
+        <button appButton variant="ghost" size="sm" type="button" (click)="startEdit(row)">Edit</button>
+        <button appButton variant="ghost" size="sm" type="button" (click)="showFeatures(row)">Features</button>
+        <a appButton variant="ghost" size="sm" [routerLink]="['/admin/hotels', row.id, 'staff']">
+          Staff
+          @if (row.pending_resets) {
+            <app-status-pill status="pending" [label]="row.pending_resets + ' reset' + (row.pending_resets === 1 ? '' : 's')" />
+          }
+        </a>
+      </ng-template>
+    </app-table>
   }
 </section>
 
 @if (featuresFor(); as hotel) {
   <section class="panel" aria-labelledby="features-title">
-    <header class="page-header">
-      <h3 id="features-title">Features · {{ hotel.name }}</h3>
-      <button type="button" class="btn-ghost" (click)="featuresFor.set(null)">Close</button>
+    <header class="section-head">
+      <h2 id="features-title">Features · {{ hotel.name }}</h2>
+      <button appButton variant="ghost" size="sm" type="button" (click)="featuresFor.set(null)">Close</button>
     </header>
 
-    @for (f of features(); track f.feature_key) {
-      <label class="field inline">
-        <input type="checkbox" [checked]="f.is_enabled" (change)="setFeature(f.feature_key, $any($event.target).checked)" />
-        {{ f.feature_key.replaceAll('_', ' ') }}
-      </label>
-    }
+    <ul class="switches">
+      @for (f of features(); track f.feature_key) {
+        <li>
+          <label class="check">
+            <input type="checkbox" [checked]="f.is_enabled" (change)="setFeature(f.feature_key, $any($event.target).checked)" />
+            {{ f.feature_key.replaceAll('_', ' ') }}
+          </label>
+        </li>
+      }
+    </ul>
 
-    <form class="toolbar" (ngSubmit)="setFeature(newFeature.trim(), true)">
-      <label class="field">
-        Enable another feature (snake_case key)
-        <input name="newFeature" required maxlength="100" pattern="[a-z][a-z0-9_]{1,99}" [(ngModel)]="newFeature" />
-        @if (fieldErrors()['feature_key']; as e) { <span class="field-error">{{ e }}</span> }
-      </label>
-      <button type="submit" class="btn-ghost">Enable</button>
+    <form class="add-feature" novalidate (ngSubmit)="setFeature(newFeature.trim(), true)">
+      <app-field label="Enable another feature" helper="snake_case key" [error]="fieldErrors()['feature_key']">
+        <input appControl name="newFeature" required maxlength="100" pattern="[a-z][a-z0-9_]{1,99}" [(ngModel)]="newFeature" />
+      </app-field>
+      <button appButton variant="secondary" type="submit">Enable</button>
     </form>
   </section>
 }

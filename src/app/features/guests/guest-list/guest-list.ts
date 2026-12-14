@@ -1,41 +1,71 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { debounceTime, distinctUntilChanged, Subject } from 'rxjs';
 
 import { Guest } from '../../../core/models/api.models';
 import { GuestsService } from '../../../core/services/guests.service';
-import { apiErrorMessage, apiFieldErrors } from '../../../core/utils/api-error';
-import { emptyGuest } from '../guest-form';
 import { IconComponent } from '../../../shared/components/icon/icon.component';
-import { PageHeader, PreviewLock } from '../../../shared/ui';
-import { DetailLink } from '../../details/detail-drawer';
+import {
+  Avatar,
+  Button,
+  Dialogs,
+  EmptyState,
+  ErrorState,
+  PageHeader,
+  PreviewLock,
+  Skeleton,
+  Table,
+  TableCell,
+  TableColumn,
+  ToastService,
+} from '../../../shared/ui';
+import { DetailDrawers } from '../../details/detail-drawer';
+import { GuestForm } from '../guest-form';
 
 const PER_PAGE = 20;
 
 /** Front desk / admin: search guest records and register walk-in guests. */
 @Component({
   selector: 'app-guest-list',
-  imports: [FormsModule, IconComponent, PageHeader, PreviewLock, DetailLink],
+  imports: [FormsModule, IconComponent, Avatar, Button, EmptyState, ErrorState, PageHeader, PreviewLock, Skeleton, Table, TableCell],
   templateUrl: './guest-list.html',
+  styleUrl: './guest-list.scss',
 })
 export class GuestList implements OnInit {
   private readonly guests = inject(GuestsService);
-  private readonly router = inject(Router);
+  private readonly dialogs = inject(Dialogs);
+  private readonly drawers = inject(DetailDrawers);
+  private readonly toast = inject(ToastService);
+  private readonly destroyRef = inject(DestroyRef);
 
+  protected readonly perPage = PER_PAGE;
   protected query = '';
+  private readonly typed = new Subject<string>();
+
   protected readonly items = signal<Guest[]>([]);
   protected readonly total = signal(0);
   protected readonly page = signal(1);
   protected readonly loading = signal(true);
-  protected readonly saving = signal(false);
-  protected readonly error = signal<string | null>(null);
-  protected readonly fieldErrors = signal<Record<string, string>>({});
+  protected readonly error = signal<unknown>(null);
+  protected readonly highlight = signal<number[]>([]);
 
-  protected readonly creating = signal(false);
-  protected form = emptyGuest();
+  protected readonly columns: TableColumn<Guest>[] = [
+    { key: 'name', label: 'Guest' },
+    { key: 'phone', label: 'Phone' },
+    { key: 'account', label: 'Account', value: (g) => (g.user_id ? 'Online account' : 'Walk-in') },
+    { key: 'created_at', label: 'Since', value: (g) => g.created_at.slice(0, 10) },
+  ];
 
   ngOnInit(): void {
+    // search as you type, 300ms after the last key
+    this.typed.pipe(debounceTime(300), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef)).subscribe(() => this.search());
     this.load();
+  }
+
+  protected onType(value: string): void {
+    this.query = value;
+    this.typed.next(value.trim());
   }
 
   protected search(): void {
@@ -48,8 +78,9 @@ export class GuestList implements OnInit {
     this.load();
   }
 
-  protected lastPage(): number {
-    return Math.max(1, Math.ceil(this.total() / PER_PAGE));
+  protected clear(): void {
+    this.onType('');
+    this.search();
   }
 
   protected load(): void {
@@ -62,36 +93,23 @@ export class GuestList implements OnInit {
         this.loading.set(false);
       },
       error: (err: unknown) => {
-        this.error.set(apiErrorMessage(err, 'Could not load guests.'));
+        this.error.set(err);
         this.loading.set(false);
       },
     });
   }
 
-  protected create(): void {
-    this.saving.set(true);
-    this.error.set(null);
-    this.fieldErrors.set({});
-    this.guests
-      .create({
-        name: this.form.name.trim(),
-        email: this.form.email.trim(),
-        phone: this.form.phone.trim() || null,
-        id_number: this.form.id_number.trim() || null,
-      })
-      .subscribe({
-        next: (guest) => void this.router.navigate(['/guests', guest.id]),
-        error: (err: unknown) => {
-          this.error.set(apiErrorMessage(err, 'Could not add the guest.'));
-          this.fieldErrors.set(apiFieldErrors(err));
-          this.saving.set(false);
-        },
-      });
+  protected open(guest: Guest): void {
+    this.drawers.open('guest', guest.id).subscribe(() => this.load());
   }
 
   protected openCreate(): void {
-    this.form = emptyGuest();
-    this.fieldErrors.set({});
-    this.creating.set(true);
+    this.dialogs.drawer<Guest, null>(GuestForm, null).closed.subscribe((guest) => {
+      if (!guest) return;
+      this.toast.success(`${guest.name} added.`, { label: 'Open', run: () => this.open(guest) });
+      this.load();
+      this.highlight.set([guest.id]);
+      setTimeout(() => this.highlight.set([]), 1500);
+    });
   }
 }

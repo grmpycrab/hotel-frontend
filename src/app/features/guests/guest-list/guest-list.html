@@ -1,88 +1,56 @@
-<app-page-header title="Guests">
-  <button type="button" class="btn" appPreviewLock (click)="openCreate()">Add guest</button>
+<app-page-header title="Guests" subtitle="Everyone who has stayed or booked">
+  <button appButton appPreviewLock type="button" (click)="openCreate()"><app-icon name="plus" /> Add guest</button>
 </app-page-header>
 
 <section class="panel">
-  <form class="toolbar" role="search" (ngSubmit)="search()">
-    <label class="field">
-      Name, email or phone
-      <input type="search" name="q" maxlength="100" [(ngModel)]="query" />
+  <div class="toolbar" role="search">
+    <label class="search">
+      <app-icon name="search" />
+      <span class="visually-hidden">Search guests</span>
+      <input type="search" placeholder="Search by name, email or phone" maxlength="100" [ngModel]="query" (ngModelChange)="onType($event)" (keydown.enter)="search()" />
     </label>
-    <button type="submit" class="btn-ghost">Search</button>
-  </form>
-
-  @if (error(); as message) {
-    <p class="error" role="alert">{{ message }}</p>
-  }
-
-  @if (creating()) {
-    <form class="panel" (ngSubmit)="create()" aria-labelledby="guest-form-title">
-      <h3 id="guest-form-title">Add guest</h3>
-      <div class="form-grid">
-        <label class="field">
-          Name
-          <input name="name" required maxlength="150" [(ngModel)]="form.name" />
-          @if (fieldErrors()['name']; as e) { <span class="field-error">{{ e }}</span> }
-        </label>
-        <label class="field">
-          Email
-          <input type="email" name="email" required maxlength="150" [(ngModel)]="form.email" />
-          @if (fieldErrors()['email']; as e) { <span class="field-error">{{ e }}</span> }
-        </label>
-        <label class="field">
-          Phone
-          <input name="phone" maxlength="30" [(ngModel)]="form.phone" />
-        </label>
-        <label class="field">
-          ID number
-          <input name="id_number" maxlength="50" [(ngModel)]="form.id_number" />
-        </label>
-      </div>
-      <div class="form-actions">
-        <button appPreviewLock type="submit" class="btn" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Save guest' }}</button>
-        <button type="button" class="btn-ghost" (click)="creating.set(false)">Cancel</button>
-      </div>
-    </form>
-  }
+    @if (!loading() && !error()) {
+      <span class="muted" aria-live="polite">{{ total() }} guest{{ total() === 1 ? '' : 's' }}</span>
+    }
+  </div>
 
   @if (loading()) {
-    <p class="muted" aria-live="polite">Loading guests…</p>
+    <app-skeleton variant="rows" [count]="8" />
+  } @else if (error()) {
+    <app-error-state title="Couldn't load guests" [error]="error()" (retry)="load()" />
   } @else if (items().length === 0) {
-    <div class="empty-state">
-      <app-icon name="inbox" />
-      <strong>No guests found</strong>
-    </div>
-  } @else {
-    <p class="muted" aria-live="polite">{{ total() }} guest{{ total() === 1 ? '' : 's' }}</p>
-    <div class="table-wrap">
-      <table class="data">
-        <thead>
-          <tr>
-            <th scope="col">Name</th>
-            <th scope="col">Email</th>
-            <th scope="col">Phone</th>
-            <th scope="col">Account</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (g of items(); track g.id) {
-            <tr>
-              <td><a appDetailLink="guest" [detailId]="g.id" (detailClosed)="load()">{{ g.name }}</a></td>
-              <td>{{ g.email }}</td>
-              <td>{{ g.phone }}</td>
-              <td>{{ g.user_id ? 'Online account' : 'Walk-in' }}</td>
-            </tr>
-          }
-        </tbody>
-      </table>
-    </div>
-
-    @if (lastPage() > 1) {
-      <nav class="form-actions" aria-label="Pages">
-        <button type="button" class="btn-ghost" [disabled]="page() === 1" (click)="goTo(page() - 1)">Previous</button>
-        <span class="muted">Page {{ page() }} of {{ lastPage() }}</span>
-        <button type="button" class="btn-ghost" [disabled]="page() === lastPage()" (click)="goTo(page() + 1)">Next</button>
-      </nav>
+    @if (query.trim()) {
+      <app-empty-state icon="search" title="No guests match" [message]="'Nothing found for &quot;' + query.trim() + '&quot;.'">
+        <button appButton variant="secondary" type="button" (click)="clear()">Clear search</button>
+      </app-empty-state>
+    } @else {
+      <app-empty-state icon="users" title="No guests yet" message="Guests appear here when they book, or add a walk-in guest.">
+        <button appButton appPreviewLock type="button" (click)="openCreate()">Add guest</button>
+      </app-empty-state>
     }
+  } @else {
+    <app-table
+      caption="Guests"
+      [rows]="items()"
+      [columns]="columns"
+      [highlight]="highlight()"
+      [page]="page()"
+      [pageSize]="perPage"
+      [total]="total()"
+      clickable
+      (rowClick)="open($event)"
+      (pageChange)="goTo($event)"
+    >
+      <ng-template appCell="name" let-row>
+        <span class="person">
+          <app-avatar [name]="row.name" />
+          <span>
+            <strong>{{ row.name }}</strong>
+            <span class="muted">{{ row.email }}</span>
+          </span>
+        </span>
+      </ng-template>
+      <ng-template appCell="phone" let-row>{{ row.phone || '—' }}</ng-template>
+    </app-table>
   }
 </section>

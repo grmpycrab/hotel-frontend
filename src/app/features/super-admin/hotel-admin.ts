@@ -4,9 +4,24 @@ import { RouterLink } from '@angular/router';
 
 import { FeatureFlag, Hotel, HotelStatus } from '../../core/models/api.models';
 import { AdminService, CreatedHotel, HotelInput, NewHotel } from '../../core/services/admin.service';
-import { apiErrorMessage, apiFieldErrors } from '../../core/utils/api-error';
+import { apiFieldErrors } from '../../core/utils/api-error';
 import { IconComponent } from '../../shared/components/icon/icon.component';
-import { PageHeader } from '../../shared/ui';
+import {
+  Button,
+  Control,
+  EmptyState,
+  ErrorState,
+  Field,
+  friendlyError,
+  PageHeader,
+  Skeleton,
+  StatusPill,
+  Table,
+  TableCell,
+  TableColumn,
+  TableRowActions,
+  ToastService,
+} from '../../shared/ui';
 
 /** Feature switches the platform knows about; any other key can be typed in. */
 const KNOWN_FEATURES = ['online_payments'];
@@ -34,17 +49,37 @@ interface HotelForm {
  */
 @Component({
   selector: 'app-hotel-admin',
-  imports: [FormsModule, RouterLink, IconComponent, PageHeader],
+  imports: [
+    FormsModule,
+    RouterLink,
+    IconComponent,
+    Button,
+    Control,
+    EmptyState,
+    ErrorState,
+    Field,
+    PageHeader,
+    Skeleton,
+    StatusPill,
+    Table,
+    TableCell,
+    TableRowActions,
+  ],
   templateUrl: './hotel-admin.html',
+  styleUrl: './hotel-admin.scss',
 })
 export class HotelAdmin implements OnInit {
   private readonly admin = inject(AdminService);
+  private readonly toast = inject(ToastService);
 
   protected readonly statuses: HotelStatus[] = ['trial', 'active', 'suspended'];
 
   protected readonly hotels = signal<Hotel[]>([]);
   protected readonly loading = signal(true);
   protected readonly saving = signal(false);
+  /** list failed to load */
+  protected readonly loadError = signal<unknown>(null);
+  /** save failed */
   protected readonly error = signal<string | null>(null);
   protected readonly fieldErrors = signal<Record<string, string>>({});
   /** Shown after creating a hotel: the first admin's generated login ID. */
@@ -58,17 +93,34 @@ export class HotelAdmin implements OnInit {
   protected readonly features = signal<FeatureFlag[]>([]);
   protected newFeature = '';
 
+  protected readonly columns: TableColumn<Hotel>[] = [
+    { key: 'name', label: 'Hotel', sortable: true },
+    { key: 'code', label: 'Code', sortable: true },
+    { key: 'subdomain', label: 'Subdomain' },
+    { key: 'status', label: 'Status', sortable: true },
+  ];
+
   ngOnInit(): void {
+    this.load();
+  }
+
+  protected load(): void {
+    this.loading.set(true);
+    this.loadError.set(null);
     this.admin.hotels().subscribe({
       next: (hotels) => {
         this.hotels.set(hotels);
         this.loading.set(false);
       },
       error: (err: unknown) => {
-        this.error.set(apiErrorMessage(err, 'Could not load hotels.'));
+        this.loadError.set(err);
         this.loading.set(false);
       },
     });
+  }
+
+  protected statusName(s: HotelStatus): string {
+    return s.charAt(0).toUpperCase() + s.slice(1);
   }
 
   protected startCreate(): void {
@@ -134,6 +186,7 @@ export class HotelAdmin implements OnInit {
 
     request.subscribe({
       next: (saved: CreatedHotel) => {
+        if (!saved.admin_username) this.toast.success(`${saved.name} saved.`);
         if (saved.admin_username) {
           this.notice.set(
             `${saved.name} created. Admin login ID: ${saved.admin_username}. They must change the temporary password on first sign-in.`,
@@ -148,7 +201,7 @@ export class HotelAdmin implements OnInit {
         this.editingId.set(null);
       },
       error: (err: unknown) => {
-        this.error.set(apiErrorMessage(err, 'Could not save the hotel.'));
+        this.error.set(friendlyError(err));
         this.fieldErrors.set(apiFieldErrors(err));
         this.saving.set(false);
       },
@@ -161,7 +214,7 @@ export class HotelAdmin implements OnInit {
     this.newFeature = '';
     this.admin.features(h.id).subscribe({
       next: (flags) => this.features.set(withKnown(flags)),
-      error: (err: unknown) => this.error.set(apiErrorMessage(err, 'Could not load features.')),
+      error: (err: unknown) => this.toast.error(friendlyError(err)),
     });
   }
 
@@ -175,9 +228,10 @@ export class HotelAdmin implements OnInit {
       next: (flags) => {
         this.features.set(withKnown(flags));
         this.newFeature = '';
+        this.toast.success(`${key.replaceAll('_', ' ')} turned ${enabled ? 'on' : 'off'} for ${hotel.name}.`);
       },
       error: (err: unknown) => {
-        this.error.set(apiErrorMessage(err, 'Could not update the feature.'));
+        this.toast.error(friendlyError(err));
         this.fieldErrors.set(apiFieldErrors(err));
         this.features.update((list) => [...list]); // re-render: undo the checkbox flip
       },

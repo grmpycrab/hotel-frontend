@@ -4,6 +4,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
 import { Role } from '../../../core/models/api.models';
+import { ToastService } from '../../../shared/ui';
 import { BookingDetail } from './booking-detail';
 
 const booking = {
@@ -76,7 +77,8 @@ describe('BookingDetail', () => {
     });
     await fixture.whenStable();
 
-    expect(el.textContent).toContain('Booking is now confirmed.');
+    expect(TestBed.inject(ToastService).toasts().map((t) => t.message)).toContain('Booking #5 is now confirmed.');
+    expect(el.querySelector('app-status-pill')?.textContent).toContain('Confirmed');
     expect(buttons(el)).not.toContain('Confirm');
   });
 

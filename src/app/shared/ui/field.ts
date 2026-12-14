@@ -1,4 +1,4 @@
-import { Component, computed, Directive, inject, input } from '@angular/core';
+import { booleanAttribute, Component, computed, Directive, inject, input } from '@angular/core';
 
 let nextId = 0;
 
@@ -30,7 +30,7 @@ export class Field {
   readonly label = input.required<string>();
   readonly helper = input<string | null>(null);
   readonly error = input<string | null | undefined>(null);
-  readonly optional = input(false);
+  readonly optional = input(false, { transform: booleanAttribute });
 
   readonly id = `field-${++nextId}`;
   readonly describedBy = computed(() => (this.error() ? `${this.id}-error` : this.helper() ? `${this.id}-helper` : null));

@@ -1,126 +1,199 @@
 <header class="greet">
-  <div>
-    <h1>{{ greeting }}@if (firstName()) {, {{ firstName() }}}</h1>
-    <p class="muted">
-      {{ now | date: 'EEE, MMM d' }}
-      @if (summary()) { · {{ summary() }} }
-    </p>
-  </div>
+  <p>
+    <strong>{{ greeting }}@if (firstName()) {, {{ firstName() }}}</strong>
+    @if (summary()) { <span class="muted"> · {{ summary() }}</span> }
+  </p>
   @if (isStaff) {
-    <a class="btn" routerLink="/bookings/new"><app-icon name="plus" /> New booking</a>
+    <a appButton routerLink="/bookings/new"><app-icon name="plus" /> New booking</a>
   } @else if (isGuest) {
-    <a class="btn" routerLink="/bookings/new"><app-icon name="plus" /> Book a stay</a>
+    <a appButton routerLink="/bookings/new"><app-icon name="plus" /> Book a stay</a>
   }
 </header>
 
-@if (error(); as message) {
-  <p class="error" role="alert">{{ message }}</p>
-}
-
-@if (isStaff || isFinance) {
-  <div class="kpis">
+@if (error() && !loading()) {
+  <app-error-state title="Couldn't load the dashboard" [error]="error()" (retry)="load()" />
+} @else {
+  @if (isStaff || isFinance) {
     @if (loading()) {
-      @for (i of [0, 1, 2, 3]; track i) {
-        <div class="kpi skeleton" [style.--i]="i" aria-hidden="true">
-          <span class="bone w40"></span><span class="bone w25 tall"></span><span class="bone w60"></span>
-        </div>
-      }
+      <app-skeleton variant="cards" [count]="4" />
     } @else {
-      @for (k of kpis(); track k.label; let i = $index) {
-        <a class="kpi" [class.alert]="k.alert" [routerLink]="k.link" [style.--i]="i">
-          <span class="kpi-head">
-            <span class="kpi-label">{{ k.label }}</span>
-            <span class="kpi-icon" aria-hidden="true"><app-icon [name]="k.icon" /></span>
-          </span>
-          <strong class="kpi-value" [appCountUp]="k.value" [countUpFormat]="k.format ?? plain"></strong>
-          <span class="kpi-detail">{{ k.detail }}</span>
-          @if (k.progress !== undefined) {
-            <span class="bar" role="progressbar" [attr.aria-valuenow]="k.progress * 100 | number: '1.0-0'" aria-valuemin="0" aria-valuemax="100" [attr.aria-label]="k.label">
-              <span [style.width.%]="k.progress * 100"></span>
-            </span>
-          }
-        </a>
-      }
-    }
-  </div>
-}
-
-@if (isStaff) {
-  <section class="panel rise" style="--i: 4">
-    <header class="page-header">
-      <h2><app-icon name="building" /> Room status</h2>
-      <a class="btn-ghost" routerLink="/rooms">All rooms</a>
-    </header>
-    @if (loading()) {
-      <div class="board-skeleton" aria-hidden="true">
-        @for (i of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]; track i) { <span class="bone"></span> }
+      <div class="kpis">
+        @for (k of kpis(); track k.label; let i = $index) {
+          <app-kpi-card
+            [style.--i]="i"
+            [label]="k.label"
+            [value]="k.value"
+            [format]="k.format ?? plain"
+            [detail]="k.detail"
+            [icon]="k.icon"
+            [link]="k.link"
+            [alert]="!!k.alert"
+            [trend]="k.trend ?? null"
+            [sparkline]="k.sparkline ?? null"
+            [progress]="k.progress ?? null"
+          />
+        }
       </div>
-    } @else {
-      <app-room-board [rooms]="rooms()" [bookings]="todays()" [today]="today" />
     }
-  </section>
+  }
 
-  <div class="columns">
-    <section class="panel rise" style="--i: 5">
-      <header class="page-header">
-        <h2><app-icon name="arrowIn" /> Arrivals to check in</h2>
-        <span class="count-badge">{{ arrivals().length }}</span>
+  @if (isStaff) {
+    <div class="grid">
+      <section class="panel board rise" style="--i: 4">
+        <header class="section-head">
+          <h2>Room status</h2>
+          <a appButton variant="ghost" size="sm" routerLink="/rooms">All rooms</a>
+        </header>
+        @if (loading()) {
+          <app-skeleton variant="cards" [count]="2" />
+        } @else if (rooms().length) {
+          <app-room-board [rooms]="rooms()" [bookings]="todays()" [today]="today" (open)="openRoom($event)" />
+        } @else {
+          <app-empty-state icon="bed" title="No rooms yet" message="Add rooms to see them here." />
+        }
+      </section>
+
+      <section class="panel feed rise" style="--i: 5" aria-labelledby="feed-title">
+        <header class="section-head">
+          <h2 id="feed-title">Activity</h2>
+          <app-live-dot label="Live" />
+        </header>
+        @if (loading()) {
+          <app-skeleton variant="rows" [count]="4" />
+        } @else {
+          <ng-container *ngTemplateOutlet="feed" />
+        }
+      </section>
+    </div>
+
+    <div class="columns">
+      <section class="panel rise" style="--i: 6">
+        <header class="section-head">
+          <h2>Arrivals to check in</h2>
+          <span class="count">{{ arrivals().length }}</span>
+        </header>
+        @if (loading()) {
+          <app-skeleton variant="rows" [count]="2" />
+        } @else if (arrivals().length) {
+          <ul class="people">
+            @for (b of arrivals(); track b.id) {
+              <ng-container *ngTemplateOutlet="person; context: { $implicit: b }" />
+            }
+          </ul>
+        } @else {
+          <p class="next-line">
+            No more arrivals today.
+            @if (nextArrival(); as b) {
+              Next: <a appDetailLink="booking" [detailId]="b.id" (detailClosed)="load(true)">{{ b.guest_name }}</a>
+              on {{ b.check_in | date: 'EEE, MMM d' : 'UTC' }}.
+            }
+          </p>
+        }
+      </section>
+
+      <section class="panel rise" style="--i: 7">
+        <header class="section-head">
+          <h2>Departures to check out</h2>
+          <span class="count">{{ departures().length }}</span>
+        </header>
+        @if (loading()) {
+          <app-skeleton variant="rows" [count]="2" />
+        } @else if (departures().length) {
+          <ul class="people">
+            @for (b of departures(); track b.id) {
+              <ng-container *ngTemplateOutlet="person; context: { $implicit: b }" />
+            }
+          </ul>
+        } @else {
+          <p class="next-line">
+            No more departures today.
+            @if (nextDeparture(); as b) {
+              Next: <a appDetailLink="booking" [detailId]="b.id" (detailClosed)="load(true)">{{ b.guest_name }}</a>
+              on {{ b.check_out | date: 'EEE, MMM d' : 'UTC' }}.
+            }
+          </p>
+        }
+      </section>
+    </div>
+
+    <section class="panel rise" style="--i: 8">
+      <header class="section-head">
+        <h2>Next {{ aheadDays }} days</h2>
+        <a appButton variant="ghost" size="sm" routerLink="/bookings">All bookings</a>
       </header>
       @if (loading()) {
-        <p class="muted">Loading…</p>
-      } @else if (arrivals().length) {
-        <ng-container *ngTemplateOutlet="guestList; context: { $implicit: arrivals() }" />
-      } @else {
-        <p class="empty-line"><app-icon name="calendar" /> No more arrivals today.
-          <a routerLink="/bookings/new">Create a booking</a></p>
+        <app-skeleton variant="rows" [count]="4" />
+      } @else if (rooms().length) {
+        <app-booking-timeline
+          caption="Bookings for the next 7 days, by room"
+          [rooms]="rooms()"
+          [bookings]="ahead()"
+          [start]="today"
+          [days]="aheadDays"
+          [today]="today"
+          (open)="openBooking($event.id)"
+        />
       }
     </section>
-
-    <section class="panel rise" style="--i: 6">
-      <header class="page-header">
-        <h2><app-icon name="arrowOut" /> Departures to check out</h2>
-        <span class="count-badge">{{ departures().length }}</span>
+  } @else if (isFinance) {
+    <section class="panel rise" style="--i: 4" aria-labelledby="feed-title">
+      <header class="section-head">
+        <h2 id="feed-title">Recent payments</h2>
+        <app-live-dot label="Live" />
       </header>
       @if (loading()) {
-        <p class="muted">Loading…</p>
-      } @else if (departures().length) {
-        <ng-container *ngTemplateOutlet="guestList; context: { $implicit: departures() }" />
+        <app-skeleton variant="rows" [count]="4" />
       } @else {
-        <p class="empty-line"><app-icon name="inbox" /> No more departures today.</p>
+        <ng-container *ngTemplateOutlet="feed" />
       }
     </section>
-  </div>
+  }
+
+  @if (isGuest) {
+    <section class="panel rise">
+      <header class="section-head"><h2>My upcoming stays</h2></header>
+      @if (loading()) {
+        <app-skeleton variant="rows" [count]="2" />
+      } @else if (upcoming().length) {
+        <ul class="people">
+          @for (b of upcoming(); track b.id) {
+            <ng-container *ngTemplateOutlet="person; context: { $implicit: b }" />
+          }
+        </ul>
+      } @else {
+        <app-empty-state icon="calendar" title="No upcoming stays" message="Your next booking will show up here.">
+          <a appButton variant="secondary" routerLink="/bookings/new">Book a stay</a>
+        </app-empty-state>
+      }
+    </section>
+  }
 }
 
-@if (isGuest) {
-  <section class="panel rise">
-    <header class="page-header">
-      <h2><app-icon name="calendar" /> My upcoming stays</h2>
-    </header>
-    @if (loading()) {
-      <p class="muted">Loading…</p>
-    } @else if (upcoming().length) {
-      <ng-container *ngTemplateOutlet="guestList; context: { $implicit: upcoming() }" />
-    } @else {
-      <p class="empty-line"><app-icon name="calendar" /> No upcoming stays.
-        <a routerLink="/bookings/new">Book a stay</a></p>
-    }
-  </section>
-}
+<ng-template #feed>
+  @if (activity().length) {
+    <ol class="activity">
+      @for (a of activity(); track a.key) {
+        <li>
+          <span class="activity-icon" aria-hidden="true"><app-icon [name]="a.icon" /></span>
+          <a appDetailLink="booking" [detailId]="a.bookingId" (detailClosed)="load(true)">{{ a.text }}</a>
+          <time class="muted" [attr.datetime]="a.at.replace(' ', 'T')">{{ ago(a.at) }}</time>
+        </li>
+      }
+    </ol>
+  } @else {
+    <p class="next-line">Nothing has happened since yesterday.</p>
+  }
+</ng-template>
 
-<ng-template #guestList let-list>
-  <ul class="guest-list">
-    @for (b of list; track b.id) {
-      <li>
-        <a appDetailLink="booking" [detailId]="b.id" (detailClosed)="load()">
-          @if (!isGuest) { <span class="avatar" aria-hidden="true">{{ initials(b.guest_name) }}</span> }
-          <span class="who">
-            <strong>{{ isGuest ? 'Booking #' + b.id : b.guest_name }}</strong>
-            <span class="muted">Room {{ roomNumbers(b) }} · {{ b.check_in | date: 'MMM d' }} – {{ b.check_out | date: 'MMM d' }}</span>
-          </span>
-          <span class="status" [attr.data-status]="b.status">{{ b.status.replace('_', ' ') }}</span>
-        </a>
-      </li>
-    }
-  </ul>
+<ng-template #person let-b>
+  <li>
+    <a appDetailLink="booking" [detailId]="b.id" (detailClosed)="load(true)">
+      @if (!isGuest) { <app-avatar [name]="b.guest_name ?? '?'" /> }
+      <span class="who">
+        <strong>{{ isGuest ? 'Booking #' + b.id : b.guest_name }}</strong>
+        <span class="muted">Room {{ roomNumbers(b) }} · {{ b.check_in | date: 'MMM d' : 'UTC' }} – {{ b.check_out | date: 'MMM d' : 'UTC' }}</span>
+      </span>
+      <app-status-pill [status]="b.status" />
+    </a>
+  </li>
 </ng-template>

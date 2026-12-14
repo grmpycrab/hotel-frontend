@@ -1,5 +1,4 @@
-import { Component, computed, input } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Component, computed, input, output } from '@angular/core';
 
 import { Booking, Room } from '../../core/models/api.models';
 
@@ -24,11 +23,10 @@ const LEGEND: { state: RoomState; label: string }[] = [
 /**
  * Whole property at a glance: one tile per room, coloured by what is
  * happening in it today. Built from the rooms list and today's bookings.
- * A tile links to its booking, or to the rooms screen when it is free.
+ * Clicking a tile emits it (the page opens the room drawer).
  */
 @Component({
   selector: 'app-room-board',
-  imports: [RouterLink],
   template: `
     <ul class="legend" aria-label="Legend">
       @for (l of legend; track l.state) {
@@ -38,13 +36,14 @@ const LEGEND: { state: RoomState; label: string }[] = [
     <ul class="board">
       @for (t of tiles(); track t.room.id; let i = $index) {
         <li [style.--i]="i">
-          <a
+          <button
+            type="button"
             class="tile"
             [attr.data-state]="t.state"
-            [routerLink]="t.booking ? ['/bookings', t.booking.id] : '/rooms'"
             [title]="t.label"
             [attr.aria-label]="t.label"
-          >{{ t.room.room_number }}</a>
+            (click)="open.emit(t)"
+          >{{ t.room.room_number }}</button>
         </li>
       } @empty {
         <li class="none">No rooms yet. Add them on the Rooms screen.</li>
@@ -58,6 +57,8 @@ export class RoomBoard {
   /** active bookings whose stay touches today */
   readonly bookings = input.required<Booking[]>();
   readonly today = input.required<string>();
+
+  readonly open = output<RoomTile>();
 
   protected readonly legend = LEGEND;
 

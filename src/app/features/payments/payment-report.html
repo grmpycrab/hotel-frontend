@@ -1,65 +1,64 @@
-<app-page-header title="Payments" />
+<app-page-header title="Payments" subtitle="Money received and refunded">
+  <button appButton variant="secondary" type="button" [disabled]="!report()?.items?.length" (click)="exportCsv()">
+    <app-icon name="download" /> Export CSV
+  </button>
+</app-page-header>
+
+@if (loading() && !report()) {
+  <app-skeleton variant="cards" [count]="3" />
+} @else if (week()) {
+  <div class="kpis">
+    <app-kpi-card label="Today" [value]="todayNet()" [format]="fmt" [detail]="todayCount() + ' payment' + (todayCount() === 1 ? '' : 's')" icon="wallet" />
+    <app-kpi-card label="This week" [value]="weekNet()" [format]="fmt" detail="Monday to today, net of refunds" icon="calendar" />
+    @if (report(); as r) {
+      <app-kpi-card label="Selected period" [value]="+r.totals.net" [format]="fmt" [detail]="(r.totals.received | money) + ' in · ' + (r.totals.refunded | money) + ' refunded'" icon="tag" />
+    }
+  </div>
+}
 
 <section class="panel">
-  <form class="toolbar" (ngSubmit)="load()">
-    <label class="field">
-      From
-      <input type="date" name="from" required [(ngModel)]="range.from" />
-      @if (fieldErrors()['from']; as e) { <span class="field-error">{{ e }}</span> }
-    </label>
-    <label class="field">
-      To
-      <input type="date" name="to" required [(ngModel)]="range.to" />
-      @if (fieldErrors()['to']; as e) { <span class="field-error">{{ e }}</span> }
-    </label>
-    <button type="submit" class="btn-ghost" [disabled]="loading()">Show</button>
-  </form>
-
-  @if (error(); as message) {
-    <p class="error" role="alert">{{ message }}</p>
+  <div class="toolbar">
+    <app-filter-chips [chips]="presets" [selected]="presetSelection" (selectedChange)="choosePreset($event)" />
+    <form class="range" novalidate (ngSubmit)="presetSelection = ['custom']; preset.set('custom'); load()">
+      <label>
+        <span class="visually-hidden">From</span>
+        <input type="date" name="from" required [(ngModel)]="range.from" [attr.aria-invalid]="!!fieldErrors()['from'] || null" />
+      </label>
+      <span aria-hidden="true">–</span>
+      <label>
+        <span class="visually-hidden">To</span>
+        <input type="date" name="to" required [min]="range.from" [(ngModel)]="range.to" [attr.aria-invalid]="!!fieldErrors()['to'] || null" />
+      </label>
+      <button appButton variant="secondary" size="sm" type="submit" [loading]="loading()">Show</button>
+    </form>
+  </div>
+  @for (e of [fieldErrors()['from'], fieldErrors()['to']]; track $index) {
+    @if (e) { <p class="error" role="alert">{{ e }}</p> }
   }
 
   @if (loading()) {
-    <p class="muted" aria-live="polite">Loading payments…</p>
+    <app-skeleton variant="rows" [count]="6" />
+  } @else if (error()) {
+    <app-error-state title="Couldn't load payments" [error]="error()" (retry)="load()" />
   } @else if (report(); as r) {
-    <dl class="summary">
-      <div><dt>Received</dt><dd>{{ r.totals.received | money }}</dd></div>
-      <div><dt>Refunded</dt><dd>{{ r.totals.refunded | money }}</dd></div>
-      <div><dt>Net</dt><dd>{{ r.totals.net | money }}</dd></div>
-    </dl>
-
     @if (r.items.length) {
-      <div class="table-wrap">
-        <table class="data">
-          <thead>
-            <tr>
-              <th scope="col">Date</th>
-              <th scope="col">Booking</th>
-              <th scope="col">Type</th>
-              <th scope="col">Method</th>
-              <th scope="col">Reference</th>
-              <th scope="col" class="num">Amount</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (p of r.items; track p.id) {
-              <tr>
-                <td>{{ p.paid_at | date: 'medium' }}</td>
-                <td><a appDetailLink="booking" [detailId]="p.booking_id" (detailClosed)="load()">#{{ p.booking_id }}</a></td>
-                <td>{{ p.type }}</td>
-                <td>{{ p.method.replace('_', ' ') }}</td>
-                <td>{{ p.reference_no }}</td>
-                <td class="num">{{ p.type === 'refund' ? '−' : '' }}{{ p.amount | money }}</td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      </div>
+      <h2 class="chart-title">Net received per day</h2>
+      <app-revenue-chart [days]="daily()" [caption]="'Net received per day, ' + range.from + ' to ' + range.to" />
+
+      <app-table caption="Payments in the selected period" [rows]="r.items" [columns]="columns" clickable (rowClick)="open($event)">
+        <ng-template appCell="paid_at" let-row>{{ row.paid_at.replace(' ', 'T') | date: 'MMM d, y, h:mm a' }}</ng-template>
+        <ng-template appCell="booking_id" let-row>#{{ row.booking_id }}</ng-template>
+        <ng-template appCell="type" let-row><app-status-pill [status]="row.type === 'refund' ? 'refunded' : row.type === 'full' ? 'paid' : 'partial'" [label]="typeLabel[row.type]" /></ng-template>
+        <ng-template appCell="method" let-row>
+          <span class="method"><app-icon [name]="method(row.method).icon" /> {{ method(row.method).label }}</span>
+        </ng-template>
+        <ng-template appCell="reference_no" let-row>{{ row.reference_no || '—' }}</ng-template>
+        <ng-template appCell="amount" let-row>
+          <span [class.refund]="row.type === 'refund'">{{ row.type === 'refund' ? '−' : '' }}{{ row.amount | money }}</span>
+        </ng-template>
+      </app-table>
     } @else {
-      <div class="empty-state">
-      <app-icon name="inbox" />
-      <strong>No payments in this period</strong>
-    </div>
+      <app-empty-state icon="wallet" title="No payments in this period" message="Try a longer date range." />
     }
   }
 </section>

@@ -1,0 +1,97 @@
+<app-drawer [title]="'Rates · ' + type.name">
+  <p class="muted intro">
+    A plan replaces the base rate ({{ type.base_rate | money }}) on the nights it covers.
+    Where plans overlap, a promo wins, then the plan that starts latest.
+  </p>
+
+  @if (loading()) {
+    <app-skeleton variant="cards" [count]="1" />
+  } @else if (loadError()) {
+    <app-error-state title="Couldn't load rate plans" [error]="loadError()" (retry)="load()" />
+  } @else {
+    <section class="calendar" aria-labelledby="cal-title">
+      <header>
+        <button appButton variant="ghost" size="sm" type="button" aria-label="Previous month" (click)="shiftMonth(-1)">
+          <app-icon name="chevronLeft" />
+        </button>
+        <h3 id="cal-title">{{ month() | date: 'MMMM y' : 'UTC' }}</h3>
+        <button appButton variant="ghost" size="sm" type="button" aria-label="Next month" (click)="shiftMonth(1)">
+          <app-icon name="chevronRight" />
+        </button>
+      </header>
+      <div class="grid" role="grid" [attr.aria-label]="'Price per night, ' + (month() | date: 'MMMM y' : 'UTC')">
+        @for (w of weekdays; track w) {
+          <span class="weekday" aria-hidden="true">{{ w }}</span>
+        }
+        @for (d of days(); track d.iso) {
+          @if (d.day === null) {
+            <span class="pad" aria-hidden="true"></span>
+          } @else {
+            <span
+              class="day"
+              role="gridcell"
+              [class.weekend]="d.weekend"
+              [class.plan]="d.plan && !d.plan.is_promo"
+              [class.promo]="d.plan?.is_promo"
+              [class.past]="d.past"
+              [title]="d.plan ? d.plan.name : 'Base rate'"
+              [attr.aria-label]="(d.iso | date: 'EEE MMM d' : 'UTC') + ': ' + (d.price | money) + (d.plan ? ', ' + d.plan.name : ', base rate')"
+            >
+              <span class="num">{{ d.day }}</span>
+              <span class="price">{{ d.price | money: '1.0-0' }}</span>
+            </span>
+          }
+        }
+      </div>
+      <ul class="legend">
+        <li><span class="swatch base"></span> Base rate</li>
+        <li><span class="swatch weekend"></span> Weekend</li>
+        <li><span class="swatch plan"></span> Season plan</li>
+        <li><span class="swatch promo"></span> Promo</li>
+      </ul>
+    </section>
+
+    <h3 class="section-title">Plans</h3>
+    @if (plans().length) {
+      <ul class="plans">
+        @for (p of plans(); track p.id) {
+          <li>
+            <span class="who">
+              <strong>{{ p.name }} @if (p.is_promo) { <span class="tag">Promo</span> }</strong>
+              <span class="muted">{{ p.start_date | date: 'MMM d, y' : 'UTC' }} – {{ p.end_date | date: 'MMM d, y' : 'UTC' }} (last night)</span>
+            </span>
+            <span class="amount">{{ p.price | money }}</span>
+            <button appButton appPreviewLock variant="ghost" size="sm" type="button" [attr.aria-label]="'Delete ' + p.name" (click)="deletePlan(p)">Delete</button>
+          </li>
+        }
+      </ul>
+    } @else {
+      <app-empty-state icon="tag" title="No rate plans" message="Every night uses the base rate." />
+    }
+
+    <form class="add" novalidate (ngSubmit)="addPlan()">
+      <h4>Add a plan</h4>
+      <app-field label="Name" [error]="errors()['name']">
+        <input appControl name="pname" required maxlength="100" placeholder="e.g. Holiday season" [(ngModel)]="plan.name" />
+      </app-field>
+      <div class="pair">
+        <app-field label="From" [error]="errors()['start_date']">
+          <input appControl type="date" name="start" required [(ngModel)]="plan.start_date" />
+        </app-field>
+        <app-field label="To (last night)" [error]="errors()['end_date']">
+          <input appControl type="date" name="end" required [min]="plan.start_date" [(ngModel)]="plan.end_date" />
+        </app-field>
+      </div>
+      <app-field label="Price / night" [error]="errors()['price']">
+        <input appControl name="price" inputmode="decimal" required placeholder="0.00" [(ngModel)]="plan.price" />
+      </app-field>
+      <label class="check"><input type="checkbox" name="promo" [(ngModel)]="plan.is_promo" /> Promo (wins over other plans)</label>
+      @if (error(); as message) {
+        <p class="error" role="alert">{{ message }}</p>
+      }
+      <div class="form-actions">
+        <button appButton appPreviewLock type="submit" [loading]="saving()">Add plan</button>
+      </div>
+    </form>
+  }
+</app-drawer>

@@ -1,85 +1,87 @@
 @if (!embedded()) {
   <app-page-header [title]="guest()?.name ?? 'Guest'" [crumbs]="[{ label: 'Guests', link: '/guests' }]" />
-} @else if (guest(); as g) {
-  <h3 class="embedded-title">{{ g.name }}</h3>
 }
 
 <section class="panel" [class.embedded]="embedded()">
-  @if (error(); as message) {
-    <p class="error" role="alert">{{ message }}</p>
-  }
-  @if (notice(); as message) {
-    <p class="success" role="status">{{ message }}</p>
-  }
-
   @if (loading()) {
-    <p class="muted" aria-live="polite">Loading guest…</p>
+    <app-skeleton variant="text" [count]="6" />
+  } @else if (loadError()) {
+    <app-error-state title="Couldn't load this guest" [error]="loadError()" (retry)="load()" />
   } @else if (guest(); as g) {
-    <form (ngSubmit)="save()">
-      <div class="form-grid">
-        <label class="field">
-          Name
-          <input name="name" required maxlength="150" [(ngModel)]="form.name" />
-          @if (fieldErrors()['name']; as e) { <span class="field-error">{{ e }}</span> }
-        </label>
-        <label class="field">
-          Email
-          <input type="email" name="email" required maxlength="150" [(ngModel)]="form.email" />
-          @if (fieldErrors()['email']; as e) { <span class="field-error">{{ e }}</span> }
-        </label>
-        <label class="field">
-          Phone
-          <input name="phone" maxlength="30" [(ngModel)]="form.phone" />
-          @if (fieldErrors()['phone']; as e) { <span class="field-error">{{ e }}</span> }
-        </label>
-        <label class="field">
-          ID number
-          <input name="id_number" maxlength="50" [(ngModel)]="form.id_number" />
-          @if (fieldErrors()['id_number']; as e) { <span class="field-error">{{ e }}</span> }
-        </label>
+    <header class="profile">
+      <app-avatar [name]="g.name" style="--avatar-size: 3rem" />
+      <div class="who">
+        <h3>{{ g.name }}</h3>
+        <p class="muted">
+          {{ g.email || 'No email' }}@if (g.phone) { · {{ g.phone }} }
+        </p>
+        @if (tags().length) {
+          <ul class="tags" aria-label="Tags">
+            @for (t of tags(); track t.label) {
+              <li [attr.data-tone]="t.tone">{{ t.label }}</li>
+            }
+          </ul>
+        }
       </div>
-      <div class="form-actions">
-        <button appPreviewLock type="submit" class="btn" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Save changes' }}</button>
-      </div>
-    </form>
+      @if (!editing()) {
+        <button appButton appPreviewLock variant="secondary" size="sm" type="button" (click)="startEdit()">Edit details</button>
+      }
+    </header>
+
+    @if (editing()) {
+      <form class="edit" novalidate (ngSubmit)="save()">
+        <div class="pair">
+          <app-field label="Full name" [error]="fieldErrors()['name']">
+            <input appControl name="name" required maxlength="150" [(ngModel)]="form.name" />
+          </app-field>
+          <app-field label="Email" [error]="fieldErrors()['email']">
+            <input appControl type="email" name="email" required maxlength="150" [(ngModel)]="form.email" />
+          </app-field>
+          <app-field label="Phone" optional [error]="fieldErrors()['phone']">
+            <input appControl type="tel" name="phone" maxlength="30" [(ngModel)]="form.phone" />
+          </app-field>
+          <app-field label="ID number" optional [error]="fieldErrors()['id_number']">
+            <input appControl name="id_number" maxlength="50" [(ngModel)]="form.id_number" />
+          </app-field>
+        </div>
+        @if (error(); as message) {
+          <p class="error" role="alert">{{ message }}</p>
+        }
+        <div class="form-actions">
+          <button appButton appPreviewLock type="submit" [loading]="saving()">Save changes</button>
+          <button appButton variant="ghost" type="button" (click)="editing.set(false)">Cancel</button>
+        </div>
+      </form>
+    }
+
+    <dl class="stats">
+      <div><dt>Stays</dt><dd>{{ stats().stays }}</dd></div>
+      <div><dt>Nights</dt><dd>{{ stats().nights }}</dd></div>
+      <div><dt>Total spent</dt><dd>{{ stats().spent | money }}</dd></div>
+      <div><dt>Last stay</dt><dd>{{ stats().last ? (stats().last | date: 'MMM d, y' : 'UTC') : '—' }}</dd></div>
+    </dl>
+    @if (g.id_number) {
+      <p class="muted id">ID number: {{ g.id_number }}</p>
+    }
+
+    <h3 class="section-title">Stay history</h3>
+    @if (history().length) {
+      <ul class="stays">
+        @for (b of history(); track b.id) {
+          <li>
+            <a appDetailLink="booking" [detailId]="b.id" (detailClosed)="load()">
+              <span class="when">
+                <strong>{{ b.check_in | date: 'MMM d' : 'UTC' }} – {{ b.check_out | date: 'MMM d, y' : 'UTC' }}</strong>
+                <span class="muted">#{{ b.id }} · {{ nights(b) }} night{{ nights(b) === 1 ? '' : 's' }} · {{ b.rooms.length }} room{{ b.rooms.length === 1 ? '' : 's' }}</span>
+              </span>
+              <span class="amount">{{ b.total_price | money }}</span>
+              <app-status-pill [status]="b.status" />
+            </a>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="muted">No bookings yet.</p>
+    }
   }
 </section>
-
-@if (guest(); as g) {
-  <section class="panel">
-    <header class="page-header"><h3>Bookings</h3></header>
-    @if (g.bookings?.length) {
-      <div class="table-wrap">
-        <table class="data">
-          <thead>
-            <tr>
-              <th scope="col">#</th>
-              <th scope="col">Check-in</th>
-              <th scope="col">Check-out</th>
-              <th scope="col">Rooms</th>
-              <th scope="col">Status</th>
-              <th scope="col" class="num">Total</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (b of g.bookings; track b.id) {
-              <tr>
-                <td><a [routerLink]="['/bookings', b.id]">{{ b.id }}</a></td>
-                <td>{{ b.check_in | date: 'mediumDate' }}</td>
-                <td>{{ b.check_out | date: 'mediumDate' }}</td>
-                <td>{{ b.rooms.length }}</td>
-                <td><span class="status" [attr.data-status]="b.status">{{ b.status.replace('_', ' ') }}</span></td>
-                <td class="num">{{ b.total_price | money }}</td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      </div>
-    } @else {
-      <div class="empty-state">
-      <app-icon name="inbox" />
-      <strong>No bookings yet</strong>
-    </div>
-    }
-  </section>
-}

@@ -1,50 +1,82 @@
-import { DatePipe, DecimalPipe, NgTemplateOutlet } from '@angular/common';
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { DatePipe, NgTemplateOutlet } from '@angular/common';
+import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { Observable } from 'rxjs';
+import { filter, forkJoin, interval, Observable, of } from 'rxjs';
 
-import { Booking, PaymentReport, Room } from '../../core/models/api.models';
+import { Booking, Payment, PaymentReport, Room } from '../../core/models/api.models';
 import { AuthService } from '../../core/services/auth.service';
 import { BookingsService } from '../../core/services/bookings.service';
 import { PaymentsService } from '../../core/services/payments.service';
 import { RoomsService } from '../../core/services/rooms.service';
-import { apiErrorMessage } from '../../core/utils/api-error';
-import { addDaysIso } from '../../core/utils/dates';
 import { TenantService } from '../../core/services/tenant.service';
+import { addDaysIso, localStamp, relativeStamp } from '../../core/utils/dates';
 import { IconComponent, IconName } from '../../shared/components/icon/icon.component';
-import { CountUpDirective } from '../../shared/directives/count-up.directive';
-import { RoomBoard } from './room-board';
-import { DetailLink } from '../details/detail-drawer';
+import { Avatar, Button, Dialogs, EmptyState, ErrorState, KpiCard, KpiTrend, LiveDot, Skeleton, StatusPill, statusLabel } from '../../shared/ui';
+import { BookingTimeline } from '../bookings/booking-timeline/booking-timeline';
+import { DetailDrawers, DetailLink } from '../details/detail-drawer';
+import { openRoomDrawer } from '../details/room-drawer';
+import { RoomBoard, RoomTile } from './room-board';
 
 /** A KPI card: a number plus the context that makes it meaningful. */
 interface Kpi {
   label: string;
   value: number;
   format?: (n: number) => string;
-  /** context line under the number */
   detail: string;
-  /** 0..1 progress bar, when the number has a natural "out of" */
-  progress?: number;
   icon: IconName;
   link: string;
+  progress?: number;
+  sparkline?: number[];
+  trend?: KpiTrend | null;
   /** highlighted: something needs the user */
   alert?: boolean;
 }
 
-/** Bookings kept for today's view (checked-out ones count toward "departures done"). */
-const TODAY_STATUSES = ['pending', 'confirmed', 'checked_in', 'checked_out'];
+interface Activity {
+  key: string;
+  /** API stamp, hotel time */
+  at: string;
+  icon: IconName;
+  text: string;
+  bookingId: number;
+}
 
+/** Statuses that hold a room for the night. */
+const HOLDS_ROOM = ['pending', 'confirmed', 'checked_in', 'checked_out'];
+/** Days of history behind the sparklines (today included). */
+const HISTORY_DAYS = 7;
+/** Days ahead on the timeline (today included). */
+const AHEAD_DAYS = 7;
+const POLL_MS = 30_000;
+const FEED_SIZE = 8;
 
 /**
  * Home screen. Answers: what is happening now, what needs me, what is next.
- * Staff (front desk / admin): occupancy, arrivals and departures with
- * progress, items needing action, and the room board.
- * Accounting: today's revenue. Guest: their upcoming stays.
- * Built only from existing endpoints (bookings, rooms, payments report).
+ * Staff (front desk / admin): occupancy, arrivals, needs action, room board,
+ * activity and the next 7 days. Accounting: revenue and payments.
+ * Guest: their upcoming stays. Built only from existing endpoints
+ * (bookings, rooms, payments report) and refreshed every 30 seconds.
  */
 @Component({
   selector: 'app-dashboard',
-  imports: [DatePipe, DecimalPipe, NgTemplateOutlet, RouterLink, IconComponent, CountUpDirective, RoomBoard, DetailLink],
+  imports: [
+    DatePipe,
+    NgTemplateOutlet,
+    RouterLink,
+    IconComponent,
+    Avatar,
+    Button,
+    EmptyState,
+    ErrorState,
+    KpiCard,
+    LiveDot,
+    Skeleton,
+    StatusPill,
+    BookingTimeline,
+    DetailLink,
+    RoomBoard,
+  ],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.scss',
 })
@@ -54,29 +86,38 @@ export class Dashboard implements OnInit {
   private readonly payments = inject(PaymentsService);
   private readonly roomsApi = inject(RoomsService);
   private readonly tenant = inject(TenantService);
+  private readonly dialogs = inject(Dialogs);
+  private readonly drawers = inject(DetailDrawers);
+  private readonly destroyRef = inject(DestroyRef);
 
   protected readonly user = this.auth.user;
   protected readonly isStaff = this.auth.hasRole('front_desk', 'hotel_admin');
   protected readonly isFinance = this.auth.hasRole('accounting', 'hotel_admin');
   protected readonly isGuest = this.auth.hasRole('guest');
 
-  protected readonly now = new Date();
   /** the hotel's date, not the browser's */
   protected readonly today = this.tenant.today();
-  protected readonly greeting = greetingFor(this.now.getHours());
-  protected readonly plain = (n: number) => String(Math.round(n));
+  protected readonly greeting = greetingFor(new Date().getHours());
   protected readonly firstName = computed(() => (this.user()?.name ?? '').split(' ')[0]);
+  protected readonly aheadDays = AHEAD_DAYS;
+  protected readonly plain = (n: number) => String(Math.round(n));
 
-  /** Bookings whose stay touches today (yesterday..today overlap). */
-  protected readonly todays = signal<Booking[]>([]);
+  /** Stays touching the last 7 and next 7 days (staff). */
+  private readonly window = signal<Booking[]>([]);
   protected readonly rooms = signal<Room[]>([]);
   protected readonly upcoming = signal<Booking[]>([]);
   protected readonly report = signal<PaymentReport | null>(null);
-  /** All pending bookings from today on (API total, not only today's). */
+  /** All pending bookings from today on (API total, not only this window). */
   protected readonly pendingTotal = signal(0);
   protected readonly loading = signal(true);
-  protected readonly error = signal<string | null>(null);
+  protected readonly error = signal<unknown>(null);
+  /** hotel-time stamp of the last refresh, for relative times */
+  protected readonly now = signal(this.stamp());
 
+  /** Stays that hold a room and touch today. */
+  protected readonly todays = computed(() =>
+    this.window().filter((b) => HOLDS_ROOM.includes(b.status) && b.check_in <= this.today && b.check_out >= this.today),
+  );
   /** Still to check in today. */
   protected readonly arrivals = computed(() =>
     this.todays().filter((b) => b.check_in === this.today && (b.status === 'pending' || b.status === 'confirmed')),
@@ -93,153 +134,276 @@ export class Dashboard implements OnInit {
   );
   /** Arrival date passed and still not checked in: check in or mark no-show. */
   protected readonly overdue = computed(() =>
-    this.todays().filter((b) => b.check_in < this.today && (b.status === 'pending' || b.status === 'confirmed')),
+    this.window().filter((b) => b.check_in < this.today && b.check_out > this.today && (b.status === 'pending' || b.status === 'confirmed')),
   );
   protected readonly needsAction = computed(() => this.pendingTotal() + this.overdue().length);
 
-  /** Rooms with a stay covering tonight, out of rooms that can be sold. */
-  protected readonly occupancy = computed(() => {
-    const sellable = this.rooms().filter((r) => r.status === 'available').length;
-    const booked = new Set<number>();
-    for (const b of this.todays()) {
-      if (b.status !== 'checked_out' && b.check_in <= this.today && b.check_out > this.today) {
-        b.rooms.forEach((r) => booked.add(r.room_id));
+  /** Next arrival after today, shown when today's list is empty. */
+  protected readonly nextArrival = computed(
+    () =>
+      this.window()
+        .filter((b) => b.check_in > this.today && (b.status === 'pending' || b.status === 'confirmed'))
+        .sort((a, b) => a.check_in.localeCompare(b.check_in))[0] ?? null,
+  );
+  /** Next departure after today, shown when today's list is empty. */
+  protected readonly nextDeparture = computed(
+    () =>
+      this.window()
+        .filter((b) => b.check_out > this.today && b.status === 'checked_in')
+        .sort((a, b) => a.check_out.localeCompare(b.check_out))[0] ?? null,
+  );
+
+  /** Stays on the next-7-days timeline. */
+  protected readonly ahead = computed(() => this.window().filter((b) => b.check_out > this.today));
+
+  /** Sellable rooms (not in maintenance). */
+  private readonly sellable = computed(() => this.rooms().filter((r) => r.status === 'available').length);
+
+  /** Occupancy % per night, oldest first, ending tonight. */
+  private readonly occupancyHistory = computed(() => {
+    const sellable = this.sellable();
+    return Array.from({ length: HISTORY_DAYS }, (_, i) => {
+      const night = addDaysIso(this.today, i - HISTORY_DAYS + 1);
+      const booked = new Set<number>();
+      for (const b of this.window()) {
+        if (HOLDS_ROOM.includes(b.status) && b.check_in <= night && b.check_out > night) {
+          // a past night only counts stays that really happened
+          if (night < this.today && b.status !== 'checked_in' && b.status !== 'checked_out') continue;
+          b.rooms.forEach((r) => booked.add(r.room_id));
+        }
       }
-    }
-    return { booked: booked.size, sellable, percent: sellable ? Math.round((booked.size / sellable) * 100) : 0 };
+      return { booked: booked.size, percent: sellable ? Math.round((booked.size / sellable) * 100) : 0 };
+    });
   });
+  protected readonly occupancy = computed(() => this.occupancyHistory()[HISTORY_DAYS - 1]);
+
+  /** Net revenue per day, oldest first, ending today. */
+  private readonly revenueHistory = computed(() => {
+    const byDay = new Map<string, number>();
+    for (const p of this.report()?.items ?? []) {
+      const day = p.paid_at.slice(0, 10);
+      byDay.set(day, (byDay.get(day) ?? 0) + signedAmount(p));
+    }
+    return Array.from({ length: HISTORY_DAYS }, (_, i) => byDay.get(addDaysIso(this.today, i - HISTORY_DAYS + 1)) ?? 0);
+  });
+  private readonly paymentsToday = computed(() => (this.report()?.items ?? []).filter((p) => p.paid_at.startsWith(this.today)));
 
   protected readonly kpis = computed<Kpi[]>(() => {
     const kpis: Kpi[] = [];
     if (this.isStaff) {
       const occ = this.occupancy();
+      const history = this.occupancyHistory().map((h) => h.percent);
       const arrivalsTotal = this.arrivals().length + this.arrivedToday().length;
-      const departuresTotal = this.departures().length + this.departedToday().length;
       kpis.push(
         {
           label: 'Occupancy tonight',
           value: occ.percent,
           format: (n) => `${Math.round(n)}%`,
-          detail: `${occ.booked} of ${occ.sellable} rooms`,
-          progress: occ.percent / 100,
+          detail: `${occ.booked} of ${this.sellable()} rooms`,
+          sparkline: history,
+          trend: trendAgainstAverage(history, 'vs previous 6 nights'),
           icon: 'bed',
           link: '/rooms',
         },
         {
           label: 'Arrivals today',
           value: arrivalsTotal,
-          detail: `${this.arrivedToday().length} checked in`,
+          detail: `${this.arrivedToday().length} of ${arrivalsTotal} checked in`,
           progress: arrivalsTotal ? this.arrivedToday().length / arrivalsTotal : 0,
           icon: 'arrowIn',
           link: '/bookings',
         },
-        {
-          label: 'Departures today',
-          value: departuresTotal,
-          detail: `${this.departedToday().length} checked out`,
-          progress: departuresTotal ? this.departedToday().length / departuresTotal : 0,
-          icon: 'arrowOut',
-          link: '/bookings',
-        },
-        {
-          label: 'Needs action',
-          value: this.needsAction(),
-          detail: this.needsAction()
-            ? `${this.pendingTotal()} to confirm · ${this.overdue().length} overdue arrival${this.overdue().length === 1 ? '' : 's'}`
-            : 'All caught up',
-          icon: 'clock',
-          link: '/bookings',
-          alert: this.needsAction() > 0,
-        },
       );
     }
-    const report = this.report();
-    if (this.isFinance && report) {
-      const money = new Intl.NumberFormat(undefined, { style: 'currency', currency: this.tenant.currency(), currencyDisplay: 'narrowSymbol', maximumFractionDigits: 0 });
+    if (this.isFinance && this.report()) {
+      const history = this.revenueHistory();
+      const n = this.paymentsToday().length;
       kpis.push({
         label: 'Revenue today',
-        value: Number(report.totals.net),
-        format: (n) => money.format(n),
-        detail: `${report.items.length} transaction${report.items.length === 1 ? '' : 's'} · ${money.format(Number(report.totals.refunded))} refunded`,
+        value: history[HISTORY_DAYS - 1],
+        format: (v) => this.money(v),
+        detail: `${n} payment${n === 1 ? '' : 's'} today`,
+        sparkline: history,
+        trend: trendAgainstAverage(history, 'vs previous 6 days'),
         icon: 'wallet',
         link: '/payments',
+      });
+    } else if (this.isStaff) {
+      // front desk has no access to payments: show departures instead
+      const total = this.departures().length + this.departedToday().length;
+      kpis.push({
+        label: 'Departures today',
+        value: total,
+        detail: `${this.departedToday().length} of ${total} checked out`,
+        progress: total ? this.departedToday().length / total : 0,
+        icon: 'arrowOut',
+        link: '/bookings',
+      });
+    }
+    if (this.isStaff) {
+      const overdue = this.overdue().length;
+      kpis.push({
+        label: 'Needs action',
+        value: this.needsAction(),
+        detail: this.needsAction()
+          ? `${this.pendingTotal()} to confirm · ${overdue} overdue arrival${overdue === 1 ? '' : 's'}`
+          : 'All caught up',
+        icon: 'clock',
+        link: '/bookings',
+        alert: this.needsAction() > 0,
       });
     }
     return kpis;
   });
 
-  /** One-line summary under the greeting. */
+  /** One compact line next to the greeting. */
   protected readonly summary = computed(() => {
     if (this.loading()) return '';
-    const parts: string[] = [];
     if (this.isStaff) {
-      parts.push(`${this.occupancy().percent}% occupied tonight`);
       const n = this.needsAction();
-      parts.push(n ? `${n} task${n === 1 ? '' : 's'} need${n === 1 ? 's' : ''} you` : 'nothing needs you');
-    } else if (this.isGuest) {
-      const n = this.upcoming().length;
-      parts.push(n ? `${n} upcoming stay${n === 1 ? '' : 's'}` : 'no upcoming stays');
-    } else if (this.report()) {
-      parts.push(`${this.report()!.items.length} payment(s) today`);
+      return `${this.occupancy().percent}% occupied tonight · ${n ? `${n} task${n === 1 ? '' : 's'} need${n === 1 ? 's' : ''} you` : 'nothing needs you'}`;
     }
-    return parts.join(' · ');
+    if (this.isGuest) {
+      const n = this.upcoming().length;
+      return n ? `${n} upcoming stay${n === 1 ? '' : 's'}` : 'no upcoming stays';
+    }
+    const n = this.paymentsToday().length;
+    return `${n} payment${n === 1 ? '' : 's'} today`;
+  });
+
+  /** Recent check-ins, status changes, new bookings and payments, newest first. */
+  protected readonly activity = computed<Activity[]>(() => {
+    const items: Activity[] = [];
+    const since = addDaysIso(this.today, -1);
+    for (const b of this.window()) {
+      const who = b.guest_name ?? `Booking #${b.id}`;
+      const rooms = b.rooms.map((r) => r.room_number).join(', ');
+      if (b.updated_at.slice(0, 10) >= since && b.updated_at !== b.created_at) {
+        const event = STATUS_EVENTS[b.status];
+        items.push({ key: `s${b.id}`, at: b.updated_at, icon: event.icon, text: event.text(who, rooms, b.id), bookingId: b.id });
+      } else if (b.created_at.slice(0, 10) >= since) {
+        items.push({ key: `n${b.id}`, at: b.created_at, icon: 'plus', text: `New booking #${b.id} for ${who}`, bookingId: b.id });
+      }
+    }
+    for (const p of this.report()?.items ?? []) {
+      if (p.paid_at.slice(0, 10) < since) continue;
+      const refund = p.type === 'refund';
+      items.push({
+        key: `p${p.id}`,
+        at: p.paid_at,
+        icon: 'wallet',
+        text: `${refund ? 'Refund' : 'Payment'} of ${this.money(Number(p.amount))} on booking #${p.booking_id}`,
+        bookingId: p.booking_id,
+      });
+    }
+    return items.sort((a, b) => b.at.localeCompare(a.at)).slice(0, FEED_SIZE);
   });
 
   ngOnInit(): void {
     this.load();
+    // live: refresh quietly every 30 s while the tab is visible
+    interval(POLL_MS)
+      .pipe(
+        filter(() => document.visibilityState === 'visible' && !this.loading()),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(() => this.load(true));
   }
 
-  /** Loads (or, after a detail drawer closes, reloads) every panel. */
-  protected load(): void {
-    let pendingCalls = 0;
-    const done = () => {
-      if (--pendingCalls === 0) this.loading.set(false);
-    };
-    const fail = (err: unknown) => {
-      this.error.set(apiErrorMessage(err, 'Could not load the dashboard.'));
-      done();
-    };
-    const load = <T>(source: Observable<T>, next: (value: T) => void) => {
-      pendingCalls++;
-      source.subscribe({
-        next: (value) => {
-          next(value);
-          done();
-        },
-        error: fail,
-      });
-    };
+  /** Loads every panel; `quiet` keeps the current data on screen while refreshing. */
+  protected load(quiet = false): void {
+    if (!quiet) {
+      this.loading.set(true);
+      this.error.set(null);
+    }
+    const none = of(null);
+    forkJoin({
+      window: this.isStaff
+        ? this.bookings.listAll({ from: addDaysIso(this.today, -HISTORY_DAYS), to: addDaysIso(this.today, AHEAD_DAYS) })
+        : none,
+      pending: this.isStaff ? this.bookings.list({ status: 'pending', from: this.today, per_page: 1 }) : none,
+      rooms: this.isStaff ? this.roomsApi.rooms() : none,
+      upcoming: this.isGuest ? this.bookings.list({ from: this.today, per_page: 5 }) : none,
+      report: this.isFinance ? this.payments.report(addDaysIso(this.today, 1 - HISTORY_DAYS), this.today) : none,
+    } satisfies Record<string, Observable<unknown>>).subscribe({
+      next: (r) => {
+        if (r.window) this.window.set(r.window);
+        if (r.pending) this.pendingTotal.set(r.pending.pagination.total);
+        if (r.rooms) this.rooms.set(r.rooms);
+        if (r.upcoming) {
+          this.upcoming.set(
+            r.upcoming.items.filter((b) => b.status !== 'cancelled' && b.status !== 'no_show' && b.status !== 'checked_out').reverse(),
+          );
+        }
+        if (r.report) this.report.set(r.report);
+        this.now.set(this.stamp());
+        this.error.set(null);
+        this.loading.set(false);
+      },
+      error: (err: unknown) => {
+        // a failed quiet refresh keeps the data already shown
+        if (!quiet) this.error.set(err);
+        this.loading.set(false);
+      },
+    });
+  }
 
-    if (this.isStaff) {
-      load(this.bookings.listAll({ from: addDaysIso(this.today, -1), to: this.today }), (items) =>
-        this.todays.set(items.filter((b) => TODAY_STATUSES.includes(b.status))),
-      );
-      load(this.bookings.list({ status: 'pending', from: this.today, per_page: 1 }), (page) =>
-        this.pendingTotal.set(page.pagination.total),
-      );
-      load(this.roomsApi.rooms(), (rooms) => this.rooms.set(rooms));
-    }
-    if (this.isGuest) {
-      load(this.bookings.list({ from: this.today, per_page: 5 }), (page) =>
-        this.upcoming.set(page.items.filter((b) => b.status !== 'cancelled' && b.status !== 'no_show' && b.status !== 'checked_out').reverse()),
-      );
-    }
-    if (this.isFinance) {
-      load(this.payments.report(this.today, this.today), (report) => this.report.set(report));
-    }
-    if (pendingCalls === 0) this.loading.set(false);
+  protected openRoom(tile: RoomTile): void {
+    const state = tile.state === 'blocked' ? statusLabel(tile.room.status) : stateLabel(tile.state);
+    openRoomDrawer(this.dialogs, { room: tile.room, booking: tile.booking, state }).subscribe(() => this.load(true));
+  }
+
+  protected openBooking(id: number): void {
+    this.drawers.open('booking', id).subscribe(() => this.load(true));
+  }
+
+  protected ago(stamp: string): string {
+    return relativeStamp(stamp, this.now());
   }
 
   protected roomNumbers(b: Booking): string {
     return b.rooms.map((r) => r.room_number).join(', ');
   }
 
-  protected initials(name: string | undefined): string {
-    return (name ?? '?').split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join('');
+  private stamp(): string {
+    return localStamp(new Date(), this.tenant.timeZone());
   }
+
+  private money(n: number): string {
+    return new Intl.NumberFormat(undefined, {
+      style: 'currency',
+      currency: this.tenant.currency(),
+      currencyDisplay: 'narrowSymbol',
+      maximumFractionDigits: 0,
+    }).format(n);
+  }
+}
+
+const STATUS_EVENTS: Record<Booking['status'], { icon: IconName; text: (who: string, rooms: string, id: number) => string }> = {
+  pending: { icon: 'clock', text: (who, _r, id) => `Booking #${id} for ${who} updated` },
+  confirmed: { icon: 'calendar', text: (who, _r, id) => `Booking #${id} for ${who} confirmed` },
+  checked_in: { icon: 'arrowIn', text: (who, rooms) => `${who} checked in${rooms ? ' to room ' + rooms : ''}` },
+  checked_out: { icon: 'arrowOut', text: (who, rooms) => `${who} checked out${rooms ? ' of room ' + rooms : ''}` },
+  cancelled: { icon: 'close', text: (who, _r, id) => `Booking #${id} for ${who} cancelled` },
+  no_show: { icon: 'close', text: (who, _r, id) => `${who} marked no-show (#${id})` },
+};
+
+function stateLabel(state: RoomTile['state']): string {
+  return { occupied: 'Occupied', departing: 'Departing', arriving: 'Arriving', available: 'Free', blocked: 'Blocked' }[state];
+}
+
+function signedAmount(p: Payment): number {
+  return p.type === 'refund' ? -Number(p.amount) : Number(p.amount);
+}
+
+/** Last value against the average of the ones before it; null when there is nothing to compare. */
+function trendAgainstAverage(values: number[], caption: string): KpiTrend | null {
+  const before = values.slice(0, -1);
+  const avg = before.reduce((s, v) => s + v, 0) / (before.length || 1);
+  if (!avg) return null;
+  return { percent: Math.round(((values[values.length - 1] - avg) / avg) * 100), caption };
 }
 
 function greetingFor(hour: number): string {
   return hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
 }
-

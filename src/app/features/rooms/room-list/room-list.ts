@@ -1,120 +1,211 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { forkJoin } from 'rxjs';
 
-import { Room, RoomStatus, RoomType } from '../../../core/models/api.models';
+import { Booking, Room, RoomStatus, RoomType } from '../../../core/models/api.models';
 import { AuthService } from '../../../core/services/auth.service';
-import { RoomInput, RoomsService } from '../../../core/services/rooms.service';
-import { apiErrorMessage, apiFieldErrors } from '../../../core/utils/api-error';
+import { BookingsService } from '../../../core/services/bookings.service';
+import { RoomsService } from '../../../core/services/rooms.service';
+import { TenantService } from '../../../core/services/tenant.service';
+import { addDaysIso } from '../../../core/utils/dates';
 import { IconComponent } from '../../../shared/components/icon/icon.component';
 import { MoneyPipe } from '../../../shared/pipes/money.pipe';
-import { PageHeader, PreviewLock } from '../../../shared/ui';
+import {
+  Button,
+  Dialogs,
+  EmptyState,
+  ErrorState,
+  FilterChip,
+  FilterChips,
+  friendlyError,
+  PageHeader,
+  PreviewLock,
+  Skeleton,
+  StatusPill,
+  statusLabel,
+  Table,
+  TableCell,
+  TableColumn,
+  TableRowActions,
+  ToastService,
+} from '../../../shared/ui';
+import { RoomBoard, RoomTile } from '../../dashboard/room-board';
+import { openRoomDrawer } from '../../details/room-drawer';
+import { RoomForm, RoomFormData } from './room-form';
 
-interface RoomForm {
-  room_type_id: number | null;
-  room_number: string;
-  floor: string;
-  status: RoomStatus;
-}
+type View = 'grid' | 'list' | 'maintenance';
 
-/** Room inventory: front desk sees it, hotel_admin also adds and edits rooms. */
+/** Statuses that hold a room today. */
+const HOLDS_ROOM = ['pending', 'confirmed', 'checked_in', 'checked_out'];
+
+/**
+ * Room inventory. Grid (the dashboard's room board), list, and a
+ * maintenance view of rooms out of service. Front desk sees it; hotel_admin
+ * also adds, edits and changes room status in one click (with Undo).
+ */
 @Component({
   selector: 'app-room-list',
-  imports: [MoneyPipe, FormsModule, RouterLink, IconComponent, PageHeader, PreviewLock],
+  imports: [
+    FormsModule,
+    RouterLink,
+    IconComponent,
+    MoneyPipe,
+    Button,
+    EmptyState,
+    ErrorState,
+    FilterChips,
+    PageHeader,
+    PreviewLock,
+    Skeleton,
+    StatusPill,
+    Table,
+    TableCell,
+    TableRowActions,
+    RoomBoard,
+  ],
   templateUrl: './room-list.html',
+  styleUrl: './room-list.scss',
 })
 export class RoomList implements OnInit {
   private readonly roomsService = inject(RoomsService);
+  private readonly bookingsService = inject(BookingsService);
+  private readonly dialogs = inject(Dialogs);
+  private readonly toast = inject(ToastService);
 
   protected readonly canEdit = inject(AuthService).hasRole('hotel_admin');
-  protected readonly statuses: RoomStatus[] = ['available', 'maintenance', 'out_of_service'];
+  protected readonly today = inject(TenantService).today();
 
   protected readonly rooms = signal<Room[]>([]);
   protected readonly roomTypes = signal<RoomType[]>([]);
+  /** stays touching today, for the grid colors */
+  protected readonly todays = signal<Booking[]>([]);
   protected readonly loading = signal(true);
-  protected readonly saving = signal(false);
-  protected readonly error = signal<string | null>(null);
-  protected readonly fieldErrors = signal<Record<string, string>>({});
+  protected readonly error = signal<unknown>(null);
+  /** room id with a status change in flight */
+  protected readonly busyId = signal<number | null>(null);
+  protected readonly highlight = signal<number[]>([]);
 
-  protected filter: { status: RoomStatus | ''; room_type_id: number | '' } = { status: '', room_type_id: '' };
+  protected readonly view = signal<View>('grid');
+  protected readonly floor = signal<string>('');
+  protected readonly typeId = signal<number | ''>('');
 
-  /** null = form closed, 0 = new room, otherwise the room being edited */
-  protected readonly editingId = signal<number | null>(null);
-  protected form: RoomForm = emptyForm();
+  protected readonly viewChips = computed<FilterChip[]>(() => [
+    { value: 'grid', label: 'Grid' },
+    { value: 'list', label: 'List' },
+    { value: 'maintenance', label: 'Maintenance', count: this.rooms().filter((r) => r.status !== 'available').length },
+  ]);
+  protected viewSelection = ['grid'];
+
+  protected readonly floors = computed(() =>
+    [...new Set(this.rooms().map((r) => r.floor).filter((f): f is string => !!f))].sort((a, b) =>
+      a.localeCompare(b, undefined, { numeric: true }),
+    ),
+  );
+
+  protected readonly shown = computed(() => {
+    const floor = this.floor();
+    const type = this.typeId();
+    return this.rooms()
+      .filter((r) => (!floor || r.floor === floor) && (!type || r.room_type_id === type))
+      .filter((r) => this.view() !== 'maintenance' || r.status !== 'available');
+  });
+
+  protected readonly columns: TableColumn<Room>[] = [
+    { key: 'room_number', label: 'Room', sortable: true },
+    { key: 'floor', label: 'Floor', sortable: true },
+    { key: 'room_type_name', label: 'Type', sortable: true },
+    { key: 'capacity', label: 'Sleeps', align: 'end' },
+    { key: 'base_rate', label: 'Base rate', align: 'end' },
+    { key: 'status', label: 'Status' },
+  ];
 
   ngOnInit(): void {
-    this.roomsService.roomTypes().subscribe({ next: (t) => this.roomTypes.set(t), error: () => undefined });
     this.load();
   }
 
   protected load(): void {
     this.loading.set(true);
     this.error.set(null);
-    this.roomsService
-      .rooms({ status: this.filter.status || undefined, room_type_id: this.filter.room_type_id || undefined })
-      .subscribe({
-        next: (rooms) => {
-          this.rooms.set(rooms);
-          this.loading.set(false);
-        },
-        error: (err: unknown) => {
-          this.error.set(apiErrorMessage(err, 'Could not load rooms.'));
-          this.loading.set(false);
-        },
-      });
-  }
-
-  protected startCreate(): void {
-    this.form = emptyForm();
-    this.fieldErrors.set({});
-    this.editingId.set(0);
-  }
-
-  protected startEdit(room: Room): void {
-    this.form = { room_type_id: room.room_type_id, room_number: room.room_number, floor: room.floor ?? '', status: room.status };
-    this.fieldErrors.set({});
-    this.editingId.set(room.id);
-  }
-
-  protected close(): void {
-    this.editingId.set(null);
-  }
-
-  protected save(): void {
-    const id = this.editingId();
-    if (id === null) return;
-
-    const body: RoomInput = {
-      room_type_id: Number(this.form.room_type_id),
-      room_number: this.form.room_number.trim(),
-      floor: this.form.floor.trim() || null,
-      status: this.form.status,
-    };
-
-    this.saving.set(true);
-    this.error.set(null);
-    this.fieldErrors.set({});
-
-    const request = id === 0 ? this.roomsService.createRoom(body) : this.roomsService.updateRoom(id, body);
-    request.subscribe({
-      next: (saved) => {
-        this.rooms.update((list) =>
-          id === 0
-            ? [...list, saved].sort((a, b) => a.room_number.localeCompare(b.room_number, undefined, { numeric: true }))
-            : list.map((r) => (r.id === saved.id ? saved : r)),
-        );
-        this.saving.set(false);
-        this.close();
+    forkJoin({
+      rooms: this.roomsService.rooms(),
+      types: this.roomsService.roomTypes(),
+      todays: this.bookingsService.listAll({ from: addDaysIso(this.today, -1), to: this.today }),
+    }).subscribe({
+      next: ({ rooms, types, todays }) => {
+        this.rooms.set(sortRooms(rooms));
+        this.roomTypes.set(types);
+        this.todays.set(todays.filter((b) => HOLDS_ROOM.includes(b.status)));
+        this.loading.set(false);
       },
       error: (err: unknown) => {
-        this.error.set(apiErrorMessage(err, 'Could not save the room.'));
-        this.fieldErrors.set(apiFieldErrors(err));
-        this.saving.set(false);
+        this.error.set(err);
+        this.loading.set(false);
       },
     });
   }
+
+  protected setView(selection: string[]): void {
+    this.viewSelection = selection.length ? selection : [this.view()];
+    this.view.set((this.viewSelection[0] as View) ?? 'grid');
+  }
+
+  protected clearFilters(): void {
+    this.floor.set('');
+    this.typeId.set('');
+  }
+
+  protected openTile(tile: RoomTile): void {
+    const state = tile.state === 'blocked' ? statusLabel(tile.room.status) : tile.state.replace(/^./, (c) => c.toUpperCase());
+    openRoomDrawer(this.dialogs, { room: tile.room, booking: tile.booking, state }).subscribe();
+  }
+
+  protected openRoom(room: Room): void {
+    const booking = this.todays().find((b) => b.rooms.some((r) => r.room_id === room.id) && b.status !== 'checked_out') ?? null;
+    openRoomDrawer(this.dialogs, { room, booking, state: booking ? statusLabel(booking.status) : 'No stay today' }).subscribe();
+  }
+
+  protected openForm(room: Room | null): void {
+    this.dialogs
+      .drawer<Room, RoomFormData>(RoomForm, { room, roomTypes: this.roomTypes() })
+      .closed.subscribe((saved) => {
+        if (!saved) return;
+        this.rooms.update((list) => sortRooms(room ? list.map((r) => (r.id === saved.id ? saved : r)) : [...list, saved]));
+        this.flash(saved.id);
+        this.toast.success(room ? `Room ${saved.room_number} saved.` : `Room ${saved.room_number} added.`);
+      });
+  }
+
+  /** One-click status change, with Undo in the toast. */
+  protected setStatus(room: Room, status: RoomStatus, undo = false): void {
+    const previous = room.status;
+    this.busyId.set(room.id);
+    this.roomsService.updateRoom(room.id, { status }).subscribe({
+      next: (saved) => {
+        this.rooms.update((list) => list.map((r) => (r.id === saved.id ? saved : r)));
+        this.busyId.set(null);
+        this.flash(saved.id);
+        const message = `Room ${saved.room_number} is now ${statusLabel(status).toLowerCase()}.`;
+        if (undo) this.toast.info(message);
+        else this.toast.success(message, { label: 'Undo', run: () => this.setStatus(saved, previous, true) });
+      },
+      error: (err: unknown) => {
+        this.busyId.set(null);
+        this.toast.error(friendlyError(err));
+      },
+    });
+  }
+
+  protected label(status: RoomStatus): string {
+    return statusLabel(status);
+  }
+
+  private flash(id: number): void {
+    this.highlight.set([id]);
+    setTimeout(() => this.highlight.set([]), 1500);
+  }
 }
 
-function emptyForm(): RoomForm {
-  return { room_type_id: null, room_number: '', floor: '', status: 'available' };
+function sortRooms(rooms: Room[]): Room[] {
+  return [...rooms].sort((a, b) => a.room_number.localeCompare(b.room_number, undefined, { numeric: true }));
 }

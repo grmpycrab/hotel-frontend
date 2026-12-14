@@ -1,21 +1,40 @@
 import { DatePipe } from '@angular/common';
-import { booleanAttribute, Component, inject, input, OnInit, signal } from '@angular/core';
+import { booleanAttribute, Component, computed, inject, input, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
 
-import { Guest } from '../../../core/models/api.models';
+import { Booking, Guest } from '../../../core/models/api.models';
 import { GuestsService } from '../../../core/services/guests.service';
-import { apiErrorMessage, apiFieldErrors } from '../../../core/utils/api-error';
-import { emptyGuest } from '../guest-form';
-import { IconComponent } from '../../../shared/components/icon/icon.component';
+import { apiFieldErrors } from '../../../core/utils/api-error';
+import { daysBetween } from '../../../core/utils/dates';
 import { MoneyPipe } from '../../../shared/pipes/money.pipe';
-import { PageHeader, PreviewLock } from '../../../shared/ui';
+import {
+  Avatar,
+  Button,
+  Control,
+  ErrorState,
+  Field,
+  friendlyError,
+  PageHeader,
+  PreviewLock,
+  Skeleton,
+  StatusPill,
+  ToastService,
+} from '../../../shared/ui';
+import { DetailLink } from '../../details/detail-drawer';
+import { emptyGuest } from '../guest-form';
 
-/** One guest record: edit details, see their bookings at this hotel. */
+/** Stays that count towards history and spend (the guest actually came). */
+const STAYED = ['checked_in', 'checked_out'];
+
+/**
+ * One guest: profile summary (stays, nights, spend, tags), stay history and
+ * editable contact details. Also the content of the guest drawer.
+ */
 @Component({
   selector: 'app-guest-detail',
-  imports: [MoneyPipe, DatePipe, FormsModule, RouterLink, IconComponent, PageHeader, PreviewLock],
+  imports: [MoneyPipe, DatePipe, FormsModule, Avatar, Button, Control, ErrorState, Field, PageHeader, PreviewLock, Skeleton, StatusPill, DetailLink],
   templateUrl: './guest-detail.html',
+  styleUrl: './guest-detail.scss',
 })
 export class GuestDetail implements OnInit {
   /** route param */
@@ -24,32 +43,73 @@ export class GuestDetail implements OnInit {
   readonly embedded = input(false, { transform: booleanAttribute });
 
   private readonly guests = inject(GuestsService);
+  private readonly toast = inject(ToastService);
 
   protected readonly guest = signal<Guest | null>(null);
   protected readonly loading = signal(true);
+  protected readonly loadError = signal<unknown>(null);
+  protected readonly editing = signal(false);
   protected readonly saving = signal(false);
   protected readonly error = signal<string | null>(null);
-  protected readonly notice = signal<string | null>(null);
   protected readonly fieldErrors = signal<Record<string, string>>({});
   protected form = emptyGuest();
 
+  protected readonly history = computed<Booking[]>(() =>
+    [...(this.guest()?.bookings ?? [])].sort((a, b) => b.check_in.localeCompare(a.check_in)),
+  );
+
+  protected readonly stats = computed(() => {
+    const stayed = this.history().filter((b) => STAYED.includes(b.status));
+    return {
+      stays: stayed.length,
+      nights: stayed.reduce((n, b) => n + daysBetween(b.check_in, b.check_out), 0),
+      /** booked total of stays the guest came for */
+      spent: stayed.reduce((sum, b) => sum + Number(b.total_price), 0),
+      last: stayed[0]?.check_in ?? null,
+      noShows: this.history().filter((b) => b.status === 'no_show').length,
+    };
+  });
+
+  /** Tags we can derive from the booking history. VIP / Blacklisted need API support. */
+  protected readonly tags = computed(() => {
+    const tags: { label: string; tone: 'info' | 'warning' | 'success' }[] = [];
+    const s = this.stats();
+    if (s.stays >= 2) tags.push({ label: 'Returning', tone: 'success' });
+    if (this.guest()?.user_id) tags.push({ label: 'Online account', tone: 'info' });
+    if (s.noShows > 0) tags.push({ label: `${s.noShows} no-show${s.noShows > 1 ? 's' : ''}`, tone: 'warning' });
+    return tags;
+  });
+
   ngOnInit(): void {
+    this.load();
+  }
+
+  protected load(): void {
+    this.loading.set(true);
+    this.loadError.set(null);
     this.guests.get(Number(this.id())).subscribe({
       next: (guest) => {
         this.setGuest(guest);
         this.loading.set(false);
       },
       error: (err: unknown) => {
-        this.error.set(apiErrorMessage(err, 'Could not load the guest.'));
+        this.loadError.set(err);
         this.loading.set(false);
       },
     });
   }
 
+  protected startEdit(): void {
+    const g = this.guest();
+    if (g) this.setGuest(g);
+    this.error.set(null);
+    this.fieldErrors.set({});
+    this.editing.set(true);
+  }
+
   protected save(): void {
     this.saving.set(true);
     this.error.set(null);
-    this.notice.set(null);
     this.fieldErrors.set({});
 
     this.guests
@@ -62,15 +122,20 @@ export class GuestDetail implements OnInit {
       .subscribe({
         next: (updated) => {
           this.setGuest({ ...updated, bookings: this.guest()?.bookings });
-          this.notice.set('Guest updated.');
+          this.toast.success('Guest details saved.');
           this.saving.set(false);
+          this.editing.set(false);
         },
         error: (err: unknown) => {
-          this.error.set(apiErrorMessage(err, 'Could not update the guest.'));
+          this.error.set(friendlyError(err));
           this.fieldErrors.set(apiFieldErrors(err));
           this.saving.set(false);
         },
       });
+  }
+
+  protected nights(b: Booking): number {
+    return daysBetween(b.check_in, b.check_out);
   }
 
   private setGuest(guest: Guest): void {
