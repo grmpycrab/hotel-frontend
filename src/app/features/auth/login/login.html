@@ -81,7 +81,12 @@
         }
 
         @if (error(); as message) {
-          <p class="error" role="alert">{{ message }}</p>
+          <p class="error" role="alert">
+            {{ message }}
+            @if (resetUrl(); as url) {
+              <a [href]="url">Choose a new password</a>
+            }
+          </p>
         }
 
         <button type="submit" class="submit" [disabled]="submitting()">

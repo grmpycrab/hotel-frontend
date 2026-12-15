@@ -118,6 +118,13 @@ export const routes: Routes = [
     loadComponent: () => import('./features/reviews/reviews-page').then((m) => m.ReviewsPage),
   },
   {
+    path: 'account',
+    title: 'Your account',
+    canActivate: [authGuard],
+    data: { roles: ['guest'] },
+    loadComponent: () => import('./features/account/guest-account-page').then((m) => m.GuestAccountPage),
+  },
+  {
     path: 'my-reviews',
     title: 'Reviews',
     canActivate: [authGuard],

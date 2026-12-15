@@ -4,6 +4,7 @@ import { FormsModule, NonNullableFormBuilder, ReactiveFormsModule, Validators } 
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import { AuthService } from '../../../core/services/auth.service';
+import { PublicSiteService } from '../../../core/services/public-site.service';
 import { apiErrorMessage } from '../../../core/utils/api-error';
 import { IconComponent } from '../../../shared/components/icon/icon.component';
 
@@ -29,6 +30,9 @@ export class Login {
   protected readonly showPassword = signal(false);
   /** Hotels to pick from when the email has accounts at more than one (409). */
   protected readonly hotelChoices = signal<{ slug: string; name: string }[]>([]);
+  /** Guest signed in with a password their account merge didn't keep: set a new one on that hotel's page. */
+  protected readonly resetUrl = signal<string | null>(null);
+  private readonly site = inject(PublicSiteService);
   protected hotel = '';
 
   protected submit(): void {
@@ -39,6 +43,7 @@ export class Login {
 
     this.submitting.set(true);
     this.error.set(null);
+    this.resetUrl.set(null);
     const { login, password } = this.form.getRawValue();
 
     this.auth.login(login.trim(), password, this.hotelChoices().length ? this.hotel : undefined).subscribe({
@@ -51,6 +56,10 @@ export class Login {
         if (Array.isArray(hotels) && hotels.length) {
           this.hotelChoices.set(hotels);
           this.hotel = this.hotel || hotels[0].slug;
+        }
+        const errors = err instanceof HttpErrorResponse ? err.error?.errors : null;
+        if (errors?.code === 'password_reset_required' && typeof errors.hotel_slug === 'string') {
+          this.resetUrl.set(this.site.hotelPageUrl(errors.hotel_slug));
         }
         this.error.set(apiErrorMessage(err, 'Sign-in failed. Please try again.'));
       },

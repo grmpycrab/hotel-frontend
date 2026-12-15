@@ -29,3 +29,21 @@ export function apiFieldErrors(err: unknown): Record<string, string> {
   }
   return {};
 }
+
+/** A sign-in step the guest must complete (409 with a `code`). */
+export interface GuestStep {
+  code: 'consent_required' | 'password_reset_required';
+  message: string;
+  data: { consent_token?: string; reset_token?: string; details?: { name: string; email: string; phone: string | null } };
+}
+
+/** The guest sign-in step in an error, if any (see AuthService.publicLogin()). */
+export function guestStep(err: unknown): GuestStep | null {
+  if (err instanceof HttpErrorResponse && err.status === 409) {
+    const body = err.error as Partial<GuestStep> | null;
+    if ((body?.code === 'consent_required' || body?.code === 'password_reset_required') && body.data) {
+      return body as GuestStep;
+    }
+  }
+  return null;
+}

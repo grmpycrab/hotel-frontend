@@ -19,8 +19,11 @@ export const jwtInterceptor: HttpInterceptorFn = (req, next) => {
   const apiUrl = inject(API_BASE_URL);
 
   const isApiRequest = req.url === apiUrl || req.url.startsWith(`${apiUrl}/`);
-  // the public hotel page signs guests in and up at /public/hotels/{slug}/auth/*
-  const isLoginRequest = req.url === `${apiUrl}/auth/login` || /\/public\/hotels\/[^/]+\/auth\//.test(req.url);
+  // The public hotel page signs guests in and up at /public/hotels/{slug}/auth/*
+  // (no token; a 401 there is a wrong password or a used code, not an ended
+  // session). Except auth/handoff, which needs the current guest's token.
+  const isLoginRequest =
+    req.url === `${apiUrl}/auth/login` || (/\/public\/hotels\/[^/]+\/auth\//.test(req.url) && !req.url.endsWith('/auth/handoff'));
   const token = auth.token();
 
   const authReq =

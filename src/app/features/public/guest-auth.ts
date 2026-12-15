@@ -1,19 +1,66 @@
-import { Component, inject, input, output, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, inject, input, OnInit, output, signal } from '@angular/core';
 import { FormsModule, NgForm } from '@angular/forms';
 
 import { AuthUser } from '../../core/models/api.models';
 import { AuthService } from '../../core/services/auth.service';
-import { apiErrorMessage, apiFieldErrors } from '../../core/utils/api-error';
+import { apiErrorMessage, apiFieldErrors, GuestStep, guestStep } from '../../core/utils/api-error';
 import { Button, Control, Field } from '../../shared/ui';
 
 /**
- * Guest sign-in / sign-up for one hotel's public page (accounts there are
- * per hotel). Emits the signed-in user; the caller decides what's next.
+ * Guest sign-in / sign-up on one hotel's public page, with the guest's
+ * HotelDesk account (one login for every hotel). Emits the signed-in user;
+ * the caller decides what's next.
+ *
+ * Steps the API can ask for:
+ * - consent: first sign-in at this hotel. The guest's name, email and phone
+ *   are shared with the hotel only after they agree.
+ * - reset: they signed in with an old password that was not kept when
+ *   their per-hotel accounts were combined; they choose a new one.
+ * A guest already signed in at another hotel (same site, e.g. /h/... in
+ * development) is switched over with a one-time code, no password needed.
  */
 @Component({
   selector: 'app-guest-auth',
   imports: [FormsModule, Field, Control, Button],
   template: `
+    @switch (step()?.code) {
+      @case ('consent_required') {
+        <section class="step" aria-labelledby="consent-title">
+          <h3 id="consent-title">{{ step()!.message }}</h3>
+          <p class="muted">You're signed in to your HotelDesk account. {{ hotelName() }} will get a copy of:</p>
+          <dl class="details">
+            <dt>Name</dt><dd>{{ step()!.data.details?.name }}</dd>
+            <dt>Email</dt><dd>{{ step()!.data.details?.email }}</dd>
+            <dt>Phone</dt><dd>{{ step()!.data.details?.phone || 'Not given' }}</dd>
+          </dl>
+          <p class="muted small">Your stays and reviews at other hotels are never shared.</p>
+          @if (error(); as message) {
+            <p class="error" role="alert">{{ message }}</p>
+          }
+          <div class="actions">
+            <button appButton type="button" variant="secondary" (click)="cancelStep()">Not now</button>
+            <button appButton type="button" [loading]="busy()" (click)="consent()">Share and continue</button>
+          </div>
+        </section>
+      }
+      @case ('password_reset_required') {
+        <form class="step" #r="ngForm" novalidate aria-labelledby="reset-title" (ngSubmit)="reset(r)">
+          <h3 id="reset-title">Choose a new password</h3>
+          <p class="muted">{{ step()!.message }}</p>
+          <app-field label="New password" helper="At least 8 characters" [error]="shown(r, 'new_password') ? errors()['new_password'] || 'Use at least 8 characters.' : errors()['new_password']">
+            <input appControl name="new_password" type="password" autocomplete="new-password" required minlength="8" maxlength="72" [(ngModel)]="newPassword" />
+          </app-field>
+          @if (error(); as message) {
+            <p class="error" role="alert">{{ message }}</p>
+          }
+          <div class="actions">
+            <button appButton type="button" variant="secondary" (click)="cancelStep()">Cancel</button>
+            <button appButton type="submit" [loading]="busy()">Save and sign in</button>
+          </div>
+        </form>
+      }
+      @default {
     <div class="tabs" role="tablist" aria-label="Account">
       <button type="button" role="tab" id="tab-in" aria-controls="auth-form" [attr.aria-selected]="mode() === 'in'" (click)="switchTo('in')">
         Sign in
@@ -26,9 +73,9 @@ import { Button, Control, Field } from '../../shared/ui';
     <form id="auth-form" #f="ngForm" novalidate role="tabpanel" [attr.aria-labelledby]="mode() === 'in' ? 'tab-in' : 'tab-up'" (ngSubmit)="submit(f)">
       <p class="muted intro">
         @if (mode() === 'in') {
-          Sign in with your {{ hotelName() }} guest account.
+          Sign in with your HotelDesk guest account.
         } @else {
-          New here? Create a guest account for {{ hotelName() }}. It takes a minute.
+          New here? Create a HotelDesk guest account. Your name, email and phone are shared with {{ hotelName() }}.
         }
       </p>
 
@@ -69,6 +116,8 @@ import { Button, Control, Field } from '../../shared/ui';
         {{ mode() === 'in' ? 'Sign in' : 'Create account' }}
       </button>
     </form>
+      }
+    }
   `,
   styles: `
     :host { display: block; }
@@ -96,9 +145,17 @@ import { Button, Control, Field } from '../../shared/ui';
     form { display: grid; gap: var(--space-3); }
     .intro { margin: 0; }
     .submit { width: 100%; }
+    .step { display: grid; gap: var(--space-3); }
+    .step h3 { margin: 0; font-size: var(--text-lg); }
+    .step p { margin: 0; }
+    .small { font-size: var(--text-sm); }
+    .details { display: grid; grid-template-columns: auto 1fr; gap: var(--space-1) var(--space-3); margin: 0; }
+    .details dt { color: var(--text-secondary); }
+    .details dd { margin: 0; overflow-wrap: anywhere; }
+    .actions { display: flex; gap: var(--space-2); justify-content: flex-end; flex-wrap: wrap; }
   `,
 })
-export class GuestAuth {
+export class GuestAuth implements OnInit {
   private readonly auth = inject(AuthService);
 
   readonly slug = input.required<string>();
@@ -109,9 +166,55 @@ export class GuestAuth {
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly errors = signal<Record<string, string>>({});
+  /** A step the API asked for (consent, new password), shown instead of the form. */
+  protected readonly step = signal<GuestStep | null>(null);
   private submitted = false;
 
   protected form = { name: '', email: '', password: '', phone: '' };
+  protected newPassword = '';
+
+  /** Signed in as a guest at another hotel: continue here without the password. */
+  ngOnInit(): void {
+    const user = this.auth.user();
+    if (user?.role !== 'guest' || user.hotel_slug === this.slug() || user.previewing) {
+      return;
+    }
+    this.busy.set(true);
+    this.auth.handoffCode(this.slug()).subscribe({
+      next: (code) => this.auth.exchangeHandoff(this.slug(), code).subscribe(this.handlers()),
+      error: () => this.busy.set(false), // e.g. session expired: just show the form
+    });
+  }
+
+  protected consent(): void {
+    const token = this.step()?.data.consent_token;
+    if (!token) return;
+    this.busy.set(true);
+    this.error.set(null);
+    this.auth.consent(this.slug(), token).subscribe(this.handlers());
+  }
+
+  protected reset(f: NgForm): void {
+    this.submitted = true;
+    this.errors.set({});
+    if (f.invalid) {
+      Object.values(f.controls).forEach((c) => c.markAsTouched());
+      return;
+    }
+    const token = this.step()?.data.reset_token;
+    if (!token) return;
+    this.busy.set(true);
+    this.error.set(null);
+    this.auth.passwordReset(this.slug(), token, this.newPassword).subscribe(this.handlers());
+  }
+
+  protected cancelStep(): void {
+    this.step.set(null);
+    this.error.set(null);
+    this.errors.set({});
+    this.newPassword = '';
+    this.submitted = false;
+  }
 
   protected switchTo(mode: 'in' | 'up'): void {
     this.mode.set(mode);
@@ -145,16 +248,33 @@ export class GuestAuth {
             password: this.form.password,
             phone: this.form.phone.trim() || null,
           });
-    request.subscribe({
-      next: (user) => {
+    request.subscribe(this.handlers());
+  }
+
+  private handlers() {
+    return {
+      next: (user: AuthUser) => {
         this.busy.set(false);
+        this.step.set(null);
         this.signedIn.emit(user);
       },
       error: (err: unknown) => {
         this.busy.set(false);
+        const next = guestStep(err);
+        if (next) {
+          // the API asks for a step first (consent, new password)
+          this.cancelStep();
+          this.step.set(next);
+          return;
+        }
+        // A step's token that expired or was used (401) ends the step: the
+        // guest signs in again. Field errors (422) stay on the step's form.
+        if (this.step() && !(err instanceof HttpErrorResponse && err.status === 422)) {
+          this.cancelStep();
+        }
         this.errors.set(apiFieldErrors(err));
         this.error.set(apiErrorMessage(err, 'Something went wrong. Please try again.'));
       },
-    });
+    };
   }
 }

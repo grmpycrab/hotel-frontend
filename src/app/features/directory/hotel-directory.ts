@@ -4,6 +4,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 
 import { HotelListing } from '../../core/models/api.models';
 import { DirectoryService } from '../../core/services/directory.service';
+import { AuthService } from '../../core/services/auth.service';
 import { PublicSiteService } from '../../core/services/public-site.service';
 import { AssetPipe } from '../../shared/pipes/asset.pipe';
 
@@ -23,6 +24,7 @@ import { AssetPipe } from '../../shared/pipes/asset.pipe';
 export class HotelDirectory implements OnInit {
   private readonly directory = inject(DirectoryService);
   private readonly site = inject(PublicSiteService);
+  private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
 
@@ -58,4 +60,21 @@ export class HotelDirectory implements OnInit {
     return this.site.hotelPageUrl(hotel.subdomain);
   }
 
+  /**
+   * A signed-in guest going to a hotel on another site (its subdomain) takes
+   * the session along with a one-time code in the URL fragment, never the
+   * token. Same-site links (development /h/...) need nothing: the hotel page
+   * switches the session itself (GuestAuth).
+   */
+  protected visit(event: MouseEvent, hotel: HotelListing): void {
+    const url = this.siteUrl(hotel);
+    if (this.auth.user()?.role !== 'guest' || !/^https?:/.test(url) || event.ctrlKey || event.metaKey || event.shiftKey) {
+      return;
+    }
+    event.preventDefault();
+    this.auth.handoffCode(hotel.subdomain).subscribe({
+      next: (code) => location.assign(`${url}#handoff=${code}`),
+      error: () => location.assign(url),
+    });
+  }
 }

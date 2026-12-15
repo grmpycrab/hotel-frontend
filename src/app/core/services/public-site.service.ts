@@ -68,6 +68,13 @@ export class PublicSiteService {
    * development (HOTEL_LINKS, from the environment config). Use path() for
    * in-app navigation within the page that is already open.
    */
+  /**
+   * A one-time hand-off code another site passed in the URL fragment
+   * (#handoff=...), taken once and removed from the address bar right away
+   * (before the router or analytics see it). See AuthService.handoffCode().
+   */
+  readonly handoffCode: string | null = takeHandoffCode();
+
   hotelPageUrl(slug: string, ...rest: string[]): string {
     if (this.hostSlug === slug) {
       return this.path(slug, ...rest); // already on that hotel's subdomain
@@ -186,4 +193,11 @@ function readCart(): StoredCart | null {
   } catch {
     return null;
   }
+}
+
+function takeHandoffCode(): string | null {
+  const match = /^#handoff=([0-9a-f]{64})$/.exec(location.hash);
+  if (!match) return null;
+  history.replaceState(history.state, '', location.pathname + location.search);
+  return match[1];
 }
