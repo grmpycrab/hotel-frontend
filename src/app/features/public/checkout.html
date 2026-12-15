@@ -1,0 +1,151 @@
+@if (hotel(); as h) {
+  <div class="checkout">
+    <nav class="steps" aria-label="Checkout steps">
+      <ol>
+        @for (s of steps; track s.id; let i = $index) {
+          <li [class.done]="i < stepIndex()" [class.current]="i === stepIndex()">
+            @if (i < stepIndex()) {
+              <button type="button" (click)="go(s.id)">
+                <span class="dot"><app-icon name="check" /></span>{{ s.label }}
+              </button>
+            } @else {
+              <span [attr.aria-current]="i === stepIndex() ? 'step' : null">
+                <span class="dot">{{ i + 1 }}</span>{{ s.label }}
+              </span>
+            }
+          </li>
+        }
+        <li><span><span class="dot">4</span>Confirmation</span></li>
+      </ol>
+    </nav>
+
+    @if (!lines().length) {
+      <section class="panel empty">
+        <h1 #stepHeading tabindex="-1">Your booking is empty</h1>
+        <p>Choose your dates and rooms first.</p>
+        <button appButton type="button" (click)="backToRooms()">See rooms</button>
+      </section>
+    } @else {
+      <div class="grid">
+        <section class="panel">
+          @switch (step()) {
+            @case ('rooms') {
+              <h1 #stepHeading tabindex="-1">Your rooms</h1>
+              <ul class="lines">
+                @for (l of lines(); track l.room_type_id) {
+                  <li>
+                    @if (l.thumb_url) {
+                      <img [src]="'/' + l.thumb_url" alt="" width="96" height="72" />
+                    }
+                    <div>
+                      <p class="name">{{ l.quantity }} × {{ l.name }}</p>
+                      <p class="muted">Sleeps {{ l.capacity }} each · {{ l.nightly_rate | price: h.currency : '1.0-0' }}/night</p>
+                    </div>
+                    <p class="amount">{{ lineTotal(l) | price: h.currency }}</p>
+                  </li>
+                }
+              </ul>
+              @if (short()) {
+                <p class="warn" role="alert">
+                  These rooms sleep {{ capacity() }}; you're {{ guests() }}. Add a room before continuing.
+                </p>
+              }
+              <div class="actions">
+                <button appButton variant="secondary" type="button" (click)="backToRooms()">Change rooms</button>
+                <button appButton type="button" [disabled]="short()" (click)="next()">Continue</button>
+              </div>
+            }
+
+            @case ('guest') {
+              <h1 #stepHeading tabindex="-1">Guest details</h1>
+              @if (guest(); as g) {
+                <div class="signed-in">
+                  <app-icon name="users" />
+                  <div>
+                    <p class="name">{{ g.name }}</p>
+                    <p class="muted">{{ g.email }}</p>
+                  </div>
+                  <button type="button" class="link" (click)="signOutAndSwitch()">Not you?</button>
+                </div>
+                <app-field label="Special requests" optional helper="E.g. late arrival, extra pillows. The hotel will do its best.">
+                  <textarea appControl name="special_requests" rows="3" maxlength="1000" [(ngModel)]="specialRequests"></textarea>
+                </app-field>
+                <div class="actions">
+                  <button appButton variant="secondary" type="button" (click)="go('rooms')">Back</button>
+                  <button appButton type="button" (click)="next()">Continue</button>
+                </div>
+              } @else {
+                <p class="muted">Sign in or create an account at {{ h.name }} to book. Your rooms are kept.</p>
+                <app-guest-auth [slug]="h.slug" [hotelName]="h.name" />
+              }
+            }
+
+            @case ('payment') {
+              <h1 #stepHeading tabindex="-1">Payment</h1>
+              <p class="muted">You don't pay online. Choose how you'll pay the hotel.</p>
+              <fieldset class="methods" [attr.aria-invalid]="!!paymentError() || null" aria-describedby="pay-error">
+                <legend class="sr-only">Payment method</legend>
+                @for (m of h.payment_methods; track m) {
+                  <label class="method" [class.on]="paymentMethod === m">
+                    <input type="radio" name="payment_method" [value]="m" [(ngModel)]="paymentMethod" (ngModelChange)="paymentError.set(null)" />
+                    <span>
+                      <strong>{{ paymentLabel(m) }}</strong>
+                      <small>{{ paymentHelp(m) }}</small>
+                    </span>
+                  </label>
+                }
+              </fieldset>
+              @if (paymentError(); as e) {
+                <p id="pay-error" class="field-error" role="alert">{{ e }}</p>
+              }
+
+              @if (failure(); as f) {
+                <div class="failure" role="alert">
+                  <p class="title">{{ f.message }}</p>
+                  @if (f.detail) {
+                    <p>{{ f.detail }}</p>
+                  }
+                  @if (f.newTotal) {
+                    <p>Your booking total has been updated. Check it in the summary, then book again.</p>
+                  }
+                  @if (f.soldOut) {
+                    <p>We've updated your booking with what's still available.</p>
+                    <button appButton variant="secondary" type="button" (click)="backToRooms()">Choose other rooms</button>
+                  }
+                </div>
+              }
+
+              <div class="actions">
+                <button appButton variant="secondary" type="button" [disabled]="submitting()" (click)="go('guest')">Back</button>
+                <button appButton type="button" [disabled]="submitting() || short() || !lines().length" (click)="submit()">
+                  {{ submitting() ? 'Booking…' : 'Book now · ' + (total() | price: h.currency) }}
+                </button>
+              </div>
+            }
+          }
+        </section>
+
+        <!-- summary on every step -->
+        <aside class="panel summary" aria-labelledby="summary-title">
+          <h2 id="summary-title">{{ h.name }}</h2>
+          @if (search(); as s) {
+            <dl>
+              <div><dt>Check-in</dt><dd>{{ longDate(s.checkin) }}, from {{ h.check_in_time }}</dd></div>
+              <div><dt>Check-out</dt><dd>{{ longDate(s.checkout) }}, until {{ h.check_out_time }}</dd></div>
+              <div><dt>Stay</dt><dd>{{ nights() }} {{ nights() === 1 ? 'night' : 'nights' }} · {{ guests() }} {{ guests() === 1 ? 'guest' : 'guests' }}</dd></div>
+            </dl>
+          }
+          <ul class="sum-lines">
+            @for (l of lines(); track l.room_type_id) {
+              <li><span>{{ l.quantity }} × {{ l.name }}</span><span>{{ lineTotal(l) | price: h.currency }}</span></li>
+            }
+          </ul>
+          <p class="total"><span>Total</span><strong>{{ total() | price: h.currency }}</strong></p>
+          @if (h.cancellation_policy) {
+            <p class="policy">{{ h.cancellation_policy }}</p>
+          }
+        </aside>
+      </div>
+    }
+  </div>
+}

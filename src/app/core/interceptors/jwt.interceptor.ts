@@ -19,7 +19,8 @@ export const jwtInterceptor: HttpInterceptorFn = (req, next) => {
   const apiUrl = inject(API_BASE_URL);
 
   const isApiRequest = req.url === apiUrl || req.url.startsWith(`${apiUrl}/`);
-  const isLoginRequest = req.url === `${apiUrl}/auth/login`;
+  // the public hotel page signs guests in and up at /public/hotels/{slug}/auth/*
+  const isLoginRequest = req.url === `${apiUrl}/auth/login` || /\/public\/hotels\/[^/]+\/auth\//.test(req.url);
   const token = auth.token();
 
   const authReq =

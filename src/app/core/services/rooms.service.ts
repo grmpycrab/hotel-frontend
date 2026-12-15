@@ -18,7 +18,6 @@ export interface RoomTypeInput {
   description?: string | null;
   base_rate: string;
   capacity: number;
-  amenities?: string[] | null;
 }
 
 export interface RatePlanInput {

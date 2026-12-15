@@ -17,8 +17,19 @@ export class ThemeService {
   /** Current mode, exposed as a signal so components can react to changes. */
   readonly mode = signal<ThemeMode>(this.resolveInitialMode());
 
+  /**
+   * Accent of the hotel whose public page is open; wins over the signed-in
+   * user's hotel while set (a guest of one hotel may browse another's page).
+   */
+  private readonly pageAccent = signal<string | null>(null);
+
   constructor() {
-    effect(() => this.applyToDom(this.mode(), this.tenant.hotel()?.theme_color));
+    effect(() => this.applyToDom(this.mode(), this.pageAccent() ?? this.tenant.hotel()?.theme_color));
+  }
+
+  /** Brand the app with a public page's accent colour; null restores the tenant's. */
+  setPageAccent(accent: string | null): void {
+    this.pageAccent.set(accent);
   }
 
   toggle(): void {

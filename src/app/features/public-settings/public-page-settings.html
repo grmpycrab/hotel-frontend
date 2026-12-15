@@ -1,0 +1,345 @@
+<app-page-header title="Public page" subtitle="What guests see on your hotel's booking page.">
+  @if (pageUrl(); as url) {
+    <a appButton variant="secondary" [href]="url" target="_blank" rel="noopener">
+      <app-icon name="external" /> View page<span class="sr-only"> (opens in a new tab)</span>
+    </a>
+  }
+</app-page-header>
+
+@if (loadError()) {
+  <app-error-state title="Couldn't load the public page settings" [error]="loadError()" (retry)="load()" />
+} @else if (settings(); as s) {
+  @if (form; as f) {
+    @if (!s.feature_enabled) {
+      <p class="notice" role="status">
+        <app-icon name="ban" />
+        Online booking pages are not switched on for your hotel yet. You can prepare everything here; contact HotelDesk support to switch it on.
+      </p>
+    }
+
+    <form class="settings" (ngSubmit)="saveProfile()" (input)="touched()" (change)="touched()" novalidate>
+      <!-- visibility & branding -->
+      <section class="panel" aria-labelledby="h-visibility">
+        <h2 id="h-visibility">Visibility & branding</h2>
+
+        <label class="switch">
+          <input type="checkbox" name="is_public" [(ngModel)]="f.is_public" />
+          <span>
+            <strong>Show the public page</strong>
+            <small>Guests can find the page, see availability and book online. Off: the page answers "not available".</small>
+          </span>
+        </label>
+
+        <div class="brand">
+          <app-field label="Accent colour" helper="Buttons, links and highlights on the public page." [error]="errors()['theme_color']">
+            <span class="color">
+              <input type="color" name="theme_color_picker" aria-label="Pick accent colour" [(ngModel)]="f.theme_color" />
+              <input appControl name="theme_color" maxlength="7" pattern="#[0-9A-Fa-f]{6}" [(ngModel)]="f.theme_color" />
+            </span>
+          </app-field>
+
+          <div class="preview" aria-label="Accent preview" [style]="preview()">
+            <span class="preview-label">Preview</span>
+            <button type="button" class="p-btn" tabindex="-1">Check availability</button>
+            <span class="p-chip">2 left</span>
+            <a class="p-link" tabindex="-1">See all photos</a>
+          </div>
+        </div>
+
+        <div class="logo">
+          <div class="logo-box">
+            @if (s.hotel.logo_url) {
+              <img [src]="s.hotel.logo_url | asset" alt="Current logo" width="72" height="72" />
+            } @else {
+              <span aria-hidden="true">{{ s.hotel.name.slice(0, 2) }}</span>
+            }
+          </div>
+          <div class="logo-actions">
+            <strong>Logo</strong>
+            <small>Square image works best. JPG, PNG or WebP, up to {{ maxMb() }} MB.</small>
+            <span class="row">
+              <label class="file-btn" [class.disabled]="busy() === 'logo'">
+                <app-icon name="upload" /> {{ s.hotel.logo_url ? 'Replace' : 'Upload' }}
+                <input #logo type="file" [accept]="accept" [disabled]="busy() === 'logo'" (change)="uploadLogo(logo)" />
+              </label>
+              @if (s.hotel.logo_url) {
+                <button appButton variant="ghost" type="button" [disabled]="busy() === 'logo'" (click)="removeLogo()">Remove</button>
+              }
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <!-- photos -->
+      <section class="panel" aria-labelledby="h-photos">
+        <div class="panel-head">
+          <div>
+            <h2 id="h-photos">Hotel photos</h2>
+            <p class="muted">The cover photo is shown largest. {{ s.photos.length }} of {{ s.limits.max_hotel_photos }}.</p>
+          </div>
+          <label class="file-btn" [class.disabled]="busy() === 'photo' || s.photos.length >= s.limits.max_hotel_photos">
+            <app-icon name="upload" /> Add photos
+            <input #hp type="file" multiple [accept]="accept" [disabled]="busy() === 'photo' || s.photos.length >= s.limits.max_hotel_photos" (change)="uploadHotelPhotos(hp)" />
+          </label>
+        </div>
+        @if (s.photos.length) {
+          <ol class="photos" [attr.aria-busy]="busy() === 'photo'">
+            @for (p of s.photos; track p.id; let i = $index, first = $first, last = $last) {
+              <li>
+                <img [src]="'/' + p.thumb_url" [alt]="p.caption || 'Photo ' + (i + 1)" loading="lazy" width="160" height="120" />
+                @if (p.is_cover) {
+                  <span class="badge">Cover</span>
+                }
+                <input
+                  class="caption"
+                  [attr.aria-label]="'Caption for photo ' + (i + 1)"
+                  placeholder="Caption (also alt text)"
+                  maxlength="200"
+                  [value]="p.caption ?? ''"
+                  (keydown.enter)="$event.preventDefault(); captionHotelPhoto(p, cap.value)"
+                  (blur)="captionHotelPhoto(p, cap.value)"
+                  (input)="$event.stopPropagation()"
+                  (change)="$event.stopPropagation()"
+                  #cap
+                />
+                <span class="tools">
+                  <button type="button" class="icon" [disabled]="first || busy()" [attr.aria-label]="'Move photo ' + (i + 1) + ' earlier'" (click)="moveHotelPhoto(i, -1)"><app-icon name="chevronLeft" /></button>
+                  <button type="button" class="icon" [disabled]="last || busy()" [attr.aria-label]="'Move photo ' + (i + 1) + ' later'" (click)="moveHotelPhoto(i, 1)"><app-icon name="chevronRight" /></button>
+                  @if (!p.is_cover) {
+                    <button type="button" class="text" [disabled]="!!busy()" (click)="setCover(p)">Set as cover</button>
+                  }
+                  <button type="button" class="icon danger" [disabled]="!!busy()" [attr.aria-label]="'Delete photo ' + (i + 1)" (click)="deleteHotelPhoto(p)"><app-icon name="trash" /></button>
+                </span>
+              </li>
+            }
+          </ol>
+        } @else {
+          <p class="empty"><app-icon name="image" /> No photos yet. Add a few: guests book rooms they can see.</p>
+        }
+      </section>
+
+      <!-- about & location -->
+      <section class="panel" aria-labelledby="h-about">
+        <h2 id="h-about">About & location</h2>
+        <app-field label="Description" optional helper="A few sentences about the hotel." [error]="errors()['description']">
+          <textarea appControl name="description" rows="5" maxlength="5000" [(ngModel)]="f.description"></textarea>
+        </app-field>
+        <div class="grid-2">
+          <app-field label="Address" optional [error]="errors()['address']">
+            <input appControl name="address" maxlength="255" autocomplete="street-address" [(ngModel)]="f.address" />
+          </app-field>
+          <app-field label="City" optional [error]="errors()['city']">
+            <input appControl name="city" maxlength="100" [(ngModel)]="f.city" />
+          </app-field>
+          <app-field label="Province" optional [error]="errors()['province']">
+            <input appControl name="province" maxlength="100" [(ngModel)]="f.province" />
+          </app-field>
+          <app-field label="Country" optional [error]="errors()['country']">
+            <input appControl name="country" maxlength="100" [(ngModel)]="f.country" />
+          </app-field>
+          <app-field label="Latitude" optional helper="For the map pin, e.g. 10.310300" [error]="errors()['latitude']">
+            <input appControl name="latitude" inputmode="decimal" [(ngModel)]="f.latitude" />
+          </app-field>
+          <app-field label="Longitude" optional helper="e.g. 123.979200" [error]="errors()['longitude']">
+            <input appControl name="longitude" inputmode="decimal" [(ngModel)]="f.longitude" />
+          </app-field>
+        </div>
+      </section>
+
+      <!-- stay rules & payment -->
+      <section class="panel" aria-labelledby="h-policies">
+        <h2 id="h-policies">Policies & payment</h2>
+        <div class="grid-2">
+          <app-field label="Check-in from" [error]="errors()['check_in_time']">
+            <input appControl type="time" name="check_in_time" required [(ngModel)]="f.check_in_time" />
+          </app-field>
+          <app-field label="Check-out until" [error]="errors()['check_out_time']">
+            <input appControl type="time" name="check_out_time" required [(ngModel)]="f.check_out_time" />
+          </app-field>
+        </div>
+        <app-field label="Cancellation policy" optional [error]="errors()['cancellation_policy']">
+          <textarea appControl name="cancellation_policy" rows="3" maxlength="5000" [(ngModel)]="f.cancellation_policy"></textarea>
+        </app-field>
+        <fieldset class="checks">
+          <legend>Payment methods guests can choose</legend>
+          @for (m of s.payment_method_options; track m) {
+            <label>
+              <input type="checkbox" [name]="'pm-' + m" [checked]="f.payment_methods.includes(m)" (change)="toggleIn(f.payment_methods, m, $any($event.target).checked)" />
+              {{ paymentLabel(m) }}
+            </label>
+          }
+          @if (errors()['payment_methods']; as e) {
+            <p class="field-error" role="alert">{{ e }}</p>
+          }
+        </fieldset>
+      </section>
+
+      <!-- contact -->
+      <section class="panel" aria-labelledby="h-contact">
+        <h2 id="h-contact">Contact</h2>
+        <div class="grid-2">
+          <app-field label="Phone" optional [error]="errors()['contact_phone']">
+            <input appControl type="tel" name="contact_phone" maxlength="30" [(ngModel)]="f.contact_phone" />
+          </app-field>
+          <app-field label="Email" optional [error]="errors()['contact_email']">
+            <input appControl type="email" name="contact_email" maxlength="150" [(ngModel)]="f.contact_email" />
+          </app-field>
+          <app-field label="Facebook page" optional helper="https://facebook.com/…" [error]="errors()['facebook_url']">
+            <input appControl type="url" name="facebook_url" maxlength="255" [(ngModel)]="f.facebook_url" />
+          </app-field>
+        </div>
+      </section>
+
+      <!-- hotel amenities -->
+      <section class="panel" aria-labelledby="h-amenities">
+        <h2 id="h-amenities">Hotel amenities</h2>
+        <fieldset class="checks amenities">
+          <legend class="sr-only">Hotel amenities</legend>
+          @for (a of hotelAmenities(); track a.id) {
+            <label>
+              <input type="checkbox" [name]="'ha-' + a.id" [checked]="f.amenity_ids.includes(a.id)" (change)="toggleIn(f.amenity_ids, a.id, $any($event.target).checked)" />
+              <app-icon [name]="icon(a.icon)" /> {{ a.name }}
+            </label>
+          }
+        </fieldset>
+        @if (errors()['amenity_ids']; as e) {
+          <p class="field-error" role="alert">{{ e }}</p>
+        }
+      </section>
+
+      <div class="savebar" [class.dirty]="profileDirty()">
+        <span role="status">{{ profileDirty() ? 'You have unsaved changes.' : 'All changes saved.' }}</span>
+        <button appButton variant="ghost" type="button" [disabled]="!profileDirty() || busy() === 'profile'" (click)="resetProfile()">Discard</button>
+        <button appButton type="submit" [disabled]="!profileDirty() || busy() === 'profile'">
+          {{ busy() === 'profile' ? 'Saving…' : 'Save changes' }}
+        </button>
+      </div>
+    </form>
+
+    <!-- custom amenities -->
+    <section class="panel" aria-labelledby="h-custom">
+      <h2 id="h-custom">Your own amenities</h2>
+      <p class="muted">Add what the standard list doesn't have. Then tick them above or on a room type below.</p>
+      @if (customAmenities().length) {
+        <ul class="custom">
+          @for (a of customAmenities(); track a.id) {
+            <li>
+              @if (renaming() === a.id) {
+                <input
+                  appControl
+                  class="rename"
+                  [attr.aria-label]="'New name for ' + a.name"
+                  maxlength="100"
+                  [(ngModel)]="renameTo"
+                  (keydown.enter)="saveRename(a)"
+                  (keydown.escape)="renaming.set(null)"
+                />
+                <button appButton type="button" [disabled]="busy() === 'amenity'" (click)="saveRename(a)">Save</button>
+                <button appButton variant="ghost" type="button" (click)="renaming.set(null)">Cancel</button>
+              } @else {
+                <span class="name"><app-icon [name]="icon(a.icon)" /> {{ a.name }} <small>{{ a.scope === 'hotel' ? 'Hotel' : 'Room' }}</small></span>
+                <button type="button" class="text" (click)="startRename(a)">Rename</button>
+                <button type="button" class="icon danger" [attr.aria-label]="'Delete ' + a.name" [disabled]="busy() === 'amenity'" (click)="deleteAmenity(a)"><app-icon name="trash" /></button>
+              }
+            </li>
+          }
+        </ul>
+      }
+      <form class="add" (ngSubmit)="addAmenity()">
+        <app-field label="New amenity">
+          <input appControl name="new_amenity" maxlength="100" placeholder="e.g. Karaoke room" [(ngModel)]="newAmenity.name" />
+        </app-field>
+        <app-field label="For">
+          <select appControl name="new_scope" [(ngModel)]="newAmenity.scope">
+            <option value="room">Rooms</option>
+            <option value="hotel">The hotel</option>
+          </select>
+        </app-field>
+        <button appButton variant="secondary" type="submit" [disabled]="!newAmenity.name.trim() || busy() === 'amenity'">Add</button>
+      </form>
+    </section>
+
+    <!-- room types -->
+    <section class="panel" aria-labelledby="h-types">
+      <h2 id="h-types">Room types</h2>
+      <p class="muted">Name, rate and capacity are edited under Room types & rates.</p>
+      @for (t of s.room_types; track t.id) {
+        @if (typeForms[t.id]; as tf) {
+          <details class="type" [open]="typeDirty(t.id)">
+            <summary>
+              <strong>{{ t.name }}</strong>
+              <span class="muted">{{ t.photos.length }} {{ t.photos.length === 1 ? 'photo' : 'photos' }} · {{ tf.amenity_ids.length }} amenities</span>
+              @if (typeDirty(t.id)) {
+                <span class="unsaved">Unsaved</span>
+              }
+            </summary>
+
+            <form class="type-body" (ngSubmit)="saveType(t)" (input)="touched()" (change)="touched()">
+              <app-field label="Description" optional [error]="typeErrors()[t.id]?.['description']">
+                <textarea appControl [name]="'d-' + t.id" rows="3" maxlength="5000" [(ngModel)]="tf.description"></textarea>
+              </app-field>
+              <div class="grid-2">
+                <app-field label="Bed type" optional helper="e.g. 1 queen bed" [error]="typeErrors()[t.id]?.['bed_type']">
+                  <input appControl [name]="'b-' + t.id" maxlength="50" [(ngModel)]="tf.bed_type" />
+                </app-field>
+                <app-field label="Size (m²)" optional [error]="typeErrors()[t.id]?.['size_sqm']">
+                  <input appControl [name]="'s-' + t.id" inputmode="decimal" [(ngModel)]="tf.size_sqm" />
+                </app-field>
+              </div>
+              <fieldset class="checks amenities">
+                <legend>Room amenities</legend>
+                @for (a of roomAmenities(); track a.id) {
+                  <label>
+                    <input type="checkbox" [name]="'ra-' + t.id + '-' + a.id" [checked]="tf.amenity_ids.includes(a.id)" (change)="toggleIn(tf.amenity_ids, a.id, $any($event.target).checked)" />
+                    <app-icon [name]="icon(a.icon)" /> {{ a.name }}
+                  </label>
+                }
+              </fieldset>
+              <span class="row end">
+                <button appButton type="submit" [disabled]="!typeDirty(t.id) || busy() === 'type-' + t.id">Save {{ t.name }}</button>
+              </span>
+            </form>
+
+            <div class="panel-head">
+              <h3>Photos</h3>
+              <label class="file-btn" [class.disabled]="busy() === 'type-' + t.id || t.photos.length >= s.limits.max_room_type_photos">
+                <app-icon name="upload" /> Add photos
+                <input #tp type="file" multiple [accept]="accept" [disabled]="busy() === 'type-' + t.id || t.photos.length >= s.limits.max_room_type_photos" (change)="uploadTypePhotos(t, tp)" />
+              </label>
+            </div>
+            @if (t.photos.length) {
+              <ol class="photos">
+                @for (p of t.photos; track p.id; let i = $index, first = $first, last = $last) {
+                  <li>
+                    <img [src]="'/' + p.thumb_url" [alt]="p.caption || t.name + ' photo ' + (i + 1)" loading="lazy" width="160" height="120" />
+                    <input
+                      class="caption"
+                      [attr.aria-label]="'Caption for ' + t.name + ' photo ' + (i + 1)"
+                      placeholder="Caption"
+                      maxlength="200"
+                      [value]="p.caption ?? ''"
+                      (keydown.enter)="$event.preventDefault(); captionTypePhoto(t, p, tcap.value)"
+                      (blur)="captionTypePhoto(t, p, tcap.value)"
+                      #tcap
+                    />
+                    <span class="tools">
+                      <button type="button" class="icon" [disabled]="first || busy()" [attr.aria-label]="'Move photo ' + (i + 1) + ' earlier'" (click)="moveTypePhoto(t, i, -1)"><app-icon name="chevronLeft" /></button>
+                      <button type="button" class="icon" [disabled]="last || busy()" [attr.aria-label]="'Move photo ' + (i + 1) + ' later'" (click)="moveTypePhoto(t, i, 1)"><app-icon name="chevronRight" /></button>
+                      <button type="button" class="icon danger" [disabled]="!!busy()" [attr.aria-label]="'Delete ' + t.name + ' photo ' + (i + 1)" (click)="deleteTypePhoto(t, p)"><app-icon name="trash" /></button>
+                    </span>
+                  </li>
+                }
+              </ol>
+            } @else {
+              <p class="empty"><app-icon name="image" /> No photos for {{ t.name }} yet.</p>
+            }
+          </details>
+        }
+      } @empty {
+        <p class="empty">No room types yet.</p>
+      }
+    </section>
+  }
+} @else {
+  <app-skeleton variant="text" [count]="8" />
+}

@@ -22,6 +22,7 @@ export const NAV: NavLink[] = [
   { path: '/bookings/new', label: 'New booking', icon: 'plus', roles: ['guest', 'front_desk', 'hotel_admin'] },
   { path: '/rooms', label: 'Rooms', icon: 'bed', roles: ['hotel_admin', 'front_desk'] },
   { path: '/room-types', label: 'Room types & rates', icon: 'tag', roles: ['hotel_admin'] },
+  { path: '/public-page', label: 'Public page', icon: 'globe', roles: ['hotel_admin'] },
   { path: '/guests', label: 'Guests', icon: 'users', roles: ['hotel_admin', 'front_desk'] },
   { path: '/payments', label: 'Payments', icon: 'wallet', roles: ['hotel_admin', 'accounting'] },
   { path: '/reviews', label: 'Reviews', icon: 'star', roles: ['hotel_admin', 'front_desk'], feature: 'reviews' },

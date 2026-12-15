@@ -1,0 +1,285 @@
+@if (hotel(); as h) {
+  <!-- 2. gallery -->
+  <app-hotel-gallery [photos]="h.photos" [hotelName]="h.name" />
+
+  <div class="layout">
+    <div class="content">
+      <!-- 3. identity -->
+      <section class="identity">
+        <h1>{{ h.name }}</h1>
+        <p class="where">
+          @if (place()) {
+            <span><app-icon name="mapPin" /> {{ place() }}</span>
+          }
+          @if (h.reviews_enabled && h.rating.rating_count > 0) {
+            <a class="rating" href="#reviews">
+              <app-icon name="star" />
+              <strong>{{ h.rating.rating_avg }}</strong>
+              <span>({{ h.rating.rating_count }} {{ h.rating.rating_count === 1 ? 'review' : 'reviews' }})</span>
+            </a>
+          }
+        </p>
+        @if (mainAmenities().length) {
+          <ul class="pills" aria-label="Main amenities">
+            @for (a of mainAmenities(); track a.code) {
+              <li><app-icon [name]="icon(a.icon)" /> {{ a.name }}</li>
+            }
+          </ul>
+        }
+      </section>
+
+      <!-- 4. booking bar -->
+      <div #barSentinel class="bar-sentinel" aria-hidden="true"></div>
+      <form class="booking-bar" aria-label="Check availability" (ngSubmit)="checkAvailability()" novalidate>
+        <label class="f">
+          <span>Check-in</span>
+          <input type="date" name="checkin" required [min]="today()" [(ngModel)]="checkin" (ngModelChange)="datesChanged()" />
+        </label>
+        <label class="f">
+          <span>Check-out @if (formNights()) {<em>· {{ formNights() }} {{ formNights() === 1 ? 'night' : 'nights' }}</em>}</span>
+          <input type="date" name="checkout" required [min]="checkin || today()" [(ngModel)]="checkout" (ngModelChange)="datesChanged()" />
+        </label>
+        <label class="f small">
+          <span>Adults</span>
+          <input type="number" name="adults" min="1" max="20" inputmode="numeric" [(ngModel)]="adults" />
+        </label>
+        <label class="f small">
+          <span>Children</span>
+          <input type="number" name="children" min="0" max="20" inputmode="numeric" [(ngModel)]="children" />
+        </label>
+        <button appButton type="submit">Check availability</button>
+        @if (formError(); as e) {
+          <p class="bar-error" role="alert">{{ e }}</p>
+        }
+      </form>
+
+      <!-- phone, scrolled past the search: a compact bar at the bottom (the cart bar takes over once rooms are chosen) -->
+      @if (barPinned() && !cartLines().length) {
+        <div class="mini-bar">
+          <span>
+            @if (store.search(); as q) {
+              {{ shortDate(q.checkin) }} – {{ shortDate(q.checkout) }} · {{ q.adults + q.children }} {{ q.adults + q.children === 1 ? 'guest' : 'guests' }}
+            } @else {
+              Find your dates
+            }
+          </span>
+          <button appButton type="button" (click)="editSearch()">{{ store.search() ? 'Change' : 'Choose dates' }}</button>
+        </div>
+      }
+
+      <!-- 5. rooms -->
+      <section id="rooms" class="section" aria-labelledby="rooms-title">
+        <div class="section-head">
+          <h2 id="rooms-title">Rooms</h2>
+          @if (store.search(); as s) {
+            <p class="search-note">
+              {{ longDate(s.checkin) }} – {{ longDate(s.checkout) }} · {{ s.adults + s.children }}
+              {{ s.adults + s.children === 1 ? 'guest' : 'guests' }}
+              <button type="button" class="link" (click)="clearSearch()">Clear dates</button>
+            </p>
+          }
+        </div>
+
+        @if (store.roomTypes().state === 'error') {
+          <app-error-state title="We couldn't load the rooms" (retry)="store.loadRoomTypes()" />
+        } @else if (store.availability()?.state === 'error') {
+          <app-error-state
+            title="We couldn't check availability"
+            [error]="availabilityError()"
+            (retry)="retryAvailability()"
+          />
+        } @else if (cards(); as list) {
+          @if (list.length === 0 && searched()) {
+            <app-empty-state icon="calendar" title="No rooms left for these dates">
+              Try other dates, or fewer guests per room.
+            </app-empty-state>
+          } @else if (list.length === 0) {
+            <app-empty-state icon="bed" title="No rooms listed yet">This hotel hasn't published its rooms online.</app-empty-state>
+          } @else {
+            <ul class="room-list">
+              @for (c of list; track c.type.id) {
+                <li class="room-card" [class.chosen]="inCart(c.type.id) > 0">
+                  <button type="button" class="room-open" (click)="openRoom(c)" [attr.aria-label]="'Details of ' + c.type.name">
+                    @if (c.type.photos[0]; as p) {
+                      <img [src]="'/' + p.thumb_url" [alt]="p.caption || c.type.name" loading="lazy" />
+                    } @else {
+                      <span class="ph" aria-hidden="true"><app-icon name="bed" /></span>
+                    }
+                  </button>
+                  <div class="room-body">
+                    <h3><button type="button" class="link title" (click)="openRoom(c)">{{ c.type.name }}</button></h3>
+                    <ul class="facts">
+                      <li><app-icon name="users" /> Sleeps {{ c.type.capacity }}</li>
+                      @if (c.type.bed_type) {
+                        <li><app-icon name="bed" /> {{ c.type.bed_type }}</li>
+                      }
+                      @if (h.reviews_enabled && c.type.rating_count > 0) {
+                        <li><app-icon name="star" /> {{ c.type.rating_avg }} ({{ c.type.rating_count }})</li>
+                      }
+                    </ul>
+                    @if (c.quote && c.quote.available_count <= 3) {
+                      <p class="low">Only {{ c.quote.available_count }} left</p>
+                    }
+                  </div>
+                  <div class="room-price">
+                    @if (c.quote; as q) {
+                      <p class="amount">{{ q.stay_total | price: h.currency }}</p>
+                      <p class="per">{{ q.nights }} {{ q.nights === 1 ? 'night' : 'nights' }} · {{ q.nightly_rate | price: h.currency : '1.0-0' }}/night</p>
+                      @if (inCart(c.type.id) > 0) {
+                        <div class="stepper" role="group" [attr.aria-label]="c.type.name + ' rooms'">
+                          <button type="button" [attr.aria-label]="'One ' + c.type.name + ' fewer'" (click)="setQuantity(c, inCart(c.type.id) - 1)">
+                            <app-icon name="minus" />
+                          </button>
+                          <output aria-live="polite">{{ inCart(c.type.id) }}</output>
+                          <button
+                            type="button"
+                            [attr.aria-label]="'One ' + c.type.name + ' more'"
+                            [disabled]="inCart(c.type.id) >= q.available_count"
+                            (click)="setQuantity(c, inCart(c.type.id) + 1)"
+                          >
+                            <app-icon name="plus" />
+                          </button>
+                        </div>
+                      } @else {
+                        <button appButton type="button" (click)="setQuantity(c, 1)">Add</button>
+                      }
+                    } @else {
+                      <p class="from">from <strong>{{ c.type.base_rate | price: h.currency : '1.0-0' }}</strong>/night</p>
+                      <button appButton variant="secondary" type="button" (click)="openRoom(c)">View room</button>
+                    }
+                  </div>
+                </li>
+              }
+            </ul>
+          }
+        } @else {
+          <app-skeleton variant="rows" [count]="3" />
+        }
+      </section>
+
+      <!-- 6. reviews -->
+      @if (h.reviews_enabled) {
+        <section id="reviews" class="section" aria-labelledby="reviews-title">
+          <h2 id="reviews-title">Reviews</h2>
+          @switch (reviewsState()) {
+            @case ('loading') {
+              <app-skeleton variant="text" [count]="4" />
+            }
+            @case ('error') {
+              <app-error-state title="We couldn't load the reviews" (retry)="loadReviews()" />
+            }
+            @default {
+              @if (summary(); as s) {
+                @if (s.rating_count > 0) {
+                  <app-rating-summary [summary]="s" />
+                }
+              }
+              @if (reviews().length === 0) {
+                <app-empty-state icon="message" title="No reviews yet">Guests can review their stay after checking out.</app-empty-state>
+              } @else {
+                <ul class="reviews">
+                  @for (r of reviews(); track r.id) {
+                    <li>
+                      <div class="review-head">
+                        <strong>{{ r.guest_name }}</strong>
+                        <app-stars [value]="r.overall" />
+                        <time [attr.datetime]="r.created_at">{{ longDate(r.created_at.slice(0, 10)) }}</time>
+                      </div>
+                      @if (r.comment) {
+                        <p class="comment">{{ r.comment }}</p>
+                      }
+                      @if (r.hotel_reply) {
+                        <div class="reply">
+                          <p class="reply-by">Reply from {{ h.name }}</p>
+                          <p>{{ r.hotel_reply }}</p>
+                        </div>
+                      }
+                    </li>
+                  }
+                </ul>
+                @if (reviewPage(); as p) {
+                  @if (reviews().length < p.total) {
+                    <button appButton variant="secondary" type="button" [disabled]="moreLoading()" (click)="moreReviews()">
+                      {{ moreLoading() ? 'Loading…' : 'See all ' + p.total + ' reviews' }}
+                    </button>
+                  }
+                }
+              }
+            }
+          }
+        </section>
+      }
+
+      <!-- 7. good to know -->
+      <section class="section" aria-labelledby="know-title">
+        <h2 id="know-title">Good to know</h2>
+        <dl class="know">
+          <div>
+            <dt><app-icon name="clock" /> Check-in / check-out</dt>
+            <dd>Check-in from {{ h.check_in_time }} · Check-out until {{ h.check_out_time }}</dd>
+          </div>
+          @if (h.cancellation_policy) {
+            <div>
+              <dt><app-icon name="calendar" /> Cancellation</dt>
+              <dd class="pre">{{ h.cancellation_policy }}</dd>
+            </div>
+          }
+          @if (h.payment_methods.length) {
+            <div>
+              <dt><app-icon name="wallet" /> Payment</dt>
+              <dd>{{ h.payment_methods.map(paymentLabel).join(' · ') }}</dd>
+            </div>
+          }
+          @if (h.contact.phone || h.contact.email) {
+            <div>
+              <dt><app-icon name="phone" /> Contact</dt>
+              <dd>
+                @if (h.contact.phone) {
+                  <a [href]="'tel:' + h.contact.phone">{{ h.contact.phone }}</a>
+                }
+                @if (h.contact.phone && h.contact.email) { · }
+                @if (h.contact.email) {
+                  <a [href]="'mailto:' + h.contact.email">{{ h.contact.email }}</a>
+                }
+              </dd>
+            </div>
+          }
+        </dl>
+      </section>
+
+      <!-- 8. location -->
+      <section id="location" class="section" aria-labelledby="location-title">
+        <h2 id="location-title">Location</h2>
+        @if (addressLine()) {
+          <p class="address"><app-icon name="mapPin" /> {{ addressLine() }}</p>
+        }
+        @if (mapUrl(); as url) {
+          <iframe class="map" [src]="url" [title]="'Map showing ' + h.name" loading="lazy" referrerpolicy="no-referrer"></iframe>
+        }
+        @if (directionsUrl(); as d) {
+          <a class="directions" [href]="d" target="_blank" rel="noopener noreferrer">
+            Get directions <app-icon name="external" /><span class="sr-only"> (opens in a new tab)</span>
+          </a>
+        }
+      </section>
+
+      <!-- 9. about -->
+      @if (h.description) {
+        <section class="section" aria-labelledby="about-title">
+          <h2 id="about-title">About {{ h.name }}</h2>
+          <p class="about">{{ h.description }}</p>
+        </section>
+      }
+    </div>
+
+    <!-- booking cart: side panel (desktop) / bottom bar + sheet (mobile) -->
+    <app-cart-panel
+      [lines]="cartLines()"
+      [currency]="h.currency"
+      [summary]="cartSummary()"
+      [searched]="searched()"
+      (quantity)="changeLine($event.line, $event.quantity)"
+      (continue)="continueToCheckout()"
+    />
+  </div>
+}

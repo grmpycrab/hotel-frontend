@@ -42,10 +42,35 @@ const PATHS = {
   star: 'm12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z',
   message: 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z',
   ban: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM4.9 4.9l14.2 14.2',
+  // amenities and the public hotel page
+  wifi: 'M2 8.8a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 20h.01',
+  pool: 'M2 20c2 0 2-1.5 4-1.5S8 20 10 20s2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5M8 16V5a2 2 0 0 1 4 0M16 16V5a2 2 0 0 0-4 0M8 9h8M8 13h8',
+  car: 'M3 13l2-6h14l2 6v5h-2.5M5.5 18H3v-5M3 13h18M7 18a2 2 0 1 0 4 0 2 2 0 0 0-4 0M13 18a2 2 0 1 0 4 0 2 2 0 0 0-4 0',
+  beach: 'M2 20h20M12 20 8 8M3 9a9 9 0 0 1 14-3l-9 2zM15 20a3 3 0 0 1 6 0',
+  utensils: 'M5 2v8a2 2 0 0 0 4 0V2M7 10v12M19 15V2a4 4 0 0 0-4 4v7h4zM19 15v7',
+  snowflake: 'M12 2v20M3.3 7l17.4 10M20.7 7 3.3 17M9 4l3 2 3-2M9 20l3-2 3 2',
+  shower: 'M4 20 14 6M10 4a6 6 0 0 1 8 8zM13 15h.01M16 18h.01M10 18h.01M13 21h.01',
+  tv: 'M3 7h18v12H3zM8 3l4 4 4-4M8 22h8',
+  fridge: 'M6 2h12v20H6zM6 10h12M9 5v2M9 13v3',
+  coffee: 'M4 9h13v5a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6zM17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 2v3M12 2v3',
+  briefcase: 'M3 7h18v13H3zM8 7V4h8v3M3 13h18',
+  mapPin: 'M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
+  image: 'M3 4h18v16H3zM8.5 10.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM21 15l-5-5L5 20',
+  minus: 'M5 12h14',
+  external: 'M14 4h6v6M20 4 10 14M18 14v6H4V6h6',
+  mail: 'M3 5h18v14H3zM3 6l9 7 9-7',
+  upload: 'M12 16V4M6 10l6-6 6 6M4 20h16',
+  trash: 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',
+  globe: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20',
   eyeOff: 'M17.9 17.9A10.1 10.1 0 0 1 12 20c-7 0-11-8-11-8a18.5 18.5 0 0 1 5.1-5.9M9.9 4.2A9.1 9.1 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.2 3.2M14.1 14.1a3 3 0 1 1-4.2-4.2M1 1l22 22',
 } as const;
 
 export type IconName = keyof typeof PATHS;
+
+/** An icon name stored as data (e.g. amenities.icon), or 'check' when the set has no such icon. */
+export function iconOrDefault(name: string | null | undefined): IconName {
+  return name && Object.prototype.hasOwnProperty.call(PATHS, name) ? (name as IconName) : 'check';
+}
 
 @Component({
   selector: 'app-icon',

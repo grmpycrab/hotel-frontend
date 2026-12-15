@@ -9,7 +9,7 @@
       @if (hotel(); as h) {
         <div class="hotel-chip" [title]="h.name">
           @if (h.logo_url) {
-            <img class="hotel-logo" [src]="h.logo_url" alt="" />
+            <img class="hotel-logo" [src]="h.logo_url | asset" alt="" />
           } @else {
             <span class="hotel-logo" aria-hidden="true">{{ h.code.slice(0, 3) }}</span>
           }

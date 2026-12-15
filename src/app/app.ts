@@ -13,7 +13,9 @@ import { CommandPaletteService } from './shared/components/command-palette/comma
 import { RoleSwitcher } from './shared/components/role-switcher/role-switcher';
 import { ThemeService } from './shared/theme/theme.service';
 import { TenantService } from './core/services/tenant.service';
+import { PublicSiteService } from './core/services/public-site.service';
 import { ToastHost } from './shared/ui/toast';
+import { AssetPipe } from './shared/pipes/asset.pipe';
 
 const ROLE_LABELS: Record<Role, string> = {
   super_admin: 'Platform admin',
@@ -28,7 +30,7 @@ const BARE_PAGES = ['/login', '/forgot-password', '/hotels', '/change-password']
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, IconComponent, RoleSwitcher, ToastHost],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, IconComponent, RoleSwitcher, ToastHost, AssetPipe],
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })
@@ -40,6 +42,7 @@ export class App {
   private readonly tenant = inject(TenantService);
   private readonly bookings = inject(BookingsService);
   private readonly palette = inject(CommandPaletteService);
+  private readonly publicSite = inject(PublicSiteService);
   /** current hotel (name, logo) for the sidebar; null for super_admin */
   protected readonly hotel = this.tenant.hotel;
 
@@ -54,9 +57,10 @@ export class App {
     { initialValue: this.router.url },
   );
 
-  protected readonly showShell = computed(
-    () => this.user() !== null && !BARE_PAGES.some((p) => this.url().split('?')[0] === p),
-  );
+  protected readonly showShell = computed(() => {
+    const path = this.url().split(/[?#]/)[0];
+    return this.user() !== null && !BARE_PAGES.includes(path) && !this.publicSite.isPublicPath(path);
+  });
 
   protected readonly navLinks = computed(() => navFor(this.user()?.role, this.tenant.features()));
 

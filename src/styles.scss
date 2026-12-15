@@ -328,3 +328,16 @@ legend {
   text-align: left;
   pointer-events: none;
 }
+
+/* Visually hidden, still read by screen readers (also works on <legend>). */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  max-width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

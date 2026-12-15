@@ -69,6 +69,17 @@
         }
         <p class="forgot"><a routerLink="/forgot-password">Forgot password?</a></p>
 
+        @if (hotelChoices().length) {
+          <div class="float-field">
+            <select id="hotel" name="hotel" [(ngModel)]="hotel" [ngModelOptions]="{ standalone: true }">
+              @for (h of hotelChoices(); track h.slug) {
+                <option [value]="h.slug">{{ h.name }}</option>
+              }
+            </select>
+            <label for="hotel">Hotel</label>
+          </div>
+        }
+
         @if (error(); as message) {
           <p class="error" role="alert">{{ message }}</p>
         }

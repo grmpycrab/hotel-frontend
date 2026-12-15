@@ -1,6 +1,7 @@
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 
 import { RoomType } from '../../../core/models/api.models';
 import { RoomsService, RoomTypeInput } from '../../../core/services/rooms.service';
@@ -9,12 +10,12 @@ import { Button, Control, Drawer, Field, formError,
   friendlyError, PreviewLock } from '../../../shared/ui';
 
 /** fields this form shows API errors next to (see formError) */
-const FIELDS = ['name', 'base_rate', 'capacity', 'amenities', 'description'];
+const FIELDS = ['name', 'base_rate', 'capacity', 'description'];
 
 /** Add or edit a room type in a drawer; closes with the saved type. */
 @Component({
   selector: 'app-room-type-form',
-  imports: [FormsModule, Drawer, Field, Control, Button, PreviewLock],
+  imports: [FormsModule, RouterLink, Drawer, Field, Control, Button, PreviewLock],
   template: `
     <app-drawer #drawer [dirty]="isDirty()" [title]="data ? 'Edit ' + data.name : 'Add room type'">
       <form id="type-form" novalidate (ngSubmit)="save()">
@@ -29,9 +30,7 @@ const FIELDS = ['name', 'base_rate', 'capacity', 'amenities', 'description'];
             <input appControl type="number" name="capacity" min="1" max="50" required [(ngModel)]="form.capacity" />
           </app-field>
         </div>
-        <app-field label="Amenities" optional helper="Separate with commas, e.g. wifi, aircon, breakfast" [error]="errors()['amenities']">
-          <input appControl name="amenities" [(ngModel)]="form.amenities" />
-        </app-field>
+        <p class="hint">Amenities, photos, bed type and size are set on the <a routerLink="/public-page" (click)="ref.close()">Public page</a> screen.</p>
         <app-field label="Description" optional [error]="errors()['description']">
           <textarea appControl name="description" rows="3" maxlength="5000" [(ngModel)]="form.description"></textarea>
         </app-field>
@@ -44,6 +43,8 @@ const FIELDS = ['name', 'base_rate', 'capacity', 'amenities', 'description'];
     </app-drawer>
   `,
   styles: `
+    .hint { margin: 0; color: var(--text-secondary); font-size: var(--text-sm); }
+    .hint a { color: var(--primary-text); }
     .pair {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -65,7 +66,6 @@ export class RoomTypeForm {
     description: this.data?.description ?? '',
     base_rate: this.data?.base_rate ?? '',
     capacity: this.data?.capacity ?? 2,
-    amenities: (this.data?.amenities ?? []).join(', '),
   };
 
   /** snapshot of the form as opened, to tell when it has been edited */
@@ -76,13 +76,11 @@ export class RoomTypeForm {
   }
 
   protected save(): void {
-    const amenities = this.form.amenities.split(',').map((a) => a.trim()).filter(Boolean);
     const body: RoomTypeInput = {
       name: this.form.name.trim(),
       description: this.form.description.trim() || null,
       base_rate: String(this.form.base_rate).trim(),
       capacity: Number(this.form.capacity),
-      amenities: amenities.length ? amenities : null,
     };
     this.saving.set(true);
     this.error.set(null);

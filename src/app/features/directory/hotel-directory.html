@@ -18,7 +18,7 @@
       @for (hotel of hotels(); track hotel.subdomain) {
         <li class="hotel" [style.--brand]="hotel.theme_color || null">
           @if (hotel.logo_url) {
-            <img [src]="hotel.logo_url" alt="" width="56" height="56" />
+            <img [src]="hotel.logo_url | asset" alt="" width="56" height="56" />
           } @else {
             <span class="monogram" aria-hidden="true">{{ hotel.name.charAt(0) }}</span>
           }

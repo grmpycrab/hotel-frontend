@@ -1,0 +1,89 @@
+@if (hotel(); as h) {
+  <div class="wrap">
+    @if (booking(); as b) {
+      <section class="panel" aria-labelledby="done-title">
+        <div class="head">
+          <span class="ok" aria-hidden="true"><app-icon name="check" /></span>
+          <div>
+            <h1 id="done-title" tabindex="-1">Booking received</h1>
+            <p class="muted">The hotel will confirm it. Keep your booking reference.</p>
+          </div>
+        </div>
+
+        <p class="ref">
+          <span>Booking reference</span>
+          <strong>{{ b.reference }}</strong>
+        </p>
+
+        <dl class="facts">
+          <div><dt>Check-in</dt><dd>{{ longDate(b.check_in) }}, from {{ b.hotel.check_in_time }}</dd></div>
+          <div><dt>Check-out</dt><dd>{{ longDate(b.check_out) }}, until {{ b.hotel.check_out_time }}</dd></div>
+          <div>
+            <dt>Guests</dt>
+            <dd>{{ b.adults }} {{ b.adults === 1 ? 'adult' : 'adults' }}@if (b.children) {, {{ b.children }} {{ b.children === 1 ? 'child' : 'children' }}}</dd>
+          </div>
+          <div><dt>Status</dt><dd>Waiting for the hotel to confirm</dd></div>
+        </dl>
+
+        <ul class="rooms">
+          @for (r of b.rooms; track r.room_type_id) {
+            <li><span>{{ r.quantity }} × {{ r.name }}</span><span>{{ r.subtotal | price: b.currency }}</span></li>
+          }
+          <li class="total">
+            <span>Total · {{ b.nights }} {{ b.nights === 1 ? 'night' : 'nights' }}</span>
+            <strong>{{ b.total_price | price: b.currency }}</strong>
+          </li>
+        </ul>
+
+        <div class="pay">
+          <h2>How to pay: {{ paymentLabel(b.payment_method) }}</h2>
+          <p>{{ paymentHelp(b.payment_method) }}</p>
+        </div>
+
+        @if (b.special_requests) {
+          <div>
+            <h2>Your requests</h2>
+            <p class="pre">{{ b.special_requests }}</p>
+          </div>
+        }
+
+        @if (b.hotel.cancellation_policy) {
+          <div>
+            <h2>Cancellation</h2>
+            <p class="pre">{{ b.hotel.cancellation_policy }}</p>
+          </div>
+        }
+
+        <div>
+          <h2>Contact {{ h.name }}</h2>
+          <p>
+            @if (h.contact.phone) {
+              <a [href]="'tel:' + h.contact.phone"><app-icon name="phone" /> {{ h.contact.phone }}</a>
+            }
+            @if (h.contact.email) {
+              <a [href]="'mailto:' + h.contact.email"><app-icon name="mail" /> {{ h.contact.email }}</a>
+            }
+          </p>
+          @if (address()) {
+            <p class="muted">{{ address() }}</p>
+          }
+        </div>
+
+        <div class="actions">
+          <button appButton type="button" (click)="addToCalendar()"><app-icon name="calendar" /> Add to calendar</button>
+          <a appButton variant="secondary" routerLink="/bookings">My bookings</a>
+          <a appButton variant="ghost" [routerLink]="home()">Back to {{ h.name }}</a>
+        </div>
+      </section>
+    } @else {
+      <section class="panel">
+        <h1 tabindex="-1">Booking {{ reference() }}</h1>
+        <p>The details of this booking aren't available in this window any more. You can find all your bookings in your account.</p>
+        <div class="actions">
+          <a appButton routerLink="/bookings">My bookings</a>
+          <a appButton variant="secondary" [routerLink]="home()">Back to {{ h.name }}</a>
+        </div>
+      </section>
+    }
+  </div>
+}
