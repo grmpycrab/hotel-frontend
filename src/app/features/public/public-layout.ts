@@ -1,8 +1,10 @@
 import { Dialog, DialogRef, DIALOG_DATA } from '@angular/cdk/dialog';
-import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { Component, computed, DestroyRef, effect, inject, input, signal, untracked } from '@angular/core';
+import { Meta } from '@angular/platform-browser';
 import { Router, RouterLink, RouterOutlet } from '@angular/router';
 
 import { AuthService } from '../../core/services/auth.service';
+import { PublicHotel } from '../../core/models/public.models';
 import { PublicSiteService } from '../../core/services/public-site.service';
 import { IconComponent } from '../../shared/components/icon/icon.component';
 import { Button, ErrorState, Skeleton } from '../../shared/ui';
@@ -57,6 +59,7 @@ export class PublicSignIn {
 })
 export class PublicLayout {
   protected readonly store = inject(PublicHotelStore);
+  private readonly meta = inject(Meta);
   protected readonly site = inject(PublicSiteService);
   private readonly auth = inject(AuthService);
   private readonly dialog = inject(Dialog);
@@ -85,10 +88,16 @@ export class PublicLayout {
         untracked(() => this.store.open(slug));
       }
     });
+    // Same title/description the API puts in the page HTML for crawlers
+    // (PublicPageHtmlController); kept in sync when moving within the app.
     effect(() => {
       const h = this.hotel();
       document.title = h ? `${h.name} · Book direct` : 'Hotel';
+      if (h) {
+        this.meta.updateTag({ name: 'description', content: metaDescription(h) });
+      }
     });
+    inject(DestroyRef).onDestroy(() => this.meta.removeTag("name='description'"));
   }
 
   protected signIn(): void {
@@ -108,4 +117,24 @@ export class PublicLayout {
   protected anchor(id: string): string {
     return `${this.home()}#${id}`;
   }
+}
+
+/** Hotel description as one line of at most 160 characters (as the API's page HTML does). */
+export function metaDescription(h: PublicHotel): string {
+  const text = (h.description ?? '').replace(/\s+/g, ' ').trim();
+  if (!text) {
+    const place = [...new Set([h.location.city, h.location.country].filter(Boolean))].join(', ');
+    return `Book ${h.name}${place ? ` in ${place}` : ''} direct: rooms, prices and guest reviews.`;
+  }
+  return text.length <= 160 ? text : text.slice(0, 159).replace(/\s+\S*$/, '') + '…';
+}
+
+/**
+ * Call in a page's constructor: asks search engines not to index it while it
+ * is shown (checkout and confirmation belong to one guest's visit).
+ */
+export function noIndexWhileShown(): void {
+  const meta = inject(Meta);
+  meta.updateTag({ name: 'robots', content: 'noindex' });
+  inject(DestroyRef).onDestroy(() => meta.removeTag("name='robots'"));
 }

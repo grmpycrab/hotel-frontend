@@ -8,6 +8,7 @@ import { PricePipe } from '../../shared/pipes/price.pipe';
 import { Button } from '../../shared/ui';
 import { longDate, PAYMENT_HELP, PAYMENT_LABEL } from './cart';
 import { PublicHotelStore } from './public-hotel.store';
+import { noIndexWhileShown } from './public-layout';
 
 const STORE_KEY = 'hotel-public-bookings';
 
@@ -63,6 +64,7 @@ export function stayIcs(b: PublicBooking, hotelName: string, address: string): s
   styleUrl: './confirmation.scss',
 })
 export class Confirmation {
+  private readonly _noIndex = noIndexWhileShown();
   protected readonly store = inject(PublicHotelStore);
   private readonly site = inject(PublicSiteService);
 

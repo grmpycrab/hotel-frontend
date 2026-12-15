@@ -14,6 +14,7 @@ import { GuestAuth } from './guest-auth';
 import { PublicHotelStore } from './public-hotel.store';
 import { rememberBooking } from './confirmation';
 import { AssetPipe } from '../../shared/pipes/asset.pipe';
+import { noIndexWhileShown } from './public-layout';
 
 type Step = 'rooms' | 'guest' | 'payment';
 
@@ -82,6 +83,7 @@ export class Checkout {
   private readonly heading = viewChild<ElementRef<HTMLElement>>('stepHeading');
 
   constructor() {
+    noIndexWhileShown();
     // Move focus to the step heading when the step changes (screen readers hear the new step).
     effect(() => {
       this.step();
