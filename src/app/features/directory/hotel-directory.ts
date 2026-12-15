@@ -1,13 +1,17 @@
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
 
 import { HotelListing } from '../../core/models/api.models';
 import { DirectoryService } from '../../core/services/directory.service';
+import { PublicSiteService } from '../../core/services/public-site.service';
 import { AssetPipe } from '../../shared/pipes/asset.pipe';
 
 /**
  * platform.com marketplace: search and compare hotels, then hand off to the
- * chosen hotel's own subdomain, where rooms, rates and bookings live.
+ * chosen hotel's public page, where rooms, rates and bookings live. The
+ * search is kept in the URL (?q=), so coming back from a hotel page
+ * restores it.
  */
 @Component({
   selector: 'app-hotel-directory',
@@ -18,8 +22,11 @@ import { AssetPipe } from '../../shared/pipes/asset.pipe';
 })
 export class HotelDirectory implements OnInit {
   private readonly directory = inject(DirectoryService);
+  private readonly site = inject(PublicSiteService);
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
 
-  protected query = '';
+  protected query = this.route.snapshot.queryParamMap.get('q') ?? '';
   protected readonly hotels = signal<HotelListing[]>([]);
   protected readonly loading = signal(true);
   protected readonly error = signal<string | null>(null);
@@ -29,6 +36,9 @@ export class HotelDirectory implements OnInit {
   }
 
   protected search(): void {
+    const q = this.query.trim();
+    void this.router.navigate([], { relativeTo: this.route, queryParams: { q: q || null }, replaceUrl: true });
+
     this.loading.set(true);
     this.error.set(null);
 
@@ -45,6 +55,7 @@ export class HotelDirectory implements OnInit {
   }
 
   protected siteUrl(hotel: HotelListing): string {
-    return this.directory.hotelSiteUrl(hotel);
+    return this.site.hotelPageUrl(hotel.subdomain);
   }
+
 }

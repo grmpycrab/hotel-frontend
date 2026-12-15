@@ -139,7 +139,7 @@ export class PublicPageSettingsPage implements HasUnsavedChanges {
 
   protected readonly pageUrl = computed(() => {
     const s = this.settings();
-    return s ? this.site.path(s.hotel.slug) : null;
+    return s ? this.site.hotelPageUrl(s.hotel.slug) : null;
   });
 
   /** Accent preview: the same tokens the public page will use, in the current mode. */

@@ -2,7 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { map, Observable } from 'rxjs';
 
-import { API_BASE_URL, PLATFORM_DOMAIN } from '../config/api.config';
+import { API_BASE_URL, HOTEL_LINKS, PLATFORM_DOMAIN } from '../config/api.config';
 import { ApiResponse, Paginated, PublicReview, RatingSummary } from '../models/api.models';
 import {
   Availability,
@@ -40,6 +40,7 @@ export class PublicSiteService {
   private readonly http = inject(HttpClient);
   private readonly api = inject(API_BASE_URL);
   private readonly platformDomain = inject(PLATFORM_DOMAIN);
+  private readonly hotelLinks = inject(HOTEL_LINKS);
 
   /** Slug from the host name in production, or null (dev: slug from /h/:slug). */
   readonly hostSlug: string | null = subdomainSlug(location.hostname, this.platformDomain);
@@ -60,6 +61,23 @@ export class PublicSiteService {
     const base = this.hostSlug !== null ? '' : `/h/${encodeURIComponent(slug)}`;
     return `${base}/${tail}`.replace(/\/+$/, '') || '/';
   }
+
+  /**
+   * Link to a hotel's public page from anywhere (the directory, the admin's
+   * "view page" button): the hotel's subdomain in production, /h/{slug} in
+   * development (HOTEL_LINKS, from the environment config). Use path() for
+   * in-app navigation within the page that is already open.
+   */
+  hotelPageUrl(slug: string, ...rest: string[]): string {
+    if (this.hostSlug === slug) {
+      return this.path(slug, ...rest); // already on that hotel's subdomain
+    }
+    const tail = rest.filter(Boolean).join('/');
+    return this.hotelLinks === 'subdomain'
+      ? `https://${encodeURIComponent(slug)}.${this.platformDomain}/${tail}`
+      : `/h/${encodeURIComponent(slug)}${tail ? '/' + tail : ''}`;
+  }
+
 
   // ---- API ------------------------------------------------------------------
 

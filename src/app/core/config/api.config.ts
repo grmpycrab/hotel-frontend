@@ -1,5 +1,7 @@
 import { InjectionToken } from '@angular/core';
 
+import { environment } from '../../../environments/environment';
+
 /**
  * Base URL for the hotel-api REST endpoints.
  *
@@ -14,10 +16,19 @@ export const API_BASE_URL = new InjectionToken<string>('API_BASE_URL', {
 });
 
 /**
- * Parent domain of the hotel subdomains. The directory hands a guest off to
- * `https://{subdomain}.{PLATFORM_DOMAIN}`, where that hotel's own site lives.
+ * Parent domain of the hotel subdomains, from the environment config. A
+ * hotel's own site is `https://{subdomain}.{PLATFORM_DOMAIN}`.
  */
 export const PLATFORM_DOMAIN = new InjectionToken<string>('PLATFORM_DOMAIN', {
   providedIn: 'root',
-  factory: () => 'platform.com',
+  factory: () => environment.platformDomain,
+});
+
+/**
+ * How links to a hotel's public page are built (environment config):
+ * 'subdomain' in production, 'path' (/h/{subdomain}) in development.
+ */
+export const HOTEL_LINKS = new InjectionToken<'subdomain' | 'path'>('HOTEL_LINKS', {
+  providedIn: 'root',
+  factory: () => environment.hotelLinks,
 });
