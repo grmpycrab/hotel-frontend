@@ -11,6 +11,8 @@ export * from './live-dot';
 export * from './page-header';
 export * from './preview-lock';
 export * from './skeleton';
+export * from './rating-summary';
+export * from './star-rating';
 export * from './status-pill';
 export * from './table';
 export * from './toast';

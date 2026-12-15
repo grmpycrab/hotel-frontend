@@ -378,3 +378,8 @@
   margin: var(--space-3) 0 0;
   font-size: var(--text-xs);
 }
+
+/* room type rating from guest reviews: "★ 4.6 (38)" */
+.type-rating {
+  font-size: var(--text-sm);
+}

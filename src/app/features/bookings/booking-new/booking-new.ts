@@ -24,6 +24,7 @@ import {
   PageHeader,
   PreviewLock,
   Skeleton,
+  StarDisplay,
   StatusPill,
   ToastService,
   HasUnsavedChanges,
@@ -71,6 +72,7 @@ const FIELD_STEP: Record<string, StepId> = {
     ErrorState,
     Field,
     Skeleton,
+    StarDisplay,
     StatusPill,
   ],
   templateUrl: './booking-new.html',
@@ -102,8 +104,14 @@ export class BookingNew implements OnInit, HasUnsavedChanges {
   protected readonly reached = signal(0);
   protected readonly step = computed(() => this.steps()[this.stepIndex()].id);
 
-  protected readonly today = inject(TenantService).today();
+  protected readonly tenant = inject(TenantService);
+  protected readonly today = this.tenant.today();
   protected readonly roomTypes = signal<RoomType[]>([]);
+
+  /** the room type's rating (cached from reviews), for the room cards */
+  protected typeRating(roomTypeId: number): RoomType | undefined {
+    return this.roomTypes().find((t) => t.id === roomTypeId);
+  }
   protected stay = { check_in: addDaysIso(this.today, 1), check_out: addDaysIso(this.today, 2), room_type_id: '' as number | '' };
   protected party = { adults: 1, children: 0, notes: '' };
 

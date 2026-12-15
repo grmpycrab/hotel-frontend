@@ -23,6 +23,10 @@ export class TenantService {
   readonly currency = computed(() => this.hotel()?.currency || DEFAULT_CURRENCY);
   /** IANA zone; undefined means the browser's own */
   readonly timeZone = computed(() => this.hotel()?.time_zone || undefined);
+  /** the hotel's enabled feature switches */
+  readonly features = computed(() => this.hotel()?.features ?? []);
+  /** guest reviews are switched on for this hotel */
+  readonly reviewsEnabled = computed(() => this.features().includes('reviews'));
 
   constructor() {
     effect(() => {

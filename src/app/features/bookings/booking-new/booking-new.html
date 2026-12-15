@@ -68,6 +68,9 @@
                       <app-status-pill status="available" />
                     </span>
                     <span class="muted">{{ room.room_type_name }}{{ room.floor ? ' · Floor ' + room.floor : '' }}</span>
+                    @if (tenant.reviewsEnabled() && typeRating(room.room_type_id); as r) {
+                      <app-star-display class="type-rating" [average]="r.rating_avg" [count]="r.rating_count ?? 0" />
+                    }
                     <span class="meta">
                       <span><app-icon name="users" /> Sleeps {{ room.capacity }}</span>
                       <span class="price"><strong>{{ room.base_rate | money }}</strong> / night</span>

@@ -8,6 +8,8 @@ export interface NavLink {
   roles: Role[];
   /** count shown next to the link (see App.pendingCount) */
   badge?: 'pending';
+  /** shown only when the hotel has this feature switched on (hotel_features) */
+  feature?: string;
 }
 
 /**
@@ -22,10 +24,14 @@ export const NAV: NavLink[] = [
   { path: '/room-types', label: 'Room types & rates', icon: 'tag', roles: ['hotel_admin'] },
   { path: '/guests', label: 'Guests', icon: 'users', roles: ['hotel_admin', 'front_desk'] },
   { path: '/payments', label: 'Payments', icon: 'wallet', roles: ['hotel_admin', 'accounting'] },
+  { path: '/reviews', label: 'Reviews', icon: 'star', roles: ['hotel_admin', 'front_desk'], feature: 'reviews' },
+  { path: '/my-reviews', label: 'Reviews', icon: 'star', roles: ['guest'], feature: 'reviews' },
   { path: '/staff', label: 'Staff', icon: 'badge', roles: ['hotel_admin'] },
   { path: '/admin/hotels', label: 'Hotels', icon: 'building', roles: ['super_admin'] },
+  { path: '/admin/reviews', label: 'Reviews', icon: 'star', roles: ['super_admin'] },
 ];
 
-export function navFor(role: Role | undefined): NavLink[] {
-  return role ? NAV.filter((link) => link.roles.includes(role)) : [];
+/** Links for a role; links tied to a feature need it in `features` (the hotel's enabled switches). */
+export function navFor(role: Role | undefined, features: readonly string[] = []): NavLink[] {
+  return role ? NAV.filter((link) => link.roles.includes(role) && (!link.feature || features.includes(link.feature))) : [];
 }

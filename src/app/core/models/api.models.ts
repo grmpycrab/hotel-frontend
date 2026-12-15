@@ -50,6 +50,8 @@ export interface TenantHotel {
   theme_color: string | null;
   currency: string;
   time_zone: string;
+  /** enabled feature switches, e.g. ['online_payments', 'reviews'] */
+  features?: string[];
 }
 
 export interface PreviewOptions {
@@ -143,6 +145,9 @@ export interface RoomType {
   base_rate: string;
   capacity: number;
   amenities: string[] | null;
+  /** cached from published reviews; null until the first one */
+  rating_avg?: string | null;
+  rating_count?: number;
 }
 
 export interface RatePlan {
@@ -227,4 +232,92 @@ export interface FeatureFlag {
   feature_key: string;
   is_enabled: boolean;
   updated_at: string;
+}
+
+/* ---------- Reviews ---------- */
+
+/** Optional category scores; null = the guest skipped it. */
+export type ReviewCategory = 'cleanliness' | 'room_comfort' | 'staff_service' | 'value_for_money';
+
+export interface ReviewScores {
+  overall: number;
+  cleanliness: number | null;
+  room_comfort: number | null;
+  staff_service: number | null;
+  value_for_money: number | null;
+}
+
+/** A published review as the public sees it (guest shown as "Ana C."). */
+export interface PublicReview extends ReviewScores {
+  id: number;
+  guest_name: string;
+  comment: string | null;
+  created_at: string;
+  hotel_reply: string | null;
+  replied_at: string | null;
+}
+
+/** A review as the hotel's staff see it. */
+export interface HotelReview extends ReviewScores {
+  id: number;
+  booking_id: number;
+  guest_name: string;
+  comment: string | null;
+  status: 'published' | 'hidden';
+  hidden_at: string | null;
+  hidden_reason: string | null;
+  hotel_reply: string | null;
+  replied_at: string | null;
+  created_at: string;
+  check_in: string;
+  check_out: string;
+  room_types: string[];
+}
+
+/** A review in the super admin's moderation list. */
+export interface AdminReview {
+  id: number;
+  hotel_id: number;
+  hotel_name: string;
+  booking_id: number;
+  overall: number;
+  comment: string | null;
+  status: 'published' | 'hidden';
+  hidden_by: number | null;
+  hidden_at: string | null;
+  hidden_reason: string | null;
+  hotel_reply: string | null;
+  created_at: string;
+  guest_name: string;
+}
+
+/** A guest's own review. */
+export interface GuestReview extends ReviewScores {
+  id: number;
+  booking_id: number;
+  comment: string | null;
+  status: 'published' | 'hidden';
+  hotel_reply: string | null;
+  replied_at: string | null;
+  created_at: string;
+  check_in: string;
+  check_out: string;
+}
+
+/** A checked-out stay the guest can still review. */
+export interface PendingReview {
+  /** the booking id */
+  id: number;
+  check_in: string;
+  check_out: string;
+  total_price: string;
+  rooms: { room_number: string; room_type_name: string }[];
+}
+
+export interface RatingSummary {
+  rating_avg: string | null;
+  rating_count: number;
+  categories: Record<ReviewCategory, string | null>;
+  /** published reviews per overall score: { "5": 12, "4": 3, ... } */
+  distribution: Record<string, number>;
 }

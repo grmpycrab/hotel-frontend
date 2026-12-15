@@ -58,7 +58,7 @@ export class App {
     () => this.user() !== null && !BARE_PAGES.some((p) => this.url().split('?')[0] === p),
   );
 
-  protected readonly navLinks = computed(() => navFor(this.user()?.role));
+  protected readonly navLinks = computed(() => navFor(this.user()?.role, this.tenant.features()));
 
   /** Staff roles see the number of pending bookings from today on (same count as the dashboard). */
   private readonly showPending = computed(() => {

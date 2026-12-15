@@ -150,6 +150,7 @@
   }
 
   @if (isGuest) {
+    <app-review-prompt class="review-prompt" />
     <section class="panel rise">
       <header class="section-head"><h2>My upcoming stays</h2></header>
       @if (loading()) {

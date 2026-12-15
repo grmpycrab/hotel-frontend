@@ -1,5 +1,5 @@
 import { DatePipe, NgTemplateOutlet } from '@angular/common';
-import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, DestroyRef, effect, inject, OnInit, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { filter, forkJoin, interval, Observable, of } from 'rxjs';
@@ -9,12 +9,14 @@ import { AuthService } from '../../core/services/auth.service';
 import { BookingsService } from '../../core/services/bookings.service';
 import { PaymentsService } from '../../core/services/payments.service';
 import { RoomsService } from '../../core/services/rooms.service';
+import { ReviewsService } from '../../core/services/reviews.service';
 import { TenantService } from '../../core/services/tenant.service';
 import { addDaysIso, localStamp, relativeStamp } from '../../core/utils/dates';
 import { IconComponent, IconName } from '../../shared/components/icon/icon.component';
 import { Avatar, Button, Dialogs, EmptyState, ErrorState, KpiCard, KpiTrend, LiveDot, Skeleton, StatusPill, statusLabel } from '../../shared/ui';
 import { BookingTimeline } from '../bookings/booking-timeline/booking-timeline';
 import { DetailDrawers, DetailLink } from '../details/detail-link';
+import { ReviewPrompt } from '../reviews/review-prompt';
 import { openRoomDrawer } from '../details/room-drawer';
 import { RoomBoard, RoomTile } from './room-board';
 
@@ -71,6 +73,7 @@ const FEED_SIZE = 8;
     ErrorState,
     KpiCard,
     LiveDot,
+    ReviewPrompt,
     Skeleton,
     StatusPill,
     BookingTimeline,
@@ -86,6 +89,7 @@ export class Dashboard implements OnInit {
   private readonly payments = inject(PaymentsService);
   private readonly roomsApi = inject(RoomsService);
   private readonly tenant = inject(TenantService);
+  private readonly reviewsApi = inject(ReviewsService);
   private readonly dialogs = inject(Dialogs);
   private readonly drawers = inject(DetailDrawers);
   private readonly destroyRef = inject(DestroyRef);
@@ -136,7 +140,11 @@ export class Dashboard implements OnInit {
   protected readonly overdue = computed(() =>
     this.window().filter((b) => b.check_in < this.today && b.check_out > this.today && (b.status === 'pending' || b.status === 'confirmed')),
   );
-  protected readonly needsAction = computed(() => this.pendingTotal() + this.overdue().length);
+  /** Guest reviews: the hotel's rating and how many still need a reply (staff, when reviews are on). */
+  private readonly rating = signal<{ avg: number | null; count: number } | null>(null);
+  private readonly awaitingReply = signal(0);
+  protected readonly reviewsOn = this.tenant.reviewsEnabled;
+  protected readonly needsAction = computed(() => this.pendingTotal() + this.overdue().length + this.awaitingReply());
 
   /** Next arrival after today, shown when today's list is empty. */
   protected readonly nextArrival = computed(
@@ -242,16 +250,30 @@ export class Dashboard implements OnInit {
     }
     if (this.isStaff) {
       const overdue = this.overdue().length;
+      const replies = this.awaitingReply();
+      const bookingTasks = this.pendingTotal() + overdue;
+      const parts = [`${this.pendingTotal()} to confirm`, `${overdue} overdue arrival${overdue === 1 ? '' : 's'}`];
+      if (replies) parts.push(`${replies} review${replies === 1 ? '' : 's'} awaiting reply`);
       kpis.push({
         label: 'Needs action',
         value: this.needsAction(),
-        detail: this.needsAction()
-          ? `${this.pendingTotal()} to confirm · ${overdue} overdue arrival${overdue === 1 ? '' : 's'}`
-          : 'All caught up',
+        detail: this.needsAction() ? parts.join(' · ') : 'All caught up',
         icon: 'clock',
-        link: '/bookings',
+        // only reviews left: go straight to them
+        link: !bookingTasks && replies ? '/reviews' : '/bookings',
         alert: this.needsAction() > 0,
       });
+      const rating = this.rating();
+      if (rating) {
+        kpis.push({
+          label: 'Guest rating',
+          value: rating.avg ?? 0,
+          format: (n) => (rating.count ? n.toFixed(1) + ' ★' : '—'),
+          detail: rating.count ? `from ${rating.count} review${rating.count === 1 ? '' : 's'}` : 'No reviews yet',
+          icon: 'star',
+          link: '/reviews',
+        });
+      }
     }
     return kpis;
   });
@@ -298,6 +320,25 @@ export class Dashboard implements OnInit {
     }
     return items.sort((a, b) => b.at.localeCompare(a.at)).slice(0, FEED_SIZE);
   });
+
+  constructor() {
+    // reviews data, once the hotel (and its feature switches) has loaded
+    effect(() => {
+      const hotelId = this.tenant.hotel()?.id;
+      if (this.isStaff && hotelId && this.reviewsOn()) untracked(() => this.loadReviews(hotelId));
+    });
+  }
+
+  private loadReviews(hotelId: number): void {
+    this.reviewsApi.summary(hotelId).subscribe({
+      next: (s) => this.rating.set({ avg: s.rating_avg === null ? null : Number(s.rating_avg), count: s.rating_count }),
+      error: () => this.rating.set(null),
+    });
+    this.reviewsApi.hotelList({ per_page: 1 }).subscribe({
+      next: (res) => this.awaitingReply.set(res.awaiting_reply),
+      error: () => this.awaitingReply.set(0),
+    });
+  }
 
   ngOnInit(): void {
     this.load();

@@ -89,6 +89,27 @@ export const routes: Routes = [
     loadComponent: () => import('./features/staff/staff-list').then((m) => m.StaffList),
   },
   {
+    path: 'reviews',
+    title: 'Reviews',
+    canActivate: [authGuard],
+    data: { roles: ['hotel_admin', 'front_desk'] },
+    loadComponent: () => import('./features/reviews/reviews-page').then((m) => m.ReviewsPage),
+  },
+  {
+    path: 'my-reviews',
+    title: 'Reviews',
+    canActivate: [authGuard],
+    data: { roles: ['guest'] },
+    loadComponent: () => import('./features/reviews/guest-reviews-page').then((m) => m.GuestReviewsPage),
+  },
+  {
+    path: 'admin/reviews',
+    title: 'Reviews',
+    canActivate: [authGuard],
+    data: { roles: ['super_admin'] },
+    loadComponent: () => import('./features/reviews/review-moderation').then((m) => m.ReviewModeration),
+  },
+  {
     path: 'admin/hotels/:hotelId/staff',
     title: 'Hotel staff',
     canActivate: [authGuard],

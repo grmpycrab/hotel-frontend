@@ -191,3 +191,8 @@ app-kpi-card,
     animation: none;
   }
 }
+
+/* guest: "How was your stay?" cards above the upcoming stays */
+.review-prompt {
+  margin-bottom: var(--space-4);
+}

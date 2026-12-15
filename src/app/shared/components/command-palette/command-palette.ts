@@ -8,6 +8,7 @@ import { catchError, debounceTime, distinctUntilChanged, forkJoin, map, Observab
 import { navFor } from '../../../core/nav';
 import { Booking, Guest, Room } from '../../../core/models/api.models';
 import { AuthService } from '../../../core/services/auth.service';
+import { TenantService } from '../../../core/services/tenant.service';
 import { BookingsService } from '../../../core/services/bookings.service';
 import { GuestsService } from '../../../core/services/guests.service';
 import { RoomsService } from '../../../core/services/rooms.service';
@@ -210,6 +211,7 @@ export class CommandPalette {
   private readonly guestsApi = inject(GuestsService);
   private readonly roomsApi = inject(RoomsService);
   private readonly auth = inject(AuthService);
+  private readonly tenant = inject(TenantService);
 
   private readonly role = this.auth.user()?.role;
   /** guests and rooms are front-office lists (same roles as their routes) */
@@ -227,7 +229,7 @@ export class CommandPalette {
     const q = this.query().trim().toLowerCase();
     const groups: PaletteGroup[] = [];
 
-    const pages = navFor(this.role)
+    const pages = navFor(this.role, this.tenant.features())
       .filter((link) => !q || link.label.toLowerCase().includes(q))
       .map((link) => ({ id: 'page' + link.path.replaceAll('/', '-'), label: link.label, icon: link.icon, link: [link.path] }));
     if (pages.length) groups.push({ label: 'Pages', items: pages });
