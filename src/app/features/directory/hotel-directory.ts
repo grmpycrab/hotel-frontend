@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 
 import { HotelListing } from '../../core/models/api.models';
 import { DirectoryService } from '../../core/services/directory.service';
+import { AssetPipe } from '../../shared/pipes/asset.pipe';
 
 /**
  * platform.com marketplace: search and compare hotels, then hand off to the
@@ -10,7 +11,7 @@ import { DirectoryService } from '../../core/services/directory.service';
  */
 @Component({
   selector: 'app-hotel-directory',
-  imports: [FormsModule],
+  imports: [FormsModule, AssetPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './hotel-directory.html',
   styleUrl: './hotel-directory.scss',

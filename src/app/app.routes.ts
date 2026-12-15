@@ -1,11 +1,25 @@
 import { inject } from '@angular/core';
-import { Routes } from '@angular/router';
+import { Routes, UrlSegment } from '@angular/router';
 
 import { authGuard, guestOnlyGuard } from './core/guards/auth.guard';
 import { AuthService } from './core/services/auth.service';
+import { PublicSiteService } from './core/services/public-site.service';
 import { confirmDiscardChanges } from './shared/ui/unsaved-changes';
 
 export const routes: Routes = [
+  {
+    // A hotel's public site at its subdomain (production): /, /checkout,
+    // /booking/{ref}. Every other path (/login, /bookings…) is the app.
+    path: '',
+    canMatch: [(_: unknown, segments: UrlSegment[]) => inject(PublicSiteService).hostSlug !== null
+      && inject(PublicSiteService).isPublicPath('/' + segments.map((s) => s.path).join('/'))],
+    loadChildren: () => import('./features/public/public.routes').then((m) => m.PUBLIC_ROUTES),
+  },
+  {
+    // A hotel's public site in development: /h/{slug}
+    path: 'h/:slug',
+    loadChildren: () => import('./features/public/public.routes').then((m) => m.PUBLIC_ROUTES),
+  },
   {
     // Each role lands on its main screen; super_admin has no hotel bookings.
     path: '',

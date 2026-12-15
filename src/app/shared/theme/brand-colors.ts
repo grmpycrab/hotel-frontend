@@ -3,7 +3,8 @@
  * mode, keeping text readable: --primary-text reaches 4.5:1 on the surface
  * and on the tinted fills it sits on (--primary-soft pills and chips, the
  * dark sidebar's active row),
- * --on-primary is whichever of light/dark text reads better on --primary,
+ * --on-primary is whichever of light/dark text reads better on --primary
+ * (mid-tone accents are nudged until that reaches 4.5:1, hover included),
  * and in dark mode the accent is lifted until it stands out on charcoal.
  */
 export type ThemeMode = 'light' | 'dark';
@@ -18,11 +19,16 @@ const DARK_TEXT = '#1a0a05';
 export function brandTokens(accent: string | null | undefined, mode: ThemeMode): Record<string, string> | null {
   if (!accent || !/^#[0-9a-f]{6}$/i.test(accent)) return null;
   const surface = SURFACE[mode];
-  const lift = mode === 'dark' ? '#ffffff' : '#000000';
-
   // Fills must stand out from the surface (3:1, the non-text minimum).
   let primary = accent.toLowerCase();
   if (mode === 'dark') primary = untilContrast(primary, '#ffffff', [surface], 3);
+
+  // Button text must reach 4.5:1 on the fill. Mid tones where neither light
+  // nor dark text does are nudged: darker under light text (light mode),
+  // lighter under dark text (dark mode).
+  if (Math.max(contrast(LIGHT_TEXT, primary), contrast(DARK_TEXT, primary)) < 4.5) {
+    primary = mode === 'light' ? untilContrast(primary, '#000000', [LIGHT_TEXT], 4.5) : untilContrast(primary, '#ffffff', [DARK_TEXT], 4.5);
+  }
 
   const primarySoft = mix(primary, surface, mode === 'dark' ? 0.18 : 0.1);
 
@@ -32,10 +38,13 @@ export function brandTokens(accent: string | null | undefined, mode: ThemeMode):
   if (mode === 'dark') textBackgrounds.push(mix(primary, DARK_SIDEBAR, 0.22));
   const primaryText = untilContrast(primary, INK[mode], textBackgrounds, 4.5);
   const onPrimary = contrast(LIGHT_TEXT, primary) >= contrast(DARK_TEXT, primary) ? LIGHT_TEXT : DARK_TEXT;
+  // Hover moves away from the button text (darker under light text, lighter
+  // under dark text), so the text never loses contrast on hover.
+  const hover = mix(primary, onPrimary === LIGHT_TEXT ? '#000000' : '#ffffff', 0.85);
 
   return {
     '--primary': primary,
-    '--primary-hover': mix(primary, lift, 0.85),
+    '--primary-hover': hover,
     '--primary-soft': primarySoft,
     '--primary-text': primaryText,
     '--on-primary': onPrimary,

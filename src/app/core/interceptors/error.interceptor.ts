@@ -22,10 +22,12 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
 
   const isApiRequest = req.url === apiUrl || req.url.startsWith(`${apiUrl}/`);
   const isLoginRequest = req.url === `${apiUrl}/auth/login`;
+  // The public hotel page shows its own error states (with retry) for every answer.
+  const isPublicRequest = req.url.startsWith(`${apiUrl}/public/`);
 
   return next(req).pipe(
     catchError((error: unknown) => {
-      if (error instanceof HttpErrorResponse && isApiRequest && !isLoginRequest) {
+      if (error instanceof HttpErrorResponse && isApiRequest && !isLoginRequest && !isPublicRequest) {
         // Role preview is read-only: let the screen show that message instead.
         const previewBlocked = error.error?.errors?.preview !== undefined;
         if (error.status === 403 && !previewBlocked) {

@@ -1,0 +1,93 @@
+<a class="skip" href="#main">Skip to content</a>
+
+@if (store.notFound()) {
+  <main id="main" class="gone">
+    <app-icon name="building" />
+    <h1>This hotel page isn't available</h1>
+    <p>The link may be wrong, or the hotel isn't taking online bookings right now.</p>
+  </main>
+} @else if (store.hotel().state === 'error') {
+  <main id="main" class="gone">
+    <app-error-state title="We couldn't load this hotel" [error]="store.hotelError()" (retry)="store.loadHotel()" />
+  </main>
+} @else if (hotel(); as h) {
+  <header class="site-header">
+    <div class="bar">
+      <a class="brand" [routerLink]="home()">
+        @if (h.logo_url) {
+          <img [src]="h.logo_url | asset" alt="" width="40" height="40" />
+        } @else {
+          <span class="mark" aria-hidden="true">{{ h.name.charAt(0) }}</span>
+        }
+        <span class="name">{{ h.name }}</span>
+      </a>
+
+      <nav aria-label="Page sections">
+        <a [href]="anchor('rooms')">Rooms</a>
+        @if (h.reviews_enabled) {
+          <a [href]="anchor('reviews')">Reviews</a>
+        }
+        <a [href]="anchor('location')">Location</a>
+      </nav>
+
+      @if (guest(); as g) {
+        <div class="guest-menu">
+          <button
+            type="button"
+            class="who"
+            aria-haspopup="menu"
+            [attr.aria-expanded]="menuOpen()"
+            (click)="menuOpen.set(!menuOpen())"
+            (keydown.escape)="menuOpen.set(false)"
+          >
+            <span class="initial" aria-hidden="true">{{ g.name.charAt(0) }}</span>
+            <span class="label">{{ g.name }}</span>
+            <app-icon name="chevronDown" />
+          </button>
+          @if (menuOpen()) {
+            <div class="menu" role="menu" (keydown.escape)="menuOpen.set(false)">
+              <a role="menuitem" routerLink="/bookings" (click)="menuOpen.set(false)">My bookings</a>
+              <button role="menuitem" type="button" (click)="signOut()">Sign out</button>
+            </div>
+          }
+        </div>
+      } @else {
+        <button appButton variant="secondary" type="button" (click)="signIn()">Sign in</button>
+      }
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <router-outlet />
+  </main>
+
+  <footer class="site-footer">
+    <div class="cols">
+      <div>
+        <h2>{{ h.name }}</h2>
+        @if (h.location.address) {
+          <p>{{ h.location.address }}@if (h.location.city) {, {{ h.location.city }}}</p>
+        }
+      </div>
+      <div>
+        <h2>Contact</h2>
+        <ul>
+          @if (h.contact.phone) {
+            <li><app-icon name="phone" /> <a [href]="'tel:' + h.contact.phone">{{ h.contact.phone }}</a></li>
+          }
+          @if (h.contact.email) {
+            <li><app-icon name="mail" /> <a [href]="'mailto:' + h.contact.email">{{ h.contact.email }}</a></li>
+          }
+          @if (h.contact.facebook_url) {
+            <li><app-icon name="globe" /> <a [href]="h.contact.facebook_url" target="_blank" rel="noopener noreferrer">Facebook</a></li>
+          }
+        </ul>
+      </div>
+    </div>
+    <p class="powered">© {{ year }} {{ h.name }} · Powered by HotelDesk</p>
+  </footer>
+} @else {
+  <div class="loading" aria-busy="true" aria-label="Loading hotel">
+    <app-skeleton variant="text" [count]="6" />
+  </div>
+}

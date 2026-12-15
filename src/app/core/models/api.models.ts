@@ -27,6 +27,8 @@ export interface AuthUser {
   role: Role;
   /** null only for super_admin */
   hotel_id: number | null;
+  /** The hotel's public page slug (hotels.subdomain); null for super_admin. */
+  hotel_slug?: string | null;
   /** Set on new or reset accounts: every screen is blocked until the password is changed. */
   must_change_password: boolean;
   /** super_admin with role preview enabled: shows the "View as" picker */

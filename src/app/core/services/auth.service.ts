@@ -1,10 +1,11 @@
 import { HttpClient } from '@angular/common/http';
-import { computed, inject, Injectable, signal } from '@angular/core';
+import { computed, inject, Injectable, Injector, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { map, Observable, tap } from 'rxjs';
 
 import { API_BASE_URL } from '../config/api.config';
 import { ApiResponse, AuthUser, LoginResult, PreviewOptions, PreviewTarget, Role } from '../models/api.models';
+import { PublicSiteService } from './public-site.service';
 
 const STORAGE_KEY = 'hotel-auth';
 
@@ -27,6 +28,7 @@ export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
   private readonly apiUrl = inject(API_BASE_URL);
+  private readonly injector = inject(Injector);
 
   private readonly session = signal<StoredSession | null>(this.restore());
   private expiryTimer: ReturnType<typeof setTimeout> | undefined;
@@ -41,8 +43,28 @@ export class AuthService {
   }
 
   /** `login` is a staff login ID (SEA-FD-001) or, for guests, an email address. */
-  login(login: string, password: string): Observable<AuthUser> {
-    return this.startSession(this.http.post<ApiResponse<LoginResult>>(`${this.apiUrl}/auth/login`, { login, password }));
+  /**
+   * Staff (login ID) or email sign-in. An email with accounts at several
+   * hotels answers 409 with errors.hotels; call again with the chosen slug.
+   */
+  login(login: string, password: string, hotel?: string): Observable<AuthUser> {
+    return this.startSession(
+      this.http.post<ApiResponse<LoginResult>>(`${this.apiUrl}/auth/login`, hotel ? { login, password, hotel } : { login, password }),
+    );
+  }
+
+  /** Guest sign-in on a hotel's public page (that hotel's guest accounts only). */
+  publicLogin(slug: string, email: string, password: string): Observable<AuthUser> {
+    return this.startSession(
+      this.http.post<ApiResponse<LoginResult>>(`${this.apiUrl}/public/hotels/${encodeURIComponent(slug)}/auth/login`, { email, password }),
+    );
+  }
+
+  /** Guest sign-up on a hotel's public page; signs the new guest in. */
+  register(slug: string, account: { name: string; email: string; password: string; phone?: string | null }): Observable<AuthUser> {
+    return this.startSession(
+      this.http.post<ApiResponse<LoginResult>>(`${this.apiUrl}/public/hotels/${encodeURIComponent(slug)}/auth/register`, account),
+    );
   }
 
   /** Changes the password; the API answers with a fresh token without the forced-change flag. */
@@ -123,7 +145,8 @@ export class AuthService {
 
     const msLeft = session.expiresAt * 1000 - Date.now();
     this.expiryTimer = setTimeout(
-      () => this.logout({ redirect: true, returnUrl: this.router.url }),
+      // A hotel's public page stays put (it works signed out); elsewhere go to /login.
+      () => this.logout({ redirect: !this.injector.get(PublicSiteService).isPublicPath(this.router.url), returnUrl: this.router.url }),
       // setTimeout overflows above ~24.8 days; tokens are far shorter.
       Math.max(0, Math.min(msLeft, 2_147_483_647)),
     );
