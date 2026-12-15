@@ -101,7 +101,7 @@
                 <li class="room-card" [class.chosen]="inCart(c.type.id) > 0">
                   <button type="button" class="room-open" (click)="openRoom(c)" [attr.aria-label]="'Details of ' + c.type.name">
                     @if (c.type.photos[0]; as p) {
-                      <img [src]="'/' + p.thumb_url" [alt]="p.caption || c.type.name" loading="lazy" />
+                      <img [src]="p.thumb_url | asset" [alt]="p.caption || c.type.name" loading="lazy" decoding="async" width="200" height="150" />
                     } @else {
                       <span class="ph" aria-hidden="true"><app-icon name="bed" /></span>
                     }

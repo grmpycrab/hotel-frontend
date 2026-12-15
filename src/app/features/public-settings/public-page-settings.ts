@@ -14,6 +14,7 @@ import { PublicSiteService } from '../../core/services/public-site.service';
 import { apiFieldErrors } from '../../core/utils/api-error';
 import { IconComponent, iconOrDefault } from '../../shared/components/icon/icon.component';
 import { brandTokens } from '../../shared/theme/brand-colors';
+import { ThemeService } from '../../shared/theme/theme.service';
 import { Button, Control, Dialogs, ErrorState, Field, PageHeader, Skeleton, ToastService } from '../../shared/ui';
 import { friendlyError } from '../../shared/ui/error-state';
 import { HasUnsavedChanges } from '../../shared/ui/unsaved-changes';
@@ -107,6 +108,7 @@ export class PublicPageSettingsPage implements HasUnsavedChanges {
   private readonly site = inject(PublicSiteService);
   private readonly toast = inject(ToastService);
   private readonly dialogs = inject(Dialogs);
+  private readonly theme = inject(ThemeService);
 
   protected readonly accept = ACCEPT;
   protected readonly icon = iconOrDefault;
@@ -140,10 +142,10 @@ export class PublicPageSettingsPage implements HasUnsavedChanges {
     return s ? this.site.path(s.hotel.slug) : null;
   });
 
-  /** Accent preview: the same tokens the public page will use, light mode. */
+  /** Accent preview: the same tokens the public page will use, in the current mode. */
   protected readonly preview = computed(() => {
     this.edits();
-    return brandTokens(this.form?.theme_color, 'light');
+    return brandTokens(this.form?.theme_color, this.theme.mode());
   });
 
   protected readonly maxMb = computed(() => Math.round((this.settings()?.limits.photo_max_bytes ?? 5242880) / 1048576));

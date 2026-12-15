@@ -35,7 +35,7 @@
                 @for (l of lines(); track l.room_type_id) {
                   <li>
                     @if (l.thumb_url) {
-                      <img [src]="'/' + l.thumb_url" alt="" width="96" height="72" />
+                      <img [src]="l.thumb_url | asset" alt="" width="96" height="72" />
                     }
                     <div>
                       <p class="name">{{ l.quantity }} × {{ l.name }}</p>

@@ -24,6 +24,7 @@ import { CartPanel } from './cart-panel';
 import { HotelGallery } from './hotel-gallery';
 import { PublicHotelStore } from './public-hotel.store';
 import { RoomTypeDrawer, RoomTypeDrawerData } from './room-type-drawer';
+import { AssetPipe } from '../../shared/pipes/asset.pipe';
 
 /** Room type card: the type plus its quote once dates are chosen. */
 interface RoomCard {
@@ -37,7 +38,7 @@ interface RoomCard {
  */
 @Component({
   selector: 'app-hotel-page',
-  imports: [FormsModule, IconComponent, PricePipe, Button, EmptyState, ErrorState, Skeleton, Stars, RatingSummary, CartPanel, HotelGallery],
+  imports: [FormsModule, IconComponent, PricePipe, Button, EmptyState, ErrorState, Skeleton, Stars, RatingSummary, CartPanel, HotelGallery, AssetPipe],
   templateUrl: './hotel-page.html',
   styleUrl: './hotel-page.scss',
 })

@@ -86,7 +86,7 @@
           <ol class="photos" [attr.aria-busy]="busy() === 'photo'">
             @for (p of s.photos; track p.id; let i = $index, first = $first, last = $last) {
               <li>
-                <img [src]="'/' + p.thumb_url" [alt]="p.caption || 'Photo ' + (i + 1)" loading="lazy" width="160" height="120" />
+                <img [src]="p.thumb_url | asset" [alt]="p.caption || 'Photo ' + (i + 1)" loading="lazy" width="160" height="120" />
                 @if (p.is_cover) {
                   <span class="badge">Cover</span>
                 }
@@ -311,7 +311,7 @@
               <ol class="photos">
                 @for (p of t.photos; track p.id; let i = $index, first = $first, last = $last) {
                   <li>
-                    <img [src]="'/' + p.thumb_url" [alt]="p.caption || t.name + ' photo ' + (i + 1)" loading="lazy" width="160" height="120" />
+                    <img [src]="p.thumb_url | asset" [alt]="p.caption || t.name + ' photo ' + (i + 1)" loading="lazy" width="160" height="120" />
                     <input
                       class="caption"
                       [attr.aria-label]="'Caption for ' + t.name + ' photo ' + (i + 1)"

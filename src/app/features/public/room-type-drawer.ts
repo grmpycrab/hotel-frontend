@@ -6,6 +6,7 @@ import { IconComponent, iconOrDefault } from '../../shared/components/icon/icon.
 import { PricePipe } from '../../shared/pipes/price.pipe';
 import { Button, Drawer, Stars } from '../../shared/ui';
 import { longDate } from './cart';
+import { AssetPipe } from '../../shared/pipes/asset.pipe';
 
 export interface RoomTypeDrawerData {
   type: PublicRoomType;
@@ -23,13 +24,13 @@ export interface RoomTypeDrawerData {
  */
 @Component({
   selector: 'app-room-type-drawer',
-  imports: [Drawer, Button, IconComponent, PricePipe, Stars],
+  imports: [Drawer, Button, IconComponent, PricePipe, Stars, AssetPipe],
   template: `
     <app-drawer [title]="t.name">
       @if (t.photos.length) {
         <div class="photos" role="group" aria-label="Photos of {{ t.name }}">
           @for (p of t.photos; track p.url; let i = $index) {
-            <img [src]="'/' + (i === 0 ? p.url : p.thumb_url)" [alt]="p.caption || t.name + ', photo ' + (i + 1)" loading="lazy" />
+            <img [src]="(i === 0 ? p.url : p.thumb_url) | asset" [attr.srcset]="(p.thumb_url | asset) + ' 400w, ' + (p.url | asset) + ' 1600w'" [attr.sizes]="i === 0 ? '(max-width: 720px) 100vw, 720px' : '240px'" [alt]="p.caption || t.name + ', photo ' + (i + 1)" loading="lazy" />
           }
         </div>
       }

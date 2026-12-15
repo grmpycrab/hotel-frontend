@@ -13,6 +13,8 @@ import { cartCapacity, cartRooms, cartTotal, lineTotal, longDate, nightsBetween,
 import { GuestAuth } from './guest-auth';
 import { PublicHotelStore } from './public-hotel.store';
 import { rememberBooking } from './confirmation';
+import { AssetPipe } from '../../shared/pipes/asset.pipe';
+import { noIndexWhileShown } from './public-layout';
 
 type Step = 'rooms' | 'guest' | 'payment';
 
@@ -30,7 +32,7 @@ const STEPS: { id: Step; label: string }[] = [
  */
 @Component({
   selector: 'app-checkout',
-  imports: [FormsModule, IconComponent, PricePipe, Button, Field, Control, GuestAuth],
+  imports: [FormsModule, IconComponent, PricePipe, Button, Field, Control, GuestAuth, AssetPipe],
   templateUrl: './checkout.html',
   styleUrl: './checkout.scss',
 })
@@ -81,6 +83,7 @@ export class Checkout {
   private readonly heading = viewChild<ElementRef<HTMLElement>>('stepHeading');
 
   constructor() {
+    noIndexWhileShown();
     // Move focus to the step heading when the step changes (screen readers hear the new step).
     effect(() => {
       this.step();

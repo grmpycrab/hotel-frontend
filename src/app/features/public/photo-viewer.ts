@@ -3,6 +3,7 @@ import { Component, computed, HostListener, inject, signal } from '@angular/core
 
 import { PublicPhoto } from '../../core/models/public.models';
 import { IconComponent } from '../../shared/components/icon/icon.component';
+import { AssetPipe } from '../../shared/pipes/asset.pipe';
 
 export interface PhotoViewerData {
   photos: PublicPhoto[];
@@ -17,7 +18,7 @@ export interface PhotoViewerData {
  */
 @Component({
   selector: 'app-photo-viewer',
-  imports: [IconComponent],
+  imports: [IconComponent, AssetPipe],
   template: `
     <div class="viewer" (pointerdown)="down($event)" (pointerup)="up($event)">
       <header>
@@ -26,7 +27,7 @@ export interface PhotoViewerData {
       </header>
 
       <figure>
-        <img [src]="'/' + photo().url" [alt]="alt()" draggable="false" />
+        <img [src]="photo().url | asset" [alt]="alt()" draggable="false" />
         @if (photo().caption) {
           <figcaption>{{ photo().caption }}</figcaption>
         }

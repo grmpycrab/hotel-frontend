@@ -4,11 +4,12 @@ import { Component, computed, inject, input } from '@angular/core';
 import { PublicPhoto } from '../../core/models/public.models';
 import { IconComponent } from '../../shared/components/icon/icon.component';
 import { PhotoViewer, PhotoViewerData } from './photo-viewer';
+import { AssetPipe } from '../../shared/pipes/asset.pipe';
 
 /** Hotel photo gallery: one large + four small photos; any photo opens the full-screen viewer. */
 @Component({
   selector: 'app-hotel-gallery',
-  imports: [IconComponent],
+  imports: [IconComponent, AssetPipe],
   template: `
 <section aria-label="Photos">
   @if (photos().length) {
@@ -16,7 +17,9 @@ import { PhotoViewer, PhotoViewerData } from './photo-viewer';
       @for (p of grid(); track p.url; let i = $index) {
         <button type="button" class="tile" [class.lead]="i === 0" (click)="open(i)">
           <img
-            [src]="'/' + (i === 0 ? p.url : p.thumb_url)"
+            [src]="(i === 0 ? p.url : p.thumb_url) | asset"
+            [attr.srcset]="(p.thumb_url | asset) + ' 400w, ' + (p.url | asset) + ' 1600w'"
+            [attr.sizes]="i === 0 ? '(max-width: 960px) 100vw, 600px' : '300px'"
             [alt]="p.caption || hotelName() + ', photo ' + (i + 1)"
             [attr.loading]="i === 0 ? 'eager' : 'lazy'"
             [attr.fetchpriority]="i === 0 ? 'high' : null"
