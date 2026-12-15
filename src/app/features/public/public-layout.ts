@@ -88,6 +88,13 @@ export class PublicLayout {
         untracked(() => this.store.open(slug));
       }
     });
+    // Arrived from another HotelDesk site with a hand-off code: continue the
+    // guest's session here. Needs consent first? They'll see it on sign-in.
+    const code = this.site.handoffCode;
+    const slug = this.slug() ?? this.site.hostSlug;
+    if (code && slug && this.auth.user()?.hotel_slug !== slug) {
+      this.auth.exchangeHandoff(slug, code).subscribe({ error: () => undefined });
+    }
     // Same title/description the API puts in the page HTML for crawlers
     // (PublicPageHtmlController); kept in sync when moving within the app.
     effect(() => {

@@ -53,17 +53,60 @@ export class AuthService {
     );
   }
 
-  /** Guest sign-in on a hotel's public page (that hotel's guest accounts only). */
+  /**
+   * Guest sign-in on a hotel's public page with the guest's HotelDesk account.
+   * May fail with 409 and a step (see guestStep()): consent_required (first
+   * visit to this hotel) or password_reset_required.
+   */
   publicLogin(slug: string, email: string, password: string): Observable<AuthUser> {
     return this.startSession(
       this.http.post<ApiResponse<LoginResult>>(`${this.apiUrl}/public/hotels/${encodeURIComponent(slug)}/auth/login`, { email, password }),
     );
   }
 
-  /** Guest sign-up on a hotel's public page; signs the new guest in. */
+  /**
+   * Guest sign-up on a hotel's public page: creates the HotelDesk account and
+   * the profile at this hotel, and signs in. 409 when the email has an account.
+   */
   register(slug: string, account: { name: string; email: string; password: string; phone?: string | null }): Observable<AuthUser> {
     return this.startSession(
       this.http.post<ApiResponse<LoginResult>>(`${this.apiUrl}/public/hotels/${encodeURIComponent(slug)}/auth/register`, account),
+    );
+  }
+
+  /** First sign-in at a hotel: share the account's details with it (consent token from the 409). */
+  consent(slug: string, consentToken: string): Observable<AuthUser> {
+    return this.startSession(
+      this.http.post<ApiResponse<LoginResult>>(`${this.apiUrl}/public/hotels/${encodeURIComponent(slug)}/auth/consent`, {
+        consent_token: consentToken,
+      }),
+    );
+  }
+
+  /** Choose a new password after signing in with one the account merge did not keep. */
+  passwordReset(slug: string, resetToken: string, newPassword: string): Observable<AuthUser> {
+    return this.startSession(
+      this.http.post<ApiResponse<LoginResult>>(`${this.apiUrl}/public/hotels/${encodeURIComponent(slug)}/auth/password-reset`, {
+        reset_token: resetToken,
+        new_password: newPassword,
+      }),
+    );
+  }
+
+  /**
+   * One-time code (single use, 60 s) to continue the current guest session
+   * at another hotel. Only the code crosses sites, never the token.
+   */
+  handoffCode(slug: string): Observable<string> {
+    return this.http
+      .post<ApiResponse<{ code: string }>>(`${this.apiUrl}/public/hotels/${encodeURIComponent(slug)}/auth/handoff`, {})
+      .pipe(map((res) => res.data.code));
+  }
+
+  /** Exchange a hand-off code at its hotel for a session there (or 409 consent_required). */
+  exchangeHandoff(slug: string, code: string): Observable<AuthUser> {
+    return this.startSession(
+      this.http.post<ApiResponse<LoginResult>>(`${this.apiUrl}/public/hotels/${encodeURIComponent(slug)}/auth/exchange`, { code }),
     );
   }
 
