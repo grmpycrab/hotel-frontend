@@ -146,7 +146,8 @@ export interface RoomType {
   description: string | null;
   base_rate: string;
   capacity: number;
-  amenities: string[] | null;
+  /** names of the linked amenities (set on the Public page screen) */
+  amenities: string[];
   /** cached from published reviews; null until the first one */
   rating_avg?: string | null;
   rating_count?: number;

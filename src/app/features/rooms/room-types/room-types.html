@@ -28,7 +28,7 @@
           @if (t.description) {
             <p class="desc muted">{{ t.description }}</p>
           }
-          @if (t.amenities?.length) {
+          @if (t.amenities.length) {
             <ul class="amenities" aria-label="Amenities">
               @for (a of t.amenities; track a) {
                 <li>{{ a }}</li>

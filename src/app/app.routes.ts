@@ -74,6 +74,14 @@ export const routes: Routes = [
     loadComponent: () => import('./features/rooms/room-types/room-types').then((m) => m.RoomTypes),
   },
   {
+    path: 'public-page',
+    title: 'Public page',
+    canActivate: [authGuard],
+    canDeactivate: [confirmDiscardChanges],
+    data: { roles: ['hotel_admin'] },
+    loadComponent: () => import('./features/public-settings/public-page-settings').then((m) => m.PublicPageSettingsPage),
+  },
+  {
     path: 'guests',
     title: 'Guests',
     canActivate: [authGuard],
