@@ -438,28 +438,36 @@ const MIN_BASELINE_DAYS = 3;
  * baseline is too thin (fewer than MIN_BASELINE_DAYS days with any value):
  * one small day would otherwise turn into "+7,100%".
  */
-/** Today's revenue against the average of the days before, in words: "Up from ₱12,000 a day". */
+/**
+ * Today's revenue against the average of the days before it. Every trend
+ * names its baseline: "Below the 6-day average of ₱40,717".
+ */
 function revenueTrend(values: number[], money: (n: number) => string): KpiTrend | null {
   const before = values.slice(0, -1);
   if (before.filter((v) => v !== 0).length < MIN_BASELINE_DAYS) return null;
   const avg = before.reduce((s, v) => s + v, 0) / before.length;
   if (avg <= 0) return null;
   const percent = Math.round(((values[values.length - 1] - avg) / avg) * 100);
-  return { percent, text: inWords(percent, `${money(Math.round(avg))} a day`) };
+  // within 5% reads as usual
+  const change = Math.abs(percent) < 5 ? 0 : percent;
+  return { percent: change, text: inWords(change, `${before.length}-day average`, money(Math.round(avg))) };
 }
 
-/** Tonight's occupancy against the nights before, in words: "Up from 3% on recent nights". */
+/** Tonight's occupancy against the nights before: "About usual · 11% 6-night average". */
 function occupancyTrend(values: number[]): KpiTrend | null {
   const before = values.slice(0, -1);
   if (!before.length) return null;
   const avg = Math.round(before.reduce((s, v) => s + v, 0) / before.length);
-  const percent = values[values.length - 1] - avg;
-  return { percent, text: inWords(percent, `${avg}% on recent nights`) };
+  // within 2 points reads as usual
+  const diff = values[values.length - 1] - avg;
+  const change = Math.abs(diff) < 2 ? 0 : diff;
+  return { percent: change, text: inWords(change, `${before.length}-night average`, `${avg}%`) };
 }
 
-function inWords(change: number, usual: string): string {
-  if (change === 0) return `Same as usual (${usual})`;
-  return `${change > 0 ? 'Up' : 'Down'} from ${usual}`;
+/** "Above the 6-day average of ₱40,717" / "About usual · ₱40,717 6-day average" */
+function inWords(change: number, baseline: string, value: string): string {
+  if (change === 0) return `About usual · ${value} ${baseline}`;
+  return `${change > 0 ? 'Above' : 'Below'} the ${baseline} of ${value}`;
 }
 
 function greetingFor(hour: number): string {

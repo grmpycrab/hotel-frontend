@@ -1,4 +1,4 @@
-<app-page-header [title]="isGuest ? 'My bookings' : 'Bookings'" [subtitle]="isGuest ? 'Your stays, upcoming and past' : 'Reservations, arrivals and departures'">
+<app-page-header [title]="isGuest ? 'My bookings' : 'Bookings'" [subtitle]="subtitle()">
   @if (canBook) {
     <a appButton appPreviewLock class="fab-twin" routerLink="/bookings/new"><app-icon name="plus" /> New booking</a>
   }

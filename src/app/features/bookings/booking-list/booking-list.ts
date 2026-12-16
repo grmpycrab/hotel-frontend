@@ -1,4 +1,5 @@
 import { DatePipe, NgTemplateOutlet } from '@angular/common';
+import { facts, plural } from '../../../core/utils/plural';
 import { Component, computed, inject, input, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -103,6 +104,16 @@ export class BookingList implements OnInit {
 
   /** chip counts from GET bookings/counts (null until loaded) */
   protected readonly counts = signal<BookingCounts | null>(null);
+  /** staff: the day's numbers; guest: upcoming and past stays */
+  protected readonly subtitle = computed(() => {
+    if (this.isGuest) {
+      const upcoming = this.total();
+      return upcoming === null ? null : facts(plural(upcoming, 'upcoming stay'), plural(this.pastTotal(), 'past stay'));
+    }
+    const c = this.counts();
+    if (!c) return null;
+    return facts(plural(c.in_house, 'guest') + ' in house', c.arriving ? `${c.arriving} arriving today` : null, c.pending ? `${c.pending} to confirm` : null);
+  });
   protected readonly chips = computed<FilterChip[]>(() => {
     const c = this.counts();
     const chip = (value: keyof BookingCounts, label: string): FilterChip => ({ value, label, count: c?.[value] });

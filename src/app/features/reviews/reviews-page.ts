@@ -1,4 +1,5 @@
 import { DatePipe } from '@angular/common';
+import { facts, plural } from '../../core/utils/plural';
 import { Component, computed, DestroyRef, effect, inject, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
@@ -35,7 +36,7 @@ const PER_PAGE = 10;
   selector: 'app-reviews-page',
   imports: [DatePipe, IconComponent, Button, DetailLink, EmptyState, ErrorState, FilterChips, PageHeader, PreviewLock, RatingSummary, Skeleton, Stars],
   template: `
-    <app-page-header title="Reviews" subtitle="What guests say about their stays" />
+    <app-page-header title="Reviews" [subtitle]="subtitle()" />
 
     @if (!tenant.hotel()) {
       <section class="panel"><app-skeleton variant="text" [count]="3" /></section>
@@ -267,6 +268,12 @@ export class ReviewsPage {
 
   protected readonly replied = signal<string[]>([]);
   protected readonly rating = signal<string[]>([]);
+  protected readonly subtitle = computed(() => {
+    const s = this.summary();
+    if (!s) return null;
+    const owed = this.awaiting();
+    return facts(plural(s.rating_count, 'review'), owed ? `${owed} need${owed === 1 ? 's' : ''} a reply` : null);
+  });
   protected readonly filtered = computed(() => this.replied().length > 0 || this.rating().length > 0);
   protected readonly pages = computed(() => Math.max(1, Math.ceil(this.total() / PER_PAGE)));
 

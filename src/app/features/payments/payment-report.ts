@@ -1,4 +1,5 @@
-import { DatePipe } from '@angular/common';
+import { DatePipe, formatDate } from '@angular/common';
+import { plural } from '../../core/utils/plural';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { forkJoin } from 'rxjs';
@@ -93,6 +94,8 @@ export class PaymentReport implements OnInit {
   protected presetSelection: string[] = ['month'];
   protected readonly preset = signal<Preset>('month');
   protected range = { from: this.today.slice(0, 8) + '01', to: this.today };
+  /** the range of the totals on screen (range is the form, before Show) */
+  protected readonly shownRange = signal({ ...this.range });
 
   /** the page of rows shown, and totals / per-day sums for the whole range */
   protected readonly rows = signal<Payment[] | null>(null);
@@ -122,6 +125,14 @@ export class PaymentReport implements OnInit {
   })();
 
   private readonly todayRow = computed(() => this.week()?.days.find((d) => d.day === this.today));
+  /** the period shown and how many payments it holds */
+  protected readonly subtitle = computed(() => {
+    const s = this.summary();
+    if (!s) return null;
+    const range = `${formatDate(this.shownRange().from, 'MMM d', 'en-US')} – ${formatDate(this.shownRange().to, 'MMM d, y', 'en-US')}`;
+    return `${range} · ${plural(s.totals.count, 'payment')}`;
+  });
+
   protected readonly todayNet = computed(() => Number(this.todayRow()?.net ?? 0));
   protected readonly todayCount = computed(() => this.todayRow()?.count ?? 0);
   protected readonly weekNet = computed(() => Number(this.week()?.totals.net ?? 0));
@@ -167,6 +178,7 @@ export class PaymentReport implements OnInit {
       week: this.payments.summary(this.weekStart, this.today),
     }).subscribe({
       next: ({ rows, summary, week }) => {
+        this.shownRange.set({ from, to });
         this.rows.set(rows.items);
         this.total.set(rows.pagination.total);
         this.summary.set(summary);

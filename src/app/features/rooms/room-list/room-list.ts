@@ -1,4 +1,5 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { facts, plural } from '../../../core/utils/plural';
 import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -93,6 +94,11 @@ export class RoomList implements OnInit {
   protected readonly floor = signal<string>('');
   protected readonly typeId = signal<number | ''>('');
 
+  protected readonly subtitle = computed(() => {
+    if (this.loading()) return null;
+    const out = this.rooms().filter((r) => r.status !== 'available').length;
+    return facts(plural(this.rooms().length, 'room'), out ? `${out} out of service` : null);
+  });
   protected readonly viewChips = computed<FilterChip[]>(() => [
     { value: 'grid', label: 'Grid' },
     { value: 'list', label: 'List' },

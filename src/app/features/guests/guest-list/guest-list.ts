@@ -1,4 +1,5 @@
 import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { plural } from '../../../core/utils/plural';
 import { DisplayNamePipe } from '../../../shared/pipes/display-name.pipe';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -46,6 +47,7 @@ export class GuestList implements OnInit {
   private readonly typed = new Subject<string>();
 
   protected readonly items = signal<Guest[]>([]);
+  protected readonly plural = plural;
   protected readonly total = signal(0);
   protected readonly page = signal(1);
   protected readonly loading = signal(true);

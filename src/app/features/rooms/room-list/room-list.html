@@ -1,4 +1,4 @@
-<app-page-header title="Rooms" subtitle="Live status of every room">
+<app-page-header title="Rooms" [subtitle]="subtitle()">
   @if (canEdit) {
     <a appButton variant="ghost" routerLink="/room-types">Room types &amp; rates</a>
     <button appButton appPreviewLock type="button" (click)="openForm(null)"><app-icon name="plus" /> Add room</button>

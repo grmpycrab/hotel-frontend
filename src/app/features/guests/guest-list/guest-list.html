@@ -1,4 +1,4 @@
-<app-page-header title="Guests" subtitle="Everyone who has stayed or booked">
+<app-page-header title="Guests" [subtitle]="loading() ? null : plural(total(), 'guest')">
   <button appButton appPreviewLock type="button" (click)="openCreate()"><app-icon name="plus" /> Add guest</button>
 </app-page-header>
 
@@ -9,7 +9,8 @@
       <span class="visually-hidden">Search guests</span>
       <input type="search" placeholder="Search by name, email or phone" maxlength="100" [ngModel]="query" (ngModelChange)="onType($event)" (keydown.enter)="search()" />
     </label>
-    @if (!loading() && !error()) {
+    <!-- the full count is in the subtitle; this one is for search results -->
+    @if (!loading() && !error() && query) {
       <span class="muted" aria-live="polite">{{ total() }} guest{{ total() === 1 ? '' : 's' }}</span>
     }
   </div>

@@ -1,4 +1,5 @@
-import { DatePipe } from '@angular/common';
+import { DatePipe, formatDate } from '@angular/common';
+import { facts, plural } from '../../../core/utils/plural';
 import { booleanAttribute, Component, computed, HostListener, inject, input, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
@@ -78,6 +79,14 @@ export class GuestDetail implements OnInit, HasUnsavedChanges {
       last: stayed[0]?.check_in ?? null,
       noShows: this.history().filter((b) => b.status === 'no_show').length,
     };
+  });
+
+  /** stays, nights and when they were last here */
+  protected readonly subtitle = computed(() => {
+    if (!this.guest()) return null;
+    const s = this.stats();
+    if (!s.stays) return 'No stays yet';
+    return facts(plural(s.stays, 'stay'), plural(s.nights, 'night'), s.last ? `last ${formatDate(s.last, 'MMM y', 'en-US')}` : null);
   });
 
   /** Tags we can derive from the booking history. VIP / Blacklisted need API support. */

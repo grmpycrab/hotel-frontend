@@ -1,4 +1,5 @@
-import { Component, HostListener, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, HostListener, inject, OnInit, signal } from '@angular/core';
+import { facts, plural } from '../../core/utils/plural';
 import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -86,6 +87,11 @@ export class HotelAdmin implements OnInit, HasUnsavedChanges {
   protected readonly statuses: HotelStatus[] = ['trial', 'active', 'suspended'];
 
   protected readonly hotels = signal<Hotel[]>([]);
+  protected readonly subtitle = computed(() => {
+    const h = this.hotels();
+    const by = (s: string) => h.filter((x) => x.status === s).length;
+    return facts(plural(h.length, 'hotel'), by('trial') ? `${by('trial')} on trial` : null, by('suspended') ? `${by('suspended')} suspended` : null);
+  });
   protected readonly loading = signal(true);
   protected readonly saving = signal(false);
   /** list failed to load */

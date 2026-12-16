@@ -1,4 +1,4 @@
-<app-page-header title="Public page" subtitle="What guests see on your hotel's booking page.">
+<app-page-header title="Public page" [subtitle]="subtitle()">
   @if (pageUrl(); as url) {
     <a appButton variant="secondary" [href]="url" target="_blank" rel="noopener">
       <app-icon name="external" /> View page<span class="sr-only"> (opens in a new tab)</span>

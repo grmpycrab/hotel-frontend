@@ -137,6 +137,12 @@ export class PublicPageSettingsPage implements HasUnsavedChanges {
   protected readonly roomAmenities = computed(() => this.settings()?.amenities.filter((a) => a.scope === 'room') ?? []);
   protected readonly customAmenities = computed(() => this.settings()?.amenities.filter((a) => a.custom) ?? []);
 
+  protected readonly subtitle = computed(() => {
+    const s = this.settings();
+    if (!s) return null;
+    return s.hotel.is_public ? `Published at ${this.pageUrl()}` : 'Not published: guests can\'t see it yet';
+  });
+
   protected readonly pageUrl = computed(() => {
     const s = this.settings();
     return s ? this.site.hotelPageUrl(s.hotel.slug) : null;

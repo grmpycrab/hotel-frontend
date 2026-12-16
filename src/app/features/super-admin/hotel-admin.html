@@ -1,4 +1,4 @@
-<app-page-header title="Hotels" subtitle="Tenants on the platform">
+<app-page-header title="Hotels" [subtitle]="loading() ? null : subtitle()">
   <button appButton type="button" (click)="startCreate()"><app-icon name="plus" /> Add hotel</button>
 </app-page-header>
 
