@@ -62,21 +62,16 @@
       <p class="error" role="alert">{{ message }}</p>
     }
 
-    @if (actionsFor(b); as actions) {
-      @if (actions.length) {
+    @if (moreActions(b); as more) {
+      @if (nextStep(b) || more.length) {
         <div class="form-actions">
-          @for (a of actions; track a.action) {
-            <button
-              appButton
-              appPreviewLock
-              type="button"
-              [variant]="a.confirm ? 'secondary' : 'primary'"
-              [loading]="busy() === a.action"
-              [disabled]="busy() !== null"
-              (click)="run(a)"
-            >
+          @if (nextStep(b); as a) {
+            <button appButton appPreviewLock type="button" [loading]="busy() === a.action" [disabled]="busy() !== null" (click)="run(a)">
               {{ a.label }}
             </button>
+          }
+          @if (more.length) {
+            <app-overflow-menu [items]="more" [label]="'More actions for booking #' + b.id" (select)="runKey(b, $event)" />
           }
         </div>
       }

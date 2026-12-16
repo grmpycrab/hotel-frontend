@@ -55,6 +55,22 @@ export class BookingActions {
     return ACTIONS.filter((a) => a.from.includes(booking.status) && (a.staffOnly ? isStaff : canCancel));
   }
 
+  /**
+   * The one next step shown on the row (check out a stay; check in from the
+   * arrival day; confirm a pending booking), and the rest for the "⋯" menu.
+   * A confirmed future stay has no next step yet. Destructive actions are
+   * always in the menu.
+   */
+  split(booking: Pick<Booking, 'status' | 'check_in'>, today: string): { next: ActionButton | null; more: ActionButton[] } {
+    const all = this.for(booking as Booking);
+    const has = (a: BookingAction) => all.find((x) => x.action === a) ?? null;
+    const next =
+      has('check-out') ??
+      (booking.check_in <= today ? has('check-in') : null) ??
+      has('confirm');
+    return { next, more: all.filter((a) => a !== next) };
+  }
+
   find(booking: Booking, action: BookingAction): ActionButton | undefined {
     return this.for(booking).find((a) => a.action === action);
   }

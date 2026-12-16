@@ -3,7 +3,7 @@
     <thead>
       <tr>
         @for (c of columns(); track c.key) {
-          <th scope="col" [class.end]="c.align === 'end'" [attr.aria-sort]="ariaSort(c)">
+          <th scope="col" [class.end]="c.align === 'end'" [class.secondary]="c.secondary" [attr.aria-sort]="ariaSort(c)">
             @if (c.sortable) {
               <button type="button" class="sort" (click)="toggleSort(c)">
                 {{ c.label }}
@@ -30,7 +30,7 @@
           (keydown)="onRowKey($event, row)"
         >
           @for (c of columns(); track c.key) {
-            <td [class.end]="c.align === 'end'" [attr.data-label]="c.label">
+            <td [class.end]="c.align === 'end'" [class.secondary]="c.secondary" [attr.data-label]="c.label">
               @if (cellTemplates().get(c.key); as tpl) {
                 <!-- one wrapper: in the mobile card layout the cell is a flex row (label | value) -->
                 <span class="cell-value"><ng-container *ngTemplateOutlet="tpl; context: { $implicit: row }" /></span>

@@ -11,6 +11,8 @@ export interface TableColumn<T = any> {
   align?: 'start' | 'end';
   /** cell text and sort value; default row[key] */
   value?: (row: T) => string | number | null | undefined;
+  /** supporting detail (email, nights, …): hidden first when the table gets narrow */
+  secondary?: boolean;
 }
 
 export interface TableSort {
@@ -32,9 +34,12 @@ export class TableRowActions {
 }
 
 /**
- * Data table: sortable headers, row hover, actions on hover, sticky header,
- * pagination, and rows that collapse into cards when the table is under 640px wide
- * (720px with class="cards-early", for wide tables with row buttons).
+ * Data table: sortable headers, row hover, row actions, pagination.
+ * Narrow tables never clip their actions:
+ *  - `secondary` columns are hidden under 920px (table width, not window);
+ *  - rows become cards under 900px when the table has row actions, else 640px;
+ *  - in between, the table scrolls sideways and the actions column stays
+ *    pinned to the right edge.
  * Sorting is done here unless `serverSort` is set (then listen to sortChange).
  */
 @Component({
@@ -42,6 +47,7 @@ export class TableRowActions {
   imports: [NgTemplateOutlet, IconComponent],
   templateUrl: './table.html',
   styleUrl: './table.scss',
+  host: { '[class.has-actions]': '!!actions()' },
 })
 export class Table<T extends Record<string, any>> {
   readonly rows = input.required<T[]>();

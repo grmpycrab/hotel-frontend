@@ -5,8 +5,9 @@
 }
 
 .wrap {
-  /* clip, not auto: keeps the header sticky against the page scroll */
-  overflow-x: clip;
+  /* last resort when the columns still don't fit: scroll sideways with the
+     actions column pinned right (see .row-actions), never clip it */
+  overflow-x: auto;
 }
 
 table {
@@ -25,9 +26,6 @@ td {
 }
 
 th {
-  position: sticky;
-  top: var(--table-sticky-top, 0);
-  z-index: 1;
   background: var(--surface-muted);
   color: var(--text-secondary);
   font-size: var(--text-xs);
@@ -95,32 +93,37 @@ tbody tr {
   }
 }
 
-/* actions appear on hover or keyboard focus (always visible on touch).
-   Fade the contents, not the cell: an invisible cell also hides its row border. */
-.row-actions {
+/* Row actions are always visible: one next step, View, and the "⋯" menu.
+   Pinned to the right edge so a sideways-scrolling table never hides them. */
+.row-actions,
+.actions-col {
+  position: sticky;
+  right: 0;
   width: 1%;
+}
+
+.row-actions {
   text-align: right;
   white-space: nowrap;
+  /* pinned over scrolled cells: needs its own background (row hover shows through) */
+  background: var(--surface);
+  background-image: linear-gradient(color-mix(in srgb, var(--primary) 5%, transparent), color-mix(in srgb, var(--primary) 5%, transparent));
+  background-size: 0 0;
 
-  > * {
-    opacity: 0;
-    transition: opacity var(--duration-fast) var(--ease-out);
+  > * + * {
+    margin-left: var(--space-1);
   }
 }
 
-tr:hover .row-actions > *,
-tr:focus-within .row-actions > * {
-  opacity: 1;
+tbody tr:is(:hover, :focus-within) .row-actions {
+  background-size: 100% 100%;
 }
 
-@media (hover: none) {
-  .row-actions > * {
-    opacity: 1;
+/* secondary columns step out before anything can be cut off */
+@container (max-width: 920px) {
+  .secondary {
+    display: none;
   }
-}
-
-.actions-col {
-  width: 1%;
 }
 
 .pager {
@@ -175,8 +178,8 @@ tr:focus-within .row-actions > * {
 }
 
 /* Rows become cards (cells show their column label) when the table itself
-   is narrow: under 640px (phones), or under 720px for tables with the
-   `cards-early` class, whose many columns or row buttons need more room. */
+   is narrow: under 640px, or under 900px for tables with row actions or the
+   `cards-early` class. Phase 3 of the UI pass replaces this layout. */
 @mixin cards {
   thead {
     position: absolute;
@@ -222,9 +225,14 @@ tr:focus-within .row-actions > * {
     }
   }
 
+  .row-actions > * + * {
+    margin-left: 0;
+  }
+
   .row-actions {
+    position: static;
     width: auto;
-    opacity: 1;
+    background: none;
     justify-content: flex-end;
     flex-wrap: wrap;
     gap: var(--space-2);
@@ -239,7 +247,9 @@ tr:focus-within .row-actions > * {
   @include cards;
 }
 
-@container (max-width: 720px) {
+/* tables with row buttons need more room: cards from 900px */
+@container (max-width: 900px) {
+  :host(.has-actions),
   :host(.cards-early) {
     @include cards;
   }

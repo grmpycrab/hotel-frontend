@@ -64,7 +64,11 @@
               <span class="muted">{{ p.start_date | date: 'MMM d, y' }} – {{ p.end_date | date: 'MMM d, y' }} (last night)</span>
             </span>
             <span class="amount">{{ p.price | money }}</span>
-            <button appButton appPreviewLock variant="ghost" size="sm" type="button" [attr.aria-label]="'Delete ' + p.name" [loading]="deletingId() === p.id" [disabled]="deletingId() !== null" (click)="deletePlan(p)">Delete</button>
+            <app-overflow-menu
+              [items]="[{ key: 'delete', label: 'Delete rate plan', danger: true, disabledReason: deletingId() !== null ? 'Another rate plan is being deleted.' : undefined }]"
+              [label]="'More actions for ' + p.name"
+              (select)="deletePlan(p)"
+            />
           </li>
         }
       </ul>

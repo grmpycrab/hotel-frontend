@@ -6,6 +6,7 @@ export * from './empty-state';
 export * from './error-state';
 export * from './field';
 export * from './filter-chips';
+export * from './overflow-menu';
 export * from './kpi-card';
 export * from './live-dot';
 export * from './page-header';

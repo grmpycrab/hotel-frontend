@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { Booking, PaymentMethod, PaymentSummary, PaymentType } from '../../../core/models/api.models';
 import { AuthService } from '../../../core/services/auth.service';
 import { BookingAction, BookingsService } from '../../../core/services/bookings.service';
+import { TenantService } from '../../../core/services/tenant.service';
 import { ActionButton, BookingActions } from '../booking-actions';
 import { apiFieldErrors } from '../../../core/utils/api-error';
 import { MoneyPipe } from '../../../shared/pipes/money.pipe';
@@ -16,6 +17,8 @@ import {
   EmptyState,
   ErrorState,
   Field,
+  MenuItem,
+  OverflowMenu,
   PageHeader,
   PreviewLock,
   Skeleton,
@@ -49,6 +52,7 @@ const FIELDS = ['amount'];
     EmptyState,
     ErrorState,
     Field,
+    OverflowMenu,
     Skeleton,
     StatusPill,
   ],
@@ -121,8 +125,20 @@ export class BookingDetail implements OnInit, HasUnsavedChanges {
     }
   }
 
-  protected actionsFor(booking: Booking): ActionButton[] {
-    return this.actions.for(booking);
+  private readonly today = inject(TenantService).today();
+
+  /** the next step as the primary button; the rest (cancel, no-show in red) in the "⋯" menu */
+  protected nextStep(booking: Booking): ActionButton | null {
+    return this.actions.split(booking, this.today).next;
+  }
+
+  protected moreActions(booking: Booking): MenuItem<BookingAction>[] {
+    return this.actions.split(booking, this.today).more.map((a) => ({ key: a.action, label: a.label, danger: !!a.confirm }));
+  }
+
+  protected runKey(booking: Booking, action: BookingAction): void {
+    const button = this.actions.find(booking, action);
+    if (button) this.run(button);
   }
 
   protected run(button: ActionButton): void {

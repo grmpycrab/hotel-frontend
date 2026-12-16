@@ -27,6 +27,8 @@ export interface BookingQuery {
   arriving?: string;
   departing?: string;
   in_house?: string;
+  /** upcoming: open bookings, soonest check-in first; past: checked out, cancelled, no-show */
+  when?: 'upcoming' | 'past';
   page?: number;
   per_page?: number;
 }
