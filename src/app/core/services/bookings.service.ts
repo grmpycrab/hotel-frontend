@@ -5,8 +5,10 @@ import { map, Observable } from 'rxjs';
 import { API_BASE_URL } from '../config/api.config';
 import {
   ApiResponse,
+  BalanceReason,
   Booking,
   BookingStatus,
+  OutstandingPage,
   Paginated,
   PaymentMethod,
   PaymentSummary,
@@ -46,6 +48,13 @@ export interface NewBooking {
   guest_id?: number;
   /** ... or a new one */
   guest?: { name: string; email?: string; phone?: string; id_number?: string };
+}
+
+export interface CheckOutWithBalance {
+  with_balance: true;
+  reason: BalanceReason;
+  note?: string;
+  expected_payment_date?: string;
 }
 
 export interface NewPayment {
@@ -111,6 +120,24 @@ export class BookingsService {
   act(id: number, action: BookingAction): Observable<Booking> {
     return this.http
       .post<ApiResponse<Booking>>(`${this.url}/${id}/${action}`, {})
+      .pipe(map((res) => res.data));
+  }
+
+  /**
+   * Check out. Money still owed: pass `payment` to collect it first (same
+   * request), or `withBalance` to leave it owed with a reason.
+   */
+  checkOut(
+    id: number,
+    body: { payment?: { amount: string; method: PaymentMethod; reference_no?: string } } | CheckOutWithBalance = {},
+  ): Observable<Booking> {
+    return this.http.post<ApiResponse<Booking>>(`${this.url}/${id}/check-out`, body).pipe(map((res) => res.data));
+  }
+
+  /** Checked-out bookings with money owed or a refund due (accounting, hotel admin). */
+  outstanding(page = 1, perPage = 50): Observable<OutstandingPage> {
+    return this.http
+      .get<ApiResponse<OutstandingPage>>(`${this.url}/outstanding`, { params: { page, per_page: perPage } })
       .pipe(map((res) => res.data));
   }
 

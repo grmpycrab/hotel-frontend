@@ -4,7 +4,10 @@ import { booleanAttribute, Component, computed, ElementRef, HostListener, inject
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 
-import { Booking, PaymentMethod, PaymentSummary, PaymentType } from '../../../core/models/api.models';
+import { BALANCE_REASON_LABEL, Booking, PaymentMethod, PaymentSummary, PaymentType } from '../../../core/models/api.models';
+import { CheckoutPanel } from './checkout-panel';
+
+const TYPE_LABEL: Record<PaymentType, string> = { deposit: 'Deposit', balance: 'Balance payment', full: 'Full payment', refund: 'Refund' };
 import { AuthService } from '../../../core/services/auth.service';
 import { BookingAction, BookingsService } from '../../../core/services/bookings.service';
 import { TenantService } from '../../../core/services/tenant.service';
@@ -58,6 +61,7 @@ const FIELDS = ['amount'];
     OverflowMenu,
     Skeleton,
     StatusPill,
+    CheckoutPanel,
   ],
   styleUrl: './booking-detail.scss',
   templateUrl: './booking-detail.html',
@@ -77,10 +81,19 @@ export class BookingDetail implements OnInit, HasUnsavedChanges {
   /** opened as /bookings/{id}#payment (Record payment picker): go straight to the form */
   private readonly toPaymentForm = inject(ActivatedRoute, { optional: true })?.snapshot.fragment === 'payment';
 
+  /** refunds are finance-only */
   protected readonly isFinance = this.auth.hasRole('accounting', 'hotel_admin');
+  /** front desk takes payments at check-in and check-out */
+  protected readonly seesPayments = this.auth.hasRole('accounting', 'hotel_admin', 'front_desk');
+  protected readonly isStaff = this.auth.hasRole('front_desk', 'hotel_admin');
+  protected readonly tenant = inject(TenantService);
 
   protected readonly methods: PaymentMethod[] = ['cash', 'card', 'gcash', 'bank_transfer', 'other'];
-  protected readonly types: PaymentType[] = ['deposit', 'full', 'refund'];
+  protected readonly types: PaymentType[] = this.isFinance ? ['deposit', 'balance', 'full', 'refund'] : ['deposit', 'balance', 'full'];
+  protected readonly typeLabel = TYPE_LABEL;
+  protected readonly reasonLabel = BALANCE_REASON_LABEL;
+  /** what is owed (negative: refund due), from the booking or, fresher, the payment summary */
+  protected readonly balance = computed(() => Number(this.payments()?.balance_due ?? this.booking()?.balance_due ?? 0));
 
   protected readonly booking = signal<Booking | null>(null);
   protected readonly payments = signal<PaymentSummary | null>(null);
@@ -132,7 +145,7 @@ export class BookingDetail implements OnInit, HasUnsavedChanges {
       },
     });
 
-    if (this.isFinance) {
+    if (this.seesPayments) {
       this.bookings.payments(this.bookingId()).subscribe({
         next: (summary) => {
           this.payments.set(summary);
@@ -219,6 +232,7 @@ export class BookingDetail implements OnInit, HasUnsavedChanges {
       .subscribe({
         next: (summary) => {
           this.payments.set(summary);
+          this.booking.update((b) => (b ? { ...b, balance_due: summary.balance_due } : b));
           this.toast.success(this.payment.type === 'refund' ? 'Refund recorded.' : 'Payment recorded.');
           this.payment = { ...this.payment, amount: '', reference_no: '' };
           this.busy.set(null);
@@ -229,6 +243,12 @@ export class BookingDetail implements OnInit, HasUnsavedChanges {
           this.busy.set(null);
         },
       });
+  }
+
+  /** after the checkout panel: new status and balance, fresh payment list */
+  protected checkedOut(updated: Booking): void {
+    this.booking.update((b) => (b ? { ...b, ...updated } : updated));
+    if (this.seesPayments) this.bookings.payments(this.bookingId()).subscribe({ next: (s) => this.payments.set(s), error: () => undefined });
   }
 
   private bookingId(): number {

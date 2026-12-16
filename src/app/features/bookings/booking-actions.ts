@@ -5,6 +5,7 @@ import { Booking, BookingStatus } from '../../core/models/api.models';
 import { AuthService } from '../../core/services/auth.service';
 import { BookingAction, BookingsService } from '../../core/services/bookings.service';
 import { Dialogs, statusLabel, ToastService } from '../../shared/ui';
+import { DetailDrawers } from '../details/detail-link';
 
 export interface ActionButton {
   action: BookingAction;
@@ -46,6 +47,7 @@ export class BookingActions {
   private readonly bookings = inject(BookingsService);
   private readonly dialogs = inject(Dialogs);
   private readonly toast = inject(ToastService);
+  private readonly drawers = inject(DetailDrawers);
   private readonly auth = inject(AuthService);
 
   /** Actions for this booking's status and the signed-in role. */
@@ -77,6 +79,10 @@ export class BookingActions {
 
   /** Confirms when needed, runs it and toasts; emits the updated booking (nothing if declined). Errors pass through. */
   run(booking: Booking, button: ActionButton): Observable<Booking> {
+    // money still owed: check-out happens in the booking (collect, or leave it owed with a reason)
+    if (button.action === 'check-out' && Number(booking.balance_due ?? 0) > 0) {
+      return this.drawers.open('booking', booking.id).pipe(switchMap(() => this.bookings.get(booking.id)));
+    }
     const asked = button.confirm
       ? this.dialogs.confirm({
           title: button.confirm.title,

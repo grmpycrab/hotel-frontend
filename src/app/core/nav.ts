@@ -24,10 +24,12 @@ export const NAV: NavLink[] = [
   { path: '/public-page', label: 'Public page', icon: 'globe', roles: ['hotel_admin'] },
   { path: '/guests', label: 'Guests', icon: 'users', roles: ['hotel_admin', 'front_desk'] },
   { path: '/payments', label: 'Payments', icon: 'wallet', roles: ['hotel_admin', 'accounting'] },
+  { path: '/outstanding', label: 'Outstanding balances', icon: 'cash', roles: ['hotel_admin', 'accounting'] },
   { path: '/reviews', label: 'Reviews', icon: 'star', roles: ['hotel_admin', 'front_desk'], feature: 'reviews' },
   { path: '/my-reviews', label: 'Reviews', icon: 'star', roles: ['guest'], feature: 'reviews' },
   { path: '/account', label: 'Your account', icon: 'key', roles: ['guest'] },
   { path: '/staff', label: 'Staff', icon: 'badge', roles: ['hotel_admin'] },
+  { path: '/settings', label: 'Hotel settings', icon: 'building', roles: ['hotel_admin'] },
   { path: '/admin/hotels', label: 'Hotels', icon: 'building', roles: ['super_admin'] },
   { path: '/admin/reviews', label: 'Reviews', icon: 'star', roles: ['super_admin'] },
 ];

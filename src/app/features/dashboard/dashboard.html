@@ -27,6 +27,12 @@
   @if (isStaff || isFinance) {
     @if (loading()) {
       <app-skeleton variant="cards" [count]="4" />
+      @if (isStaff && reviewsOn()) {
+        <div class="rating-row" aria-hidden="true">
+          <span class="label">Guest rating</span>
+          <span class="rating-placeholder"></span>
+        </div>
+      }
     } @else {
       <div class="kpis">
         @for (k of kpis(); track k.label; let i = $index) {
@@ -46,11 +52,16 @@
           />
         }
       </div>
-      @if (isStaff && guestRating(); as r) {
-        <!-- a compact row, not a fifth card alone on the last grid row -->
-        <a class="rating-row rise" routerLink="/reviews" style="--i: 4">
+      @if (isStaff && reviewsOn() && guestRating() !== null) {
+        <!-- a compact row, not a fifth card alone on the last grid row; its place is
+             kept while the rating loads, so the page below doesn't jump -->
+        <a class="rating-row rise" routerLink="/reviews" style="--i: 4" [attr.aria-busy]="guestRating() === undefined">
           <span class="label">Guest rating</span>
-          <app-star-display [average]="r.avg" [count]="r.count" />
+          @if (guestRating(); as r) {
+            <app-star-display [average]="r.avg" [count]="r.count" />
+          } @else {
+            <span class="rating-placeholder" aria-hidden="true"></span>
+          }
           <app-icon class="chevron" name="chevronRight" />
         </a>
       }
@@ -113,6 +124,9 @@
       <section class="panel rise" style="--i: 7">
         <header class="section-head">
           <h2>Departures to check out@if (departures().length) {<span class="count"> · {{ departures().length }}</span>}</h2>
+          @if (departuresOwing(); as n) {
+            <span class="muted">{{ n }} with balance due</span>
+          }
         </header>
         @if (loading()) {
           <app-skeleton variant="rows" [count]="2" />
@@ -212,7 +226,11 @@
         <strong>{{ isGuest ? 'Booking #' + b.id : b.guest_name }}</strong>
         <span class="muted">Room {{ roomNumbers(b) }} · {{ b.check_in | date: 'MMM d' }} – {{ b.check_out | date: 'MMM d' }}</span>
       </span>
-      <app-status-pill [status]="b.status" />
+      @if (+(b.balance_due ?? 0) > 0 && b.status === 'checked_in' && b.check_out === today) {
+        <app-status-pill status="unpaid" [label]="'Balance due ' + (b.balance_due | money)" />
+      } @else {
+        <app-status-pill [status]="b.status" />
+      }
     </a>
   </li>
 </ng-template>

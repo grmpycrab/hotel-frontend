@@ -62,6 +62,15 @@ app-kpi-card,
     font-size: var(--text-sm);
   }
 
+  /* same height as the stars line, shown until the rating arrives */
+  .rating-placeholder {
+    width: 7rem;
+    height: 1.25rem;
+    border-radius: var(--radius-control);
+    background: var(--border);
+    opacity: 0.6;
+  }
+
   .chevron {
     margin-left: auto;
     color: var(--text-muted);

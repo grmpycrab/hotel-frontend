@@ -324,6 +324,14 @@ export class BookingList implements OnInit {
     });
   }
 
+  /** what a departing (or departed) guest still owes; null when nothing (staff and finance only) */
+  protected owes(b: Booking): number | null {
+    if (this.isGuest || !['checked_in', 'checked_out'].includes(b.status)) return null;
+    if (b.status === 'checked_in' && b.check_out > this.today) return null;
+    const due = Number(b.balance_due ?? 0);
+    return due > 0 ? due : null;
+  }
+
   protected nights(b: Booking): number {
     return daysBetween(b.check_in, b.check_out);
   }

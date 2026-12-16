@@ -132,7 +132,10 @@
       <!-- one line: "101" or "2 rooms", every number in the tooltip -->
       <span class="nowrap" [title]="roomNumbers(b)" [attr.aria-label]="b.rooms.length > 1 ? 'Rooms ' + roomNumbers(b) : null">{{ roomsShort(b) }}</span>
     </ng-template>
-    <ng-template appCell="status" let-b><app-status-pill [status]="b.status" /></ng-template>
+    <ng-template appCell="status" let-b>
+      <app-status-pill [status]="b.status" />
+      @if (owes(b); as due) { <app-status-pill status="unpaid" [label]="'Balance due ' + (due | money)" /> }
+    </ng-template>
     <ng-template appCell="total" let-b>
       @if (b.status === 'cancelled') {
         <!-- not revenue: muted and struck through -->
@@ -154,6 +157,7 @@
           }
           <span class="lc-meta">#{{ b.id }}</span>
           <app-status-pill class="lc-end" [status]="b.status" />
+          @if (owes(b); as due) { <app-status-pill status="unpaid" [label]="'Balance due ' + (due | money)" /> }
         </div>
         <div class="lc-line">
           @if (!isGuest) { {{ b.check_in | date: 'MMM d' }} – {{ b.check_out | date: 'MMM d, y' }} · }

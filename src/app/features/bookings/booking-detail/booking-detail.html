@@ -29,6 +29,11 @@
         @if (payments(); as p) {
           <app-status-pill [status]="paymentStatus(p)" />
         }
+        @if (balance() < 0) {
+          <app-status-pill status="refunded" [label]="'Refund due ' + (-balance() | money)" />
+        } @else if (balance() > 0 && b.status === 'checked_out') {
+          <app-status-pill status="unpaid" [label]="'Balance due ' + (balance() | money)" />
+        }
       </div>
     </div>
 
@@ -58,14 +63,34 @@
       }
     </ul>
 
+    @if (b.checkout_exception; as x) {
+      <p class="exception">
+        <strong>Checked out with {{ x.amount_outstanding | money }} owed</strong>
+        <span class="muted">
+          {{ reasonLabel[x.reason] }}@if (x.note) { · {{ x.note }}}
+          @if (x.expected_payment_date) { · expected {{ x.expected_payment_date | date: 'MMM d, y' }}}
+          · {{ x.user_name ?? 'staff' }}, {{ x.created_at | date: 'MMM d, h:mm a' }}
+        </span>
+      </p>
+    }
+
     @if (error(); as message) {
       <p class="error" role="alert">{{ message }}</p>
     }
 
+    @if (isStaff && b.status === 'checked_in') {
+      <h3 class="section-title">Check-out</h3>
+      <app-checkout-panel
+        [booking]="b"
+        [frontDeskMayLeaveBalance]="!!tenant.hotel()?.allow_frontdesk_checkout_with_balance"
+        (checkedOut)="checkedOut($event)"
+      />
+    }
+
     @if (moreActions(b); as more) {
-      @if (nextStep(b) || more.length) {
+      @if ((nextStep(b) && b.status !== 'checked_in') || more.length) {
         <div class="form-actions">
-          @if (nextStep(b); as a) {
+          @if (b.status !== 'checked_in' && nextStep(b); as a) {
             <button appButton appPreviewLock type="button" [loading]="busy() === a.action" [disabled]="busy() !== null" (click)="run(a)">
               {{ a.label }}
             </button>
@@ -78,7 +103,7 @@
     }
   </section>
 
-  @if (isFinance) {
+  @if (seesPayments) {
     <section class="panel" [class.embedded]="embedded()">
       <h3 class="section-title">Payments</h3>
 
@@ -94,25 +119,25 @@
             @for (item of p.items; track item.id) {
               <li>
                 <span>
-                  <strong>{{ item.type === 'refund' ? 'Refund' : item.type === 'full' ? 'Full payment' : 'Deposit' }}</strong>
+                  <strong>{{ typeLabel[item.type] }}</strong>
                   <span class="muted">&nbsp;· {{ item.method.replace('_', ' ') }}@if (item.reference_no) { · {{ item.reference_no }}}</span>
-                  <span class="muted when">{{ item.paid_at | date: 'MMM d, y, h:mm a' }}</span>
+                  <span class="muted when">{{ item.paid_at | date: 'MMM d, y, h:mm a' }}@if (item.recorded_by_name) { · by {{ item.recorded_by_name }}}</span>
                 </span>
                 <span [class.refund]="item.type === 'refund'">{{ item.type === 'refund' ? '−' : '' }}{{ item.amount | money }}</span>
               </li>
             }
           </ul>
         } @else {
-          <app-empty-state icon="wallet" title="No payments yet" message="Record a deposit or the full amount below." />
+          <app-empty-state icon="wallet" title="No payments yet" [message]="b.status === 'checked_in' && isStaff ? 'Collect it when the guest checks out, or record a deposit below.' : 'Record a deposit or the full amount below.'" />
         }
 
         <form id="payment" class="pay-form" (ngSubmit)="recordPayment()">
-          <h4>Record a payment or refund</h4>
+          <h4>{{ isFinance ? 'Record a payment or refund' : 'Record a payment' }}</h4>
           <div class="form-grid">
             <app-field label="Type">
               <select appControl name="type" [(ngModel)]="payment.type">
                 @for (t of types; track t) {
-                  <option [value]="t">{{ t === 'full' ? 'Full payment' : t === 'refund' ? 'Refund' : 'Deposit' }}</option>
+                  <option [value]="t">{{ typeLabel[t] }}</option>
                 }
               </select>
             </app-field>
@@ -139,7 +164,7 @@
               [loading]="busy() === 'payment'"
               [disabled]="busy() !== null"
             >
-              Record {{ payment.type === 'full' ? 'full payment' : payment.type }}
+              Record {{ typeLabel[payment.type].toLowerCase() }}
             </button>
           </div>
         </form>
