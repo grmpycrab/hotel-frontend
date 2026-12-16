@@ -119,11 +119,6 @@ export class PublicLayout {
     this.auth.logout();
     void this.router.navigateByUrl(this.home());
   }
-
-  /** In-page anchor that works from any public route (e.g. checkout -> #rooms). */
-  protected anchor(id: string): string {
-    return `${this.home()}#${id}`;
-  }
 }
 
 /** Hotel description as one line of at most 160 characters (as the API's page HTML does). */

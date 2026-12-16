@@ -1,16 +1,16 @@
 <app-page-header title="Payments" subtitle="Money received and refunded">
-  <button appButton variant="secondary" type="button" [disabled]="!report()?.items?.length" (click)="exportCsv()">
+  <button appButton variant="secondary" type="button" [disabled]="!total()" [loading]="exporting()" (click)="exportCsv()">
     <app-icon name="download" /> Export CSV
   </button>
 </app-page-header>
 
-@if (loading() && !report()) {
+@if (loading() && !summary()) {
   <app-skeleton variant="cards" [count]="3" />
 } @else if (week()) {
   <div class="kpis">
     <app-kpi-card label="Today" [value]="todayNet()" [format]="fmt" [detail]="todayCount() + ' payment' + (todayCount() === 1 ? '' : 's')" icon="wallet" />
     <app-kpi-card label="This week" [value]="weekNet()" [format]="fmt" detail="Monday to today, net of refunds" icon="calendar" />
-    @if (report(); as r) {
+    @if (summary(); as r) {
       <app-kpi-card label="Selected period" [value]="+r.totals.net" [format]="fmt" [detail]="(r.totals.received | money) + ' in · ' + (r.totals.refunded | money) + ' refunded'" icon="tag" />
     }
   </div>
@@ -36,16 +36,26 @@
     @if (e) { <p class="error" role="alert">{{ e }}</p> }
   }
 
-  @if (loading()) {
+  @if (loading() && !rows()) {
     <app-skeleton variant="rows" [count]="6" />
   } @else if (error()) {
     <app-error-state title="Couldn't load payments" [error]="error()" (retry)="load()" />
-  } @else if (report(); as r) {
-    @if (r.items.length) {
+  } @else if (rows(); as items) {
+    @if (items.length) {
       <h2 class="chart-title">Net received per day</h2>
       <app-revenue-chart [days]="daily()" [caption]="'Net received per day, ' + range.from + ' to ' + range.to" />
 
-      <app-table caption="Payments in the selected period" [rows]="r.items" [columns]="columns" clickable (rowClick)="open($event)">
+      <app-table
+        caption="Payments in the selected period"
+        [rows]="items"
+        [columns]="columns"
+        [page]="page()"
+        [pageSize]="pageSize"
+        [total]="total()"
+        clickable
+        (rowClick)="open($event)"
+        (pageChange)="goTo($event)"
+      >
         <ng-template appCell="paid_at" let-row>{{ row.paid_at.replace(' ', 'T') | date: 'MMM d, y, h:mm a' }}</ng-template>
         <ng-template appCell="booking_id" let-row>#{{ row.booking_id }}</ng-template>
         <ng-template appCell="type" let-row><app-status-pill [status]="row.type === 'refund' ? 'refunded' : row.type === 'full' ? 'paid' : 'partial'" [label]="typeLabel[row.type]" /></ng-template>

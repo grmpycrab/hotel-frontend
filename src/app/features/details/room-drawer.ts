@@ -4,7 +4,7 @@ import { Component, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { RouterLink } from '@angular/router';
 
-import { Booking, Room } from '../../core/models/api.models';
+import { Room, Stay } from '../../core/models/api.models';
 import { AuthService } from '../../core/services/auth.service';
 import { MoneyPipe } from '../../shared/pipes/money.pipe';
 import { Button, Dialogs, Drawer, StatusPill } from '../../shared/ui';
@@ -13,7 +13,7 @@ import { DetailLink } from './detail-link';
 export interface RoomDrawerData {
   room: Room;
   /** stay in the room today (in house or arriving), if any */
-  booking: Booking | null;
+  booking: Stay | null;
   /** what the room board shows, e.g. "Occupied" */
   state: string;
 }

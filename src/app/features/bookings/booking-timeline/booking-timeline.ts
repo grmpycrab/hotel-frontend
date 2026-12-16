@@ -1,13 +1,13 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, input, output } from '@angular/core';
 
-import { Booking, Room } from '../../../core/models/api.models';
+import { Room, Stay } from '../../../core/models/api.models';
 import { addDaysIso, daysBetween } from '../../../core/utils/dates';
 import { IconComponent, IconName } from '../../../shared/components/icon/icon.component';
 import { statusLabel } from '../../../shared/ui';
 
 interface Bar {
-  booking: Booking;
+  booking: Stay;
   /** 1-based grid columns inside the day area */
   start: number;
   span: number;
@@ -48,7 +48,7 @@ const STATUS_ICON: Record<string, IconName> = {
 })
 export class BookingTimeline {
   readonly rooms = input.required<Room[]>();
-  readonly bookings = input.required<Booking[]>();
+  readonly bookings = input.required<Stay[]>();
   /** first day shown, 'YYYY-MM-DD' */
   readonly start = input.required<string>();
   readonly days = input(14);
@@ -56,7 +56,7 @@ export class BookingTimeline {
   readonly today = input<string | null>(null);
   readonly caption = input('Bookings by room');
 
-  readonly open = output<Booking>();
+  readonly open = output<Stay>();
 
   protected readonly icon = STATUS_ICON;
   protected readonly legend = HOLDS_ROOM.map((status) => ({ status, label: statusLabel(status), icon: STATUS_ICON[status] }));

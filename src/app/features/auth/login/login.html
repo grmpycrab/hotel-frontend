@@ -84,7 +84,12 @@
           <p class="error" role="alert">
             {{ message }}
             @if (resetUrl(); as url) {
-              <a [href]="url">Choose a new password</a>
+              <!-- in-app path (development /h/...) or another site (the hotel's subdomain) -->
+              @if (url.startsWith('/')) {
+                <a [routerLink]="url">Choose a new password</a>
+              } @else {
+                <a [href]="url">Choose a new password</a>
+              }
             }
           </p>
         }

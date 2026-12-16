@@ -23,11 +23,11 @@
       </a>
 
       <nav aria-label="Page sections">
-        <a [href]="anchor('rooms')">Rooms</a>
+        <a [routerLink]="home()" fragment="rooms">Rooms</a>
         @if (h.reviews_enabled) {
-          <a [href]="anchor('reviews')">Reviews</a>
+          <a [routerLink]="home()" fragment="reviews">Reviews</a>
         }
-        <a [href]="anchor('location')">Location</a>
+        <a [routerLink]="home()" fragment="location">Location</a>
       </nav>
 
       @if (guest(); as g) {
