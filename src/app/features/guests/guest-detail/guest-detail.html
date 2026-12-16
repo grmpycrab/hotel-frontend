@@ -18,7 +18,7 @@
         @if (tags().length) {
           <ul class="tags" aria-label="Tags">
             @for (t of tags(); track t.label) {
-              <li [attr.data-tone]="t.tone">{{ t.label }}</li>
+              <li><app-status-pill [status]="t.tone" [label]="t.label" /></li>
             }
           </ul>
         }

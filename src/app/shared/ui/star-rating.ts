@@ -58,7 +58,7 @@ const STARS = [1, 2, 3, 4, 5] as const;
       transition: color var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out);
     }
     .star.on {
-      color: var(--warning);
+      color: var(--rating);
     }
     .star.on ::ng-deep svg {
       fill: currentColor;
@@ -135,7 +135,7 @@ export class StarInput {
       white-space: nowrap;
     }
     .star {
-      color: var(--warning);
+      color: var(--rating);
     }
     .star ::ng-deep svg {
       fill: currentColor;
@@ -176,7 +176,7 @@ export class StarDisplay {
       color: var(--border-strong);
     }
     .on {
-      color: var(--warning);
+      color: var(--rating);
     }
     .on ::ng-deep svg {
       fill: currentColor;

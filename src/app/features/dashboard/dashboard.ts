@@ -32,6 +32,7 @@ interface Kpi {
   trend?: KpiTrend | null;
   /** highlighted: something needs the user */
   alert?: boolean;
+  tone?: 'rating';
 }
 
 interface Activity {
@@ -241,9 +242,10 @@ export class Dashboard implements OnInit {
         kpis.push({
           label: 'Guest rating',
           value: rating.avg ?? 0,
-          format: (n) => (rating.count ? n.toFixed(1) + ' ★' : '—'),
+          format: (n) => (rating.count ? n.toFixed(1) + ' / 5' : '—'),
           detail: rating.count ? `from ${rating.count} review${rating.count === 1 ? '' : 's'}` : 'No reviews yet',
           icon: 'star',
+          tone: 'rating',
           link: '/reviews',
         });
       }

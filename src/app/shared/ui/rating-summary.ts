@@ -112,7 +112,7 @@ export const CATEGORY_LABEL: Record<ReviewCategory, string> = {
       display: block;
       height: 100%;
       border-radius: inherit;
-      background: var(--warning);
+      background: var(--rating);
     }
     .categories .fill {
       background: var(--primary);

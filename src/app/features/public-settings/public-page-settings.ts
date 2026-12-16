@@ -15,7 +15,7 @@ import { apiFieldErrors } from '../../core/utils/api-error';
 import { IconComponent, iconOrDefault } from '../../shared/components/icon/icon.component';
 import { brandTokens } from '../../shared/theme/brand-colors';
 import { ThemeService } from '../../shared/theme/theme.service';
-import { Button, Control, Dialogs, ErrorState, Field, PageHeader, Skeleton, ToastService } from '../../shared/ui';
+import { Button, Control, Dialogs, ErrorState, Field, PageHeader, Skeleton, StatusPill, ToastService } from '../../shared/ui';
 import { friendlyError } from '../../shared/ui/error-state';
 import { HasUnsavedChanges } from '../../shared/ui/unsaved-changes';
 import { PAYMENT_LABEL } from '../public/cart';
@@ -99,7 +99,7 @@ const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
  */
 @Component({
   selector: 'app-public-page-settings',
-  imports: [FormsModule, IconComponent, Button, Field, Control, PageHeader, Skeleton, ErrorState, AssetPipe],
+  imports: [FormsModule, IconComponent, Button, Field, Control, PageHeader, Skeleton, ErrorState, StatusPill, AssetPipe],
   templateUrl: './public-page-settings.html',
   styleUrl: './public-page-settings.scss',
 })

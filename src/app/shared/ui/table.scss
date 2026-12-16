@@ -26,7 +26,8 @@ td {
 }
 
 th {
-  background: var(--surface-muted);
+  /* a 5% accent tint: brand, not status */
+  background: color-mix(in srgb, var(--primary) 5%, var(--surface));
   color: var(--text-secondary);
   font-size: var(--text-xs);
   font-weight: var(--weight-strong);

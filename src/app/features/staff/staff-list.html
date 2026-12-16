@@ -26,7 +26,7 @@
           <tr>
             <th scope="col">Permission</th>
             @for (r of roles; track r) {
-              <th scope="col">{{ roleLabel[r] }}</th>
+              <th scope="col"><app-status-pill [status]="r" [label]="roleLabel[r]" /></th>
             }
           </tr>
         </thead>
@@ -63,7 +63,7 @@
     <app-table caption="Staff accounts" [rows]="members()" [columns]="columns" [highlight]="highlight()">
       <ng-template appCell="name" let-row>
         <span class="person">
-          <app-avatar [name]="row.name" />
+          <app-avatar [name]="row.name" [role]="row.role" />
           <span>
             <strong>{{ row.name }}@if (row.id === myId) { <span class="muted"> (you)</span> }</strong>
             <span class="muted">{{ row.email || row.phone || '—' }}</span>
@@ -71,7 +71,7 @@
         </span>
       </ng-template>
       <ng-template appCell="username" let-row><code>{{ row.username }}</code></ng-template>
-      <ng-template appCell="role" let-row><span class="role" [attr.data-role]="row.role">{{ roleName(row.role) }}</span></ng-template>
+      <ng-template appCell="role" let-row><app-status-pill [status]="row.role" [label]="roleName(row.role)" /></ng-template>
       <ng-template appCell="status" let-row>
         <span class="states">
           <app-status-pill [status]="row.status" />

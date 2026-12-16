@@ -13,9 +13,7 @@
           }
           @if (h.reviews_enabled && h.rating.rating_count > 0) {
             <a class="rating" href="#reviews">
-              <app-icon name="star" />
-              <strong>{{ h.rating.rating_avg }}</strong>
-              <span>({{ h.rating.rating_count }} {{ h.rating.rating_count === 1 ? 'review' : 'reviews' }})</span>
+              <app-star-display [average]="h.rating.rating_avg" [count]="h.rating.rating_count" />
             </a>
           }
         </p>

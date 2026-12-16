@@ -45,11 +45,17 @@ export interface FilterChip {
     }
     .chip:hover { border-color: var(--primary); }
     .chip:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+    /* selected: accent tint and a full accent border, clearly unlike the rest */
     .chip[aria-pressed='true'] {
       border-color: var(--primary);
-      background: var(--primary-soft);
+      background: color-mix(in srgb, var(--primary) 14%, var(--surface));
+      box-shadow: inset 0 0 0 1px var(--primary);
       color: var(--primary-text);
       font-weight: var(--weight-strong);
+    }
+    .chip[aria-pressed='true'] .count {
+      background: var(--primary);
+      color: var(--on-primary);
     }
     .count {
       padding: 0 var(--space-2);

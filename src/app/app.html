@@ -79,7 +79,7 @@
                 [attr.aria-expanded]="menuOpen()"
                 (click)="menuOpen.set(!menuOpen())"
               >
-                <span class="avatar" aria-hidden="true">{{ initials() }}</span>
+                <app-avatar class="avatar" aria-hidden="true" [name]="u.name" [role]="u.role" />
                 <span class="user-name">{{ u.name }}</span>
                 <app-icon name="chevronDown" />
               </button>

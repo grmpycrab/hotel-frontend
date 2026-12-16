@@ -46,26 +46,6 @@
   }
 }
 
-.role {
-  padding: 0 var(--space-2);
-  border-radius: var(--radius-pill);
-  background: var(--surface-muted);
-  color: var(--text-secondary);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-strong);
-  line-height: 1.75;
-
-  &[data-role='hotel_admin'] {
-    background: var(--primary-soft);
-    color: var(--primary-text);
-  }
-
-  &[data-role='accounting'] {
-    background: var(--info-soft);
-    color: var(--info-text);
-  }
-}
-
 .states {
   display: inline-flex;
   flex-wrap: wrap;
@@ -100,8 +80,9 @@
     text-align: center;
   }
 
+  /* same header tint as the shared table; role columns carry their role pill */
   thead th {
-    background: var(--surface-muted);
+    background: color-mix(in srgb, var(--primary) 5%, var(--surface));
     color: var(--text-secondary);
     font-weight: var(--weight-strong);
   }

@@ -18,7 +18,7 @@ import { PublicSiteService } from '../../core/services/public-site.service';
 import { isoDate } from '../../core/utils/dates';
 import { IconComponent, iconOrDefault } from '../../shared/components/icon/icon.component';
 import { PricePipe } from '../../shared/pipes/price.pipe';
-import { Button, Dialogs, EmptyState, ErrorState, RatingSummary, Skeleton, Stars } from '../../shared/ui';
+import { Button, Dialogs, EmptyState, ErrorState, RatingSummary, Skeleton, StarDisplay, Stars } from '../../shared/ui';
 import { addDays, cartCapacity, cartRooms, cartTotal, longDate, nightsBetween, PAYMENT_LABEL } from './cart';
 import { CartPanel } from './cart-panel';
 import { HotelGallery } from './hotel-gallery';
@@ -38,7 +38,7 @@ interface RoomCard {
  */
 @Component({
   selector: 'app-hotel-page',
-  imports: [FormsModule, IconComponent, PricePipe, Button, EmptyState, ErrorState, Skeleton, Stars, RatingSummary, CartPanel, HotelGallery, AssetPipe],
+  imports: [FormsModule, IconComponent, PricePipe, Button, EmptyState, ErrorState, Skeleton, StarDisplay, Stars, RatingSummary, CartPanel, HotelGallery, AssetPipe],
   templateUrl: './hotel-page.html',
   styleUrl: './hotel-page.scss',
 })

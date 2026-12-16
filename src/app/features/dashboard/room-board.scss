@@ -82,22 +82,24 @@
   opacity: 0.85;
 }
 
-/* Tile and legend colours per state, from the room status tokens */
+/* Tile and legend colours per state, from the fixed status tokens (never
+   the tenant accent): occupied solid slate, departing violet, arriving
+   blue, available green, blocked gray. */
 [data-state='occupied'] {
   background: var(--status-occupied-bg);
   color: var(--status-occupied-fg);
 }
 
 [data-state='departing'] {
-  background: var(--status-checked-in-bg);
-  color: var(--status-checked-in-fg);
-  box-shadow: inset 0 0 0 2px var(--primary);
+  background: var(--status-departing-bg);
+  color: var(--status-departing-fg);
+  box-shadow: inset 0 0 0 1px var(--violet);
 }
 
 [data-state='arriving'] {
-  background: var(--status-pending-bg);
-  color: var(--status-pending-fg);
-  box-shadow: inset 0 0 0 1px var(--warning);
+  background: var(--status-arriving-bg);
+  color: var(--status-arriving-fg);
+  box-shadow: inset 0 0 0 1px var(--info);
 }
 
 [data-state='available'] {
