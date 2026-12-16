@@ -5,6 +5,8 @@ import { provideRouter } from '@angular/router';
 
 import { BookingList } from './booking-list';
 
+const EMPTY = { message: 'OK', data: { items: [], pagination: { page: 1, per_page: 20, total: 0 } } };
+
 describe('BookingList', () => {
   let fixture: ComponentFixture<BookingList>;
   let http: HttpTestingController;
@@ -22,10 +24,14 @@ describe('BookingList', () => {
 
   afterEach(() => http.verify());
 
+  const upcoming = (r: { url: string; params: { get(k: string): string | null } }) => r.url === '/api/bookings' && r.params.get('when') === 'upcoming';
+  const past = (r: { url: string; params: { get(k: string): string | null } }) => r.url === '/api/bookings' && r.params.get('when') === 'past';
+
   it('loads bookings from the API and renders them', async () => {
     fixture.detectChanges();
 
-    http.expectOne((r) => r.url === '/api/bookings').flush({
+    http.expectOne(past).flush(EMPTY);
+    http.expectOne(upcoming).flush({
       message: 'OK',
       data: {
         items: [
@@ -53,9 +59,9 @@ describe('BookingList', () => {
   it('shows the API error message when loading fails', async () => {
     fixture.detectChanges();
 
-    http
-      .expectOne((r) => r.url === '/api/bookings')
-      .flush({ message: 'Forbidden', errors: {} }, { status: 403, statusText: 'Forbidden' });
+    http.expectOne(upcoming).flush({ message: 'Forbidden', errors: {} }, { status: 403, statusText: 'Forbidden' });
+    // the failed list cancels the past-bookings request
+    expect(http.match(past).every((r) => r.cancelled)).toBe(true);
 
     await fixture.whenStable();
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('Forbidden');
@@ -63,7 +69,8 @@ describe('BookingList', () => {
 
   it('asks the API for one page of today\'s arrivals instead of loading every stay', () => {
     fixture.detectChanges();
-    http.expectOne((r) => r.url === '/api/bookings').flush({ message: 'OK', data: { items: [], pagination: { page: 1, per_page: 20, total: 0 } } });
+    http.expectOne(upcoming).flush(EMPTY);
+    http.expectOne(past).flush(EMPTY);
 
     (fixture.componentInstance as unknown as { onChips(s: string[]): void }).onChips(['arriving']);
 
@@ -71,5 +78,25 @@ describe('BookingList', () => {
     expect(req.request.params.get('arriving')).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(req.request.params.get('per_page')).toBe('20');
     req.flush({ message: 'OK', data: { items: [], pagination: { page: 1, per_page: 20, total: 0 } } });
+  });
+
+  it('lists upcoming stays soonest first, then past and cancelled; cancelled totals are struck through', async () => {
+    fixture.detectChanges();
+    const row = (id: number, status: string, check_in: string) => ({
+      id, hotel_id: 1, guest_id: 1, booked_by: null, check_in, check_out: '2027-02-01', adults: 1, children: 0,
+      status, total_price: '1000.00', created_at: '', updated_at: '', guest_name: 'G' + id, guest_email: '', rooms: [],
+    });
+    const req = http.expectOne(upcoming);
+    expect(req.request.params.get('page')).toBe('1');
+    req.flush({ message: 'OK', data: { items: [row(1, 'confirmed', '2027-01-02')], pagination: { page: 1, per_page: 20, total: 1 } } });
+    http.expectOne(past).flush({ message: 'OK', data: { items: [row(2, 'cancelled', '2026-11-02')], pagination: { page: 1, per_page: 20, total: 1 } } });
+
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    const pastSection = el.querySelector('section.past');
+    expect(pastSection?.querySelector('h2')?.textContent).toContain('Past and cancelled');
+    expect(pastSection?.textContent).toContain('G2');
+    expect(pastSection?.querySelector('s.void')).not.toBeNull();
+    expect(el.querySelector('app-table:not(section.past app-table)')?.textContent).toContain('G1');
   });
 });

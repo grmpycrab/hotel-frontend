@@ -52,18 +52,26 @@ describe('BookingDetail', () => {
     localStorage.clear();
   });
 
-  const buttons = (el: HTMLElement) => [...el.querySelectorAll('button')].map((b) => b.textContent?.trim());
+  /** visible buttons (not the "⋯" trigger or its menu items) */
+  const buttons = (el: HTMLElement) =>
+    [...el.querySelectorAll('button')].filter((b) => !b.closest('app-overflow-menu')).map((b) => b.textContent?.trim());
+  /** items in the "⋯" menu, red ones marked */
+  const menu = (el: HTMLElement) =>
+    [...el.querySelectorAll('app-overflow-menu [role="menuitem"]')].map((b) => (b.classList.contains('danger') ? '!' : '') + b.textContent?.trim());
 
   it('offers front desk the status actions allowed from pending', async () => {
     const el = await render('front_desk');
     await fixture.whenStable();
-    expect(buttons(el)).toEqual(['Confirm', 'Check in', 'Mark no-show', 'Cancel booking']);
+    // a future pending stay: Confirm is the next step; the rest, destructive ones in red, in the menu
+    expect(buttons(el)).toEqual(['Confirm']);
+    expect(menu(el)).toEqual(['Check in', '!Mark no-show', '!Cancel booking']);
   });
 
   it('lets a guest only cancel', async () => {
     const el = await render('guest');
     await fixture.whenStable();
-    expect(buttons(el)).toEqual(['Cancel booking']);
+    expect(buttons(el)).toEqual([]);
+    expect(menu(el)).toEqual(['!Cancel booking']);
   });
 
   it('confirms through the API and shows the new status', async () => {

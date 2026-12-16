@@ -1,4 +1,4 @@
-import { DatePipe } from '@angular/common';
+import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -7,7 +7,7 @@ import { map } from 'rxjs/operators';
 
 import { Booking, Room, Stay } from '../../../core/models/api.models';
 import { AuthService } from '../../../core/services/auth.service';
-import { BookingQuery, BookingsService } from '../../../core/services/bookings.service';
+import { BookingAction, BookingQuery, BookingsService } from '../../../core/services/bookings.service';
 import { RoomsService } from '../../../core/services/rooms.service';
 import { TenantService } from '../../../core/services/tenant.service';
 import { addDaysIso, daysBetween } from '../../../core/utils/dates';
@@ -21,6 +21,8 @@ import {
   FilterChip,
   FilterChips,
   friendlyError,
+  MenuItem,
+  OverflowMenu,
   PageHeader,
   PreviewLock,
   Skeleton,
@@ -43,12 +45,17 @@ const CALENDAR_DAYS = 14;
 /**
  * Bookings as a list (filter chips, search, row actions; a row opens the
  * booking drawer) or, for staff, as a calendar of rooms × days.
+ * Without a filter the list is upcoming stays, soonest check-in first, with
+ * "Past and cancelled" (checked out, cancelled, no-show) in a muted section
+ * below. Each row shows its next step and View; the rest (cancel, no-show)
+ * sits in the "⋯" menu.
  */
 @Component({
   selector: 'app-booking-list',
   imports: [
     MoneyPipe,
     DatePipe,
+    NgTemplateOutlet,
     FormsModule,
     RouterLink,
     IconComponent,
@@ -64,6 +71,7 @@ const CALENDAR_DAYS = 14;
     Table,
     TableCell,
     TableRowActions,
+    OverflowMenu,
     BookingTimeline,
   ],
   templateUrl: './booking-list.html',
@@ -110,6 +118,10 @@ export class BookingList implements OnInit {
   protected readonly bookings = signal<Booking[]>([]);
   protected readonly total = signal<number | null>(null);
   protected readonly page = signal(1);
+  /** "Past and cancelled", only without a filter chip */
+  protected readonly past = signal<Booking[]>([]);
+  protected readonly pastTotal = signal(0);
+  protected readonly pastPage = signal(1);
   protected readonly loading = signal(true);
   protected readonly error = signal<unknown>(null);
   protected readonly busyId = signal<number | null>(null);
@@ -125,9 +137,11 @@ export class BookingList implements OnInit {
   private readonly chip = computed(() => (this.selected()[0] ?? null) as Chip | null);
 
   /** Search runs over the loaded rows: guest name or email, booking number, room number. */
-  protected readonly visible = computed(() => {
+  protected readonly visible = computed(() => this.searched(this.bookings()));
+  protected readonly visiblePast = computed(() => (this.chip() ? [] : this.searched(this.past())));
+
+  private searched(rows: Booking[]): Booking[] {
     const q = this.search().trim().toLowerCase().replace(/^#/, '');
-    const rows = this.bookings();
     if (!q) return rows;
     return rows.filter(
       (b) =>
@@ -136,10 +150,12 @@ export class BookingList implements OnInit {
         (b.guest_email ?? '').toLowerCase().includes(q) ||
         b.rooms.some((r) => r.room_number.toLowerCase() === q),
     );
-  });
+  }
 
   /** more pages exist than the ones searched */
-  protected readonly searchIsPartial = computed(() => !!this.search().trim() && (this.total() ?? 0) > this.bookings().length);
+  protected readonly searchIsPartial = computed(
+    () => !!this.search().trim() && (this.total() ?? 0) + this.pastTotal() > this.bookings().length + this.past().length,
+  );
 
   ngOnInit(): void {
     this.load();
@@ -153,12 +169,24 @@ export class BookingList implements OnInit {
   protected onChips(selected: string[]): void {
     this.selected.set(selected);
     this.page.set(1);
+    this.pastPage.set(1);
     this.load();
   }
 
   protected goTo(page: number): void {
     this.page.set(page);
     this.load();
+  }
+
+  protected goToPast(page: number): void {
+    this.pastPage.set(page);
+    this.bookingsService.list({ when: 'past', page, per_page: PAGE_SIZE }).subscribe({
+      next: (p) => {
+        this.past.set(p.items);
+        this.pastTotal.set(p.pagination.total);
+      },
+      error: (err: unknown) => this.toast.error(friendlyError(err)),
+    });
   }
 
   protected shiftCalendar(days: number): void {
@@ -182,16 +210,22 @@ export class BookingList implements OnInit {
   private loadList(): Observable<void> {
     const chip = this.chip();
     // every chip is filtered and paged by the API
-    const query: BookingQuery = { page: this.page(), per_page: PAGE_SIZE };
+    // soonest check-in first; "today" also lists today's check-outs, so it keeps every status
+    const query: BookingQuery = { page: this.page(), per_page: PAGE_SIZE, when: chip === 'today' ? undefined : 'upcoming' };
     if (chip === 'today') query.in_house = this.today;
     if (chip === 'arriving') query.arriving = this.today;
     if (chip === 'departing') query.departing = this.today;
     if (chip === 'pending') query.status = 'pending';
     if (chip === 'in_house') query.status = 'checked_in';
-    return this.bookingsService.list(query).pipe(
-      map((page) => {
+    const past = chip
+      ? of(null)
+      : this.bookingsService.list({ when: 'past', page: this.pastPage(), per_page: PAGE_SIZE });
+    return combineLatest([this.bookingsService.list(query), past]).pipe(
+      map(([page, pastPage]) => {
         this.bookings.set(page.items);
         this.total.set(page.pagination.total);
+        this.past.set(pastPage?.items ?? []);
+        this.pastTotal.set(pastPage?.pagination.total ?? 0);
       }),
     );
   }
@@ -214,15 +248,29 @@ export class BookingList implements OnInit {
     this.drawers.open('booking', booking.id).subscribe(() => this.load());
   }
 
-  protected rowActions(booking: Booking): ActionButton[] {
-    return this.actions.for(booking).filter((a) => a.action === 'check-in' || a.action === 'cancel');
+  /** the row's one next step (Check in, Check out, Confirm) */
+  protected nextStep(booking: Booking): ActionButton | null {
+    return this.actions.split(booking, this.today).next;
+  }
+
+  /** everything else for the "⋯" menu; cancel and no-show in red */
+  protected moreActions(booking: Booking): MenuItem<BookingAction>[] {
+    return this.actions.split(booking, this.today).more.map((a) => ({ key: a.action, label: a.label, danger: !!a.confirm }));
+  }
+
+  protected runKey(booking: Booking, action: BookingAction): void {
+    const button = this.actions.find(booking, action);
+    if (button) this.run(booking, button);
   }
 
   protected run(booking: Booking, button: ActionButton): void {
     this.busyId.set(booking.id);
     this.actions.run(booking, button).subscribe({
       next: (updated) => {
-        this.bookings.update((rows) => rows.map((b) => (b.id === updated.id ? { ...b, ...updated } : b)));
+        // a booking that moved between upcoming and past shows in its new place on the next load
+        const patch = (rows: Booking[]) => rows.map((b) => (b.id === updated.id ? { ...b, ...updated } : b));
+        this.bookings.update(patch);
+        this.past.update(patch);
         this.highlight.set([updated.id]);
       },
       error: (err: unknown) => {

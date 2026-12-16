@@ -11,7 +11,7 @@ import { apiFieldErrors } from '../../../core/utils/api-error';
 import { IconComponent } from '../../../shared/components/icon/icon.component';
 import { MoneyPipe } from '../../../shared/pipes/money.pipe';
 import { Button, Control, Dialogs, Drawer, EmptyState, ErrorState, Field, formError,
-  friendlyError, PreviewLock, Skeleton, ToastService } from '../../../shared/ui';
+  friendlyError, OverflowMenu, PreviewLock, Skeleton, ToastService } from '../../../shared/ui';
 
 /** fields this form shows API errors next to (see formError) */
 const FIELDS = ['name', 'start_date', 'end_date', 'price'];
@@ -52,7 +52,7 @@ function compare(a: readonly [number, string, number], b: readonly [number, stri
  */
 @Component({
   selector: 'app-rate-plans',
-  imports: [DatePipe, FormsModule, IconComponent, MoneyPipe, Button, Control, Drawer, EmptyState, ErrorState, Field, PreviewLock, Skeleton],
+  imports: [DatePipe, FormsModule, IconComponent, MoneyPipe, Button, Control, Drawer, EmptyState, ErrorState, Field, OverflowMenu, PreviewLock, Skeleton],
   templateUrl: './rate-plans.html',
   styleUrl: './rate-plans.scss',
 })
