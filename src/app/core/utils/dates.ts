@@ -53,3 +53,19 @@ export function relativeStamp(stamp: string, now: string): string {
   if (h < 24) return `${h} h ago`;
   return `${Math.floor(h / 24)} d ago`;
 }
+
+/**
+ * Short calendar date for a 'YYYY-MM-DD' day: "Dec 16", or "Today, Dec 16"
+ * when it is `today`. The year shows only when it differs from today's.
+ */
+export function shortDay(iso: string, today?: string): string {
+  if (!iso) return '';
+  const sameYear = !today || iso.slice(0, 4) === today.slice(0, 4);
+  const text = new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: sameYear ? undefined : 'numeric',
+    timeZone: 'UTC',
+  });
+  return iso === today ? `Today, ${text}` : text;
+}

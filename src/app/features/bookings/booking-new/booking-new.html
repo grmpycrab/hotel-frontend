@@ -13,80 +13,90 @@
   </ol>
 
   <div class="layout">
-    <form class="panel step" novalidate (ngSubmit)="step() === 'review' ? book() : next()">
+    <form id="booking-form" class="step" novalidate (ngSubmit)="step() === 'review' ? book() : next()">
       @switch (step()) {
-        @case ('dates') {
-          <h2 class="step-title">When is the stay?</h2>
-          <div class="form-grid">
-            <app-field label="Check-in" [error]="fieldErrors()['check_in']">
-              <input appControl type="date" name="check_in" [min]="today" required [(ngModel)]="stay.check_in" />
-            </app-field>
-            <app-field label="Check-out" [error]="fieldErrors()['check_out']">
-              <input appControl type="date" name="check_out" [min]="stay.check_in || today" required [(ngModel)]="stay.check_out" />
-            </app-field>
-            <app-field label="Adults" [error]="fieldErrors()['adults']">
-              <input appControl type="number" name="adults" min="1" max="50" required [(ngModel)]="party.adults" />
-            </app-field>
-            <app-field label="Children" optional [error]="fieldErrors()['children']">
-              <input appControl type="number" name="children" min="0" max="50" [(ngModel)]="party.children" />
-            </app-field>
-            <app-field label="Room type" helper="Leave as Any to see every free room.">
-              <select appControl name="room_type_id" [(ngModel)]="stay.room_type_id">
-                <option value="">Any</option>
-                @for (t of roomTypes(); track t.id) {
-                  <option [ngValue]="t.id">{{ t.name }}</option>
-                }
-              </select>
-            </app-field>
-          </div>
-        }
+        @case ('stay') {
+          <section class="panel stay" aria-labelledby="stay-title">
+            <h2 id="stay-title" class="visually-hidden">Stay</h2>
+            <div class="stay-grid">
+              <app-date-range
+                [today]="today"
+                [error]="fieldErrors()['check_in'] || fieldErrors()['check_out']"
+                [(checkIn)]="checkIn"
+                [(checkOut)]="checkOut"
+                (checkInChange)="setDates()"
+                (checkOutChange)="setDates()"
+              />
+              <div class="count">
+                <span class="count-label">Adults</span>
+                <app-number-stepper label="Adults" [min]="1" [max]="50" [(value)]="adults" (valueChange)="setParty()" />
+              </div>
+              <div class="count">
+                <span class="count-label">Children</span>
+                <app-number-stepper label="Children" [min]="0" [max]="50" [(value)]="children" (valueChange)="setParty()" />
+              </div>
+            </div>
+          </section>
 
-        @case ('room') {
-          <h2 class="step-title">Choose rooms</h2>
-          <p class="muted lead">
-            {{ stay.check_in | date: 'EEE, MMM d' }} – {{ stay.check_out | date: 'EEE, MMM d' }} ·
-            {{ nights() }} night{{ nights() === 1 ? '' : 's' }} · {{ +party.adults + (+party.children || 0) }} guests
-          </p>
-
-          @if (searching()) {
-            <app-skeleton variant="cards" [count]="4" />
-          } @else if (searchError()) {
-            <app-error-state title="Couldn't check availability" [error]="searchError()" (retry)="retrySearch()" />
-          } @else if (available()?.length === 0) {
-            <app-empty-state icon="bed" title="No rooms are free" message="Try other dates or another room type.">
-              <button appButton variant="secondary" type="button" (click)="goTo(0)">Change dates</button>
-            </app-empty-state>
-          } @else {
-            <div class="room-cards" role="group" aria-label="Available rooms">
-              @for (room of available(); track room.id) {
-                <label class="room-card" [class.selected]="selected().has(room.id)">
-                  <input type="checkbox" class="visually-hidden" [checked]="selected().has(room.id)" (change)="toggle(room)" />
-                  <span class="photo" aria-hidden="true"><app-icon name="bed" /></span>
-                  <span class="body">
-                    <span class="top">
-                      <strong>Room {{ room.room_number }}</strong>
-                      <app-status-pill status="available" />
-                    </span>
-                    <span class="muted">{{ room.room_type_name }}{{ room.floor ? ' · Floor ' + room.floor : '' }}</span>
-                    @if (tenant.reviewsEnabled() && typeRating(room.room_type_id); as r) {
-                      <app-star-display class="type-rating" [average]="r.rating_avg" [count]="r.rating_count ?? 0" />
-                    }
-                    <span class="meta">
-                      <span><app-icon name="users" /> Sleeps {{ room.capacity }}</span>
-                      <span class="price"><strong>{{ room.base_rate | money }}</strong> / night</span>
-                    </span>
-                  </span>
-                  <span class="check" aria-hidden="true">{{ selected().has(room.id) ? '✓' : '' }}</span>
-                </label>
+          <section class="panel rooms" aria-labelledby="rooms-title" [attr.aria-busy]="searching()">
+            <div class="rooms-head">
+              <h2 id="rooms-title" class="step-title">
+                Available rooms
+                @if (!searching() && available(); as a) { <span class="muted"> · {{ a.length }} free</span> }
+              </h2>
+              @if (offers().length > 1) {
+                <app-filter-chips aria-label="Room type" allLabel="All" [chips]="typeChips()" [(selected)]="typeFilter" />
               }
             </div>
-            @if (fieldErrors()['rooms']; as e) {
-              <p class="error" role="alert">{{ e }}</p>
+
+            @if (searching() && !available()) {
+              <app-skeleton variant="rows" [count]="3" />
+            } @else if (searchError()) {
+              <app-error-state title="Couldn't check availability" [error]="searchError()" (retry)="retrySearch()" />
+            } @else if (nights() < 1) {
+              <p class="muted lead">Choose a check-out after check-in to see free rooms.</p>
+            } @else if (available()?.length === 0) {
+              <app-empty-state icon="bed" title="No rooms are free" message="Every room is taken for these dates. Try other dates or a shorter stay." />
+            } @else {
+              <ul class="offers" [class.stale]="searching()">
+                @for (o of shownOffers(); track o.id) {
+                  <li class="offer" [class.added]="added(o)">
+                    <span class="thumb" aria-hidden="true"><app-icon [name]="o.capacity > 2 ? 'users' : 'bed'" /></span>
+                    <div class="offer-body">
+                      <p class="offer-name">{{ o.name }}</p>
+                      <p class="muted offer-meta">
+                        {{ o.rooms.length === 1 ? 'Room' : 'Rooms' }} {{ roomList(o) }} free · {{ o.capacity === 1 ? '1 guest' : o.capacity + ' guests' }}
+                        @if (tenant.reviewsEnabled() && o.rating?.rating_count) {
+                          · <app-star-display class="type-rating" [average]="o.rating!.rating_avg" [count]="o.rating!.rating_count ?? 0" />
+                        }
+                      </p>
+                    </div>
+                    <p class="offer-price">
+                      <strong>{{ +o.base_rate * nights() | money }}</strong>
+                      <span class="muted">{{ nights() === 1 ? '1 night' : nights() + ' nights' }}</span>
+                    </p>
+                    <div class="offer-action">
+                      @if (added(o); as n) {
+                        @if (o.rooms.length > 1) {
+                          <app-number-stepper [label]="o.name + ' rooms'" [min]="0" [max]="o.rooms.length" [value]="n" (valueChange)="setPick(o, $event)" />
+                        } @else {
+                          <button appButton size="sm" type="button" [attr.aria-label]="'Remove ' + o.name" (click)="setPick(o, 0)">
+                            <app-icon name="check" /> Added
+                          </button>
+                        }
+                      } @else {
+                        <button appButton size="sm" variant="secondary" type="button" [attr.aria-label]="'Add ' + o.name" (click)="setPick(o, 1)">Add</button>
+                      }
+                    </div>
+                  </li>
+                }
+              </ul>
             }
-          }
+          </section>
         }
 
         @case ('guest') {
+          <section class="panel">
           @if (isStaff) {
             <h2 class="step-title">Who is staying?</h2>
             <div class="segmented" role="radiogroup" aria-label="Guest">
@@ -154,9 +164,12 @@
           <app-field label="Notes" optional helper="Arrival time, requests, anything the front desk should know." [error]="fieldErrors()['notes']">
             <textarea appControl name="notes" rows="3" maxlength="2000" [(ngModel)]="party.notes"></textarea>
           </app-field>
+          <ng-container *ngTemplateOutlet="backRow" />
+          </section>
         }
 
         @case ('payment') {
+          <section class="panel">
           <h2 class="step-title">Payment</h2>
           @if (canTakeDeposit) {
             <p class="muted lead">Record a deposit now, or leave the amount empty and take payment later on the booking.</p>
@@ -180,18 +193,21 @@
           } @else {
             <p class="lead">You pay at the hotel. Nothing is charged now.</p>
           }
+          <ng-container *ngTemplateOutlet="backRow" />
+          </section>
         }
 
         @case ('review') {
+          <section class="panel">
           <h2 class="step-title">Review and book</h2>
           <dl class="review">
-            <div><dt>Stay</dt><dd>{{ stay.check_in | date: 'EEE, MMM d, y' }} – {{ stay.check_out | date: 'EEE, MMM d, y' }} <button type="button" class="link" (click)="goTo(0)" aria-label="Edit dates">Edit</button></dd></div>
-            <div><dt>Guests</dt><dd>{{ party.adults }} adult{{ +party.adults === 1 ? '' : 's' }}{{ +party.children ? ', ' + party.children + ' children' : '' }}</dd></div>
+            <div><dt>Stay</dt><dd>{{ stayText() }} · {{ nights() === 1 ? '1 night' : nights() + ' nights' }} <button type="button" class="link" (click)="goTo(0)" aria-label="Edit dates">Edit</button></dd></div>
+            <div><dt>Guests</dt><dd>{{ guestsText() }}</dd></div>
             <div><dt>Rooms</dt><dd>
               @for (r of selectedRooms(); track r.id; let last = $last) { {{ r.room_number }} ({{ r.room_type_name }}){{ last ? '' : ', ' }} }
-              <button type="button" class="link" (click)="goTo(1)" aria-label="Edit rooms">Edit</button>
+              <button type="button" class="link" (click)="goTo(0)" aria-label="Edit rooms">Edit</button>
             </dd></div>
-            <div><dt>Guest</dt><dd>{{ guestName() }} <button type="button" class="link" (click)="goTo(2)" aria-label="Edit guest">Edit</button></dd></div>
+            <div><dt>Guest</dt><dd>{{ guestName() }} <button type="button" class="link" (click)="goTo(1)" aria-label="Edit guest">Edit</button></dd></div>
             @if (party.notes.trim()) {
               <div><dt>Notes</dt><dd>{{ party.notes }}</dd></div>
             }
@@ -199,59 +215,93 @@
               <div><dt>Deposit</dt><dd>{{ deposit.amount | money }} · {{ methodLabel(deposit.method) }}</dd></div>
             }
           </dl>
+          <ng-container *ngTemplateOutlet="backRow" />
+          </section>
         }
       }
 
-      @if (error(); as message) {
-        <p class="error banner" role="alert">{{ message }}</p>
-      }
-
-      <div class="form-actions">
-        @if (stepIndex() > 0) {
+      <ng-template #backRow>
+        @if (error(); as message) {
+          <p class="error banner" role="alert">{{ message }}</p>
+        }
+        <div class="form-actions">
           <button appButton variant="ghost" type="button" (click)="back()">Back</button>
-        }
-        @if (step() === 'review') {
-          <button appButton appPreviewLock type="submit" [loading]="saving()">
-            Book {{ selected().size }} room{{ selected().size === 1 ? '' : 's' }}
-          </button>
-        } @else {
-          <button appButton type="submit" [disabled]="step() === 'room' && (searching() || !available()?.length)">Continue</button>
-        }
-      </div>
+        </div>
+      </ng-template>
     </form>
 
-    <aside class="panel summary-panel" aria-label="Booking summary">
-      <h2 class="step-title">Summary</h2>
-      <dl>
-        <div><dt>Check-in</dt><dd>{{ stay.check_in | date: 'EEE, MMM d' }}</dd></div>
-        <div><dt>Check-out</dt><dd>{{ stay.check_out | date: 'EEE, MMM d' }}</dd></div>
-        <div><dt>Nights</dt><dd>{{ nights() }}</dd></div>
-        <div><dt>Guests</dt><dd>{{ +party.adults + (+party.children || 0) }}</dd></div>
-        @if (guestName()) {
-          <div><dt>Guest</dt><dd>{{ guestName() }}</dd></div>
-        }
-      </dl>
+    <aside class="panel summary-panel" [class.open]="sheetOpen()" aria-labelledby="summary-title">
+      <div class="sum-head">
+        <h2 id="summary-title" class="step-title">Summary</h2>
+        <button
+          type="button"
+          class="sheet-toggle"
+          [attr.aria-expanded]="sheetOpen()"
+          aria-controls="summary-details"
+          (click)="sheetOpen.set(!sheetOpen())"
+        >
+          {{ sheetOpen() ? 'Hide details' : plural(selectedRooms().length, 'room') + ' · details' }}
+          <app-icon [name]="sheetOpen() ? 'chevronDown' : 'chevronUp'" />
+        </button>
+      </div>
 
-      @if (selectedRooms().length) {
-        <ul class="lines">
-          @for (r of selectedRooms(); track r.id) {
-            <li>
-              <span>Room {{ r.room_number }}<span class="muted"> · {{ nights() }} × {{ r.base_rate | money }}</span></span>
-              <span>{{ +r.base_rate * nights() | money }}</span>
-            </li>
+      <div class="sum-details" id="summary-details">
+        <dl>
+          <div><dt>Stay</dt><dd>{{ stayText() }}</dd></div>
+          <div><dt>Guests</dt><dd>{{ guestsText() }}</dd></div>
+          @if (step() === 'stay' && available(); as a) {
+            <div><dt>Rooms free</dt><dd>{{ a.length }}</dd></div>
           }
-        </ul>
-        <p class="total" aria-live="polite">
-          <span>Estimated total</span>
-          <strong>{{ estimate() * nights() | money }}</strong>
-        </p>
+          @if (step() !== 'stay' && guestName()) {
+            <div><dt>Guest</dt><dd>{{ guestName() }}</dd></div>
+          }
+        </dl>
+
+        @if (selectedLines().length) {
+          <ul class="lines">
+            @for (l of selectedLines(); track l.offer.id) {
+              <li>
+                <span>
+                  {{ l.rooms.length > 1 ? l.rooms.length + ' × ' : '' }}{{ l.offer.name }}
+                  <span class="muted fine-inline">Room{{ l.rooms.length > 1 ? 's' : '' }} {{ numbers(l.rooms) }}</span>
+                </span>
+                <span>{{ +l.offer.base_rate * l.rooms.length * nights() | money }}</span>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="muted fine">No rooms added yet.</p>
+        }
         @if (canTakeDeposit && +deposit.amount > 0) {
           <p class="line"><span>Deposit now</span><span>− {{ deposit.amount | money }}</span></p>
         }
-        <p class="muted fine">Base rates. Promotions and seasonal rates are applied when you book; the booking shows the final total.</p>
+      </div>
+
+      <p class="total" aria-live="polite">
+        <span>Total</span>
+        <strong>{{ estimate() | money }}</strong>
+      </p>
+
+      @if (step() === 'review') {
+        <button appButton appPreviewLock type="submit" form="booking-form" class="primary-action" [loading]="saving()">
+          Book {{ plural(selectedRooms().length, 'room') }}
+        </button>
       } @else {
-        <p class="muted fine">Choose rooms to see the price.</p>
+        <button
+          appButton
+          type="submit"
+          form="booking-form"
+          class="primary-action"
+          [disabled]="step() === 'stay' && !!stayBlocked()"
+          [attr.aria-describedby]="step() === 'stay' && stayBlocked() ? 'continue-reason' : null"
+        >
+          {{ steps()[stepIndex()].next }}
+        </button>
       }
+      @if (step() === 'stay' && (stayBlocked() || fieldErrors()['rooms']); as reason) {
+        <p class="reason" id="continue-reason">{{ reason }}</p>
+      }
+      <p class="muted fine sum-note">Base rates. Promotions and seasonal rates are applied when you book.</p>
     </aside>
   </div>
 </div>

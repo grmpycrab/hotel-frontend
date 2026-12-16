@@ -90,6 +90,8 @@ export interface Crumb {
     }
     @media (max-width: 767px) {
       .hotel { display: block; }
+      /* phones: the top bar's back arrow replaces the breadcrumb */
+      nav { display: none; }
     }
   `,
 })

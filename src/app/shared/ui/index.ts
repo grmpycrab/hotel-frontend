@@ -1,6 +1,7 @@
 /** Shared UI components (Phase 2 design system). Import from 'shared/ui'. */
 export * from './avatar';
 export * from './button';
+export * from './date-range';
 export * from './dialogs';
 export * from './empty-state';
 export * from './fab';
@@ -10,6 +11,7 @@ export * from './filter-chips';
 export * from './overflow-menu';
 export * from './kpi-card';
 export * from './live-dot';
+export * from './number-stepper';
 export * from './page-header';
 export * from './preview-lock';
 export * from './skeleton';
