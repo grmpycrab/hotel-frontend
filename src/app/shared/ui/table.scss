@@ -178,9 +178,15 @@ tbody tr:is(:hover, :focus-within) .row-actions {
   }
 }
 
-/* Rows become cards (cells show their column label) when the table itself
-   is narrow: under 640px, or under 900px for tables with row actions or the
-   `cards-early` class. Phase 3 of the UI pass replaces this layout. */
+/* the designed card (appCard) only shows in the card layout */
+.card-cell {
+  display: none;
+}
+
+/* Rows become cards when the table itself is narrow: under 640px, or under
+   900px for tables with row actions or the `cards-early` class. With an
+   appCard template the row is that card; otherwise each cell shows its
+   column label (label: value). */
 @mixin cards {
   thead {
     position: absolute;
@@ -240,6 +246,27 @@ tbody tr:is(:hover, :focus-within) .row-actions {
 
     &::before {
       content: none;
+    }
+  }
+
+  /* designed card (appCard): one cell, the template lays the row out */
+  tr:has(> .card-cell) {
+    margin-bottom: var(--space-2);
+    padding: 0;
+
+    > td {
+      display: none;
+    }
+
+    > td.card-cell {
+      display: block;
+      padding: var(--space-3);
+      border: none;
+      text-align: left;
+
+      &::before {
+        content: none;
+      }
     }
   }
 }

@@ -7,7 +7,7 @@ import { map } from 'rxjs/operators';
 
 import { Booking, Room, Stay } from '../../../core/models/api.models';
 import { AuthService } from '../../../core/services/auth.service';
-import { BookingAction, BookingQuery, BookingsService } from '../../../core/services/bookings.service';
+import { BookingAction, BookingCounts, BookingQuery, BookingsService } from '../../../core/services/bookings.service';
 import { RoomsService } from '../../../core/services/rooms.service';
 import { TenantService } from '../../../core/services/tenant.service';
 import { addDaysIso, daysBetween } from '../../../core/utils/dates';
@@ -28,10 +28,12 @@ import {
   Skeleton,
   StatusPill,
   Table,
+  TableCard,
   TableCell,
   TableColumn,
   TableRowActions,
   ToastService,
+  Fab,
 } from '../../../shared/ui';
 import { DetailDrawers } from '../../details/detail-link';
 import { ActionButton, BookingActions } from '../booking-actions';
@@ -53,6 +55,7 @@ const CALENDAR_DAYS = 14;
 @Component({
   selector: 'app-booking-list',
   imports: [
+    Fab,
     MoneyPipe,
     DatePipe,
     NgTemplateOutlet,
@@ -71,6 +74,7 @@ const CALENDAR_DAYS = 14;
     Table,
     TableCell,
     TableRowActions,
+    TableCard,
     OverflowMenu,
     BookingTimeline,
   ],
@@ -88,19 +92,21 @@ export class BookingList implements OnInit {
   protected readonly isGuest = this.auth.hasRole('guest');
   /** Mirrors the API rule: guest, front_desk and hotel_admin may book and cancel. */
   protected readonly canBook = this.auth.hasRole('guest', 'front_desk', 'hotel_admin');
+  /** staff get the phone FAB; guests keep the header button */
+  protected readonly isStaff = this.auth.hasRole('front_desk', 'hotel_admin');
   /** the calendar needs the room list, which only staff can read */
   protected readonly canSeeCalendar = this.auth.hasRole('front_desk', 'hotel_admin');
   protected readonly today = inject(TenantService).today();
 
-  protected readonly chips: FilterChip[] = this.isGuest
-    ? [{ value: 'pending', label: 'Pending' }]
-    : [
-        { value: 'today', label: 'Today' },
-        { value: 'arriving', label: 'Arriving' },
-        { value: 'in_house', label: 'In-house' },
-        { value: 'departing', label: 'Departing' },
-        { value: 'pending', label: 'Pending' },
-      ];
+  /** chip counts from GET bookings/counts (null until loaded) */
+  protected readonly counts = signal<BookingCounts | null>(null);
+  protected readonly chips = computed<FilterChip[]>(() => {
+    const c = this.counts();
+    const chip = (value: keyof BookingCounts, label: string): FilterChip => ({ value, label, count: c?.[value] });
+    return this.isGuest
+      ? [chip('pending', 'Pending')]
+      : [chip('today', 'Today'), chip('arriving', 'Arriving'), chip('in_house', 'In-house'), chip('departing', 'Departing'), chip('pending', 'Pending')];
+  });
 
   protected readonly columns: TableColumn<Booking>[] = [
     { key: 'id', label: 'Booking', sortable: true, value: (b) => b.id },
@@ -220,6 +226,8 @@ export class BookingList implements OnInit {
     const past = chip
       ? of(null)
       : this.bookingsService.list({ when: 'past', page: this.pastPage(), per_page: PAGE_SIZE });
+    // counts refresh with the list, so they follow changes made here
+    this.bookingsService.counts().subscribe({ next: (c) => this.counts.set(c), error: () => undefined });
     return combineLatest([this.bookingsService.list(query), past]).pipe(
       map(([page, pastPage]) => {
         this.bookings.set(page.items);
@@ -286,6 +294,11 @@ export class BookingList implements OnInit {
   }
 
   protected roomNumbers = roomNumbers;
+
+  /** one line: "L1012", or "2 rooms" (all numbers in the tooltip) */
+  protected roomsShort(b: Booking): string {
+    return b.rooms.length > 1 ? `${b.rooms.length} rooms` : roomNumbers(b);
+  }
 
   protected readonly emptyMessage = computed(() => {
     switch (this.chip()) {

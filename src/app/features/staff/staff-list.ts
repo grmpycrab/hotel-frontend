@@ -4,6 +4,7 @@ import { StaffMember, StaffRole } from '../../core/models/api.models';
 import { AuthService } from '../../core/services/auth.service';
 import { StaffService } from '../../core/services/staff.service';
 import { IconComponent } from '../../shared/components/icon/icon.component';
+import { DisplayNamePipe } from '../../shared/pipes/display-name.pipe';
 import {
   Avatar,
   Button,
@@ -20,7 +21,7 @@ import {
   Table,
   TableCell,
   TableColumn,
-  TableRowActions,
+  TableCard,
   ToastService,
 } from '../../shared/ui';
 import { PERMISSIONS } from './permissions';
@@ -37,6 +38,8 @@ import { ROLE_LABEL, StaffForm, StaffFormData } from './staff-form';
   selector: 'app-staff-list',
   imports: [
     IconComponent,
+    DisplayNamePipe,
+    TableCard,
     Avatar,
     Button,
     EmptyState,
@@ -48,7 +51,6 @@ import { ROLE_LABEL, StaffForm, StaffFormData } from './staff-form';
     StatusPill,
     Table,
     TableCell,
-    TableRowActions,
   ],
   templateUrl: './staff-list.html',
   styleUrl: './staff-list.scss',

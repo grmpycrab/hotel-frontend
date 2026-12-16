@@ -1,4 +1,5 @@
 <app-page-header title="Payments" subtitle="Money received and refunded">
+  <button appButton appPreviewLock class="fab-twin" type="button" (click)="recordPayment()"><app-icon name="wallet" /> Record payment</button>
   <button appButton variant="secondary" type="button" [disabled]="!total()" [loading]="exporting()" (click)="exportCsv()">
     <app-icon name="download" /> Export CSV
   </button>
@@ -62,7 +63,20 @@
         <ng-template appCell="method" let-row>
           <span class="method"><app-icon [name]="method(row.method).icon" /> {{ method(row.method).label }}</span>
         </ng-template>
-        <ng-template appCell="reference_no" let-row>{{ row.reference_no || '—' }}</ng-template>
+        <ng-template appCell="reference_no" let-row>{{ row.reference_no }}</ng-template>
+        <!-- narrow: type, booking #, amount / date, method, reference -->
+        <ng-template appCard let-row>
+          <div class="lc">
+            <div class="lc-head">
+              <app-status-pill [status]="row.type === 'refund' ? 'refunded' : row.type === 'full' ? 'paid' : 'partial'" [label]="typeLabel[row.type]" />
+              <span class="lc-meta">Booking #{{ row.booking_id }}</span>
+              <span class="lc-amount lc-end" [class.refund]="row.type === 'refund'">{{ row.type === 'refund' ? '−' : '' }}{{ row.amount | money }}</span>
+            </div>
+            <div class="lc-line lc-meta">
+              {{ row.paid_at.replace(' ', 'T') | date: 'MMM d, h:mm a' }} · {{ method(row.method).label }}@if (row.reference_no) { · {{ row.reference_no }} }
+            </div>
+          </div>
+        </ng-template>
         <ng-template appCell="amount" let-row>
           <span [class.refund]="row.type === 'refund'">{{ row.type === 'refund' ? '−' : '' }}{{ row.amount | money }}</span>
         </ng-template>
@@ -72,3 +86,7 @@
     }
   }
 </section>
+
+@if (isAccounting) {
+  <app-fab label="Record payment" icon="wallet" (pressed)="recordPayment()" />
+}

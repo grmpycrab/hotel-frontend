@@ -56,7 +56,26 @@
       (rowClick)="openRoom($event)"
     >
       <ng-template appCell="base_rate" let-row>{{ row.base_rate | money }}</ng-template>
-      <ng-template appCell="floor" let-row>{{ row.floor || '—' }}</ng-template>
+      <ng-template appCell="floor" let-row>{{ row.floor }}</ng-template>
+      <!-- narrow: room, type, status / sleeps, floor, rate, actions -->
+      <ng-template appCard let-row let-actions="actions">
+        <div class="lc">
+          <div class="lc-head">
+            <span class="lc-title">Room {{ row.room_number }}</span>
+            <span class="lc-meta">{{ row.room_type_name }}</span>
+            <app-status-pill class="lc-end" [status]="row.status" />
+          </div>
+          <div class="lc-foot">
+            <span class="lc-meta">Sleeps {{ row.capacity }}@if (row.floor) { · Floor {{ row.floor }} }</span>
+            <span class="lc-amount">{{ row.base_rate | money }}</span>
+            @if (actions) {
+              <span class="lc-actions" (click)="$event.stopPropagation()" (keydown)="$event.stopPropagation()">
+                <ng-container *ngTemplateOutlet="actions; context: { $implicit: row }" />
+              </span>
+            }
+          </div>
+        </div>
+      </ng-template>
       <ng-template appCell="status" let-row><app-status-pill [status]="row.status" /></ng-template>
       @if (canEdit) {
         <ng-template appRowActions let-row>

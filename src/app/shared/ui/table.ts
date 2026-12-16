@@ -27,9 +27,22 @@ export class TableCell {
   readonly template = inject(TemplateRef);
 }
 
-/** Row actions, revealed on hover/focus: <ng-template appRowActions let-row>…</ng-template> */
+/** Row actions: <ng-template appRowActions let-row>…</ng-template> */
 @Directive({ selector: 'ng-template[appRowActions]' })
 export class TableRowActions {
+  readonly template = inject(TemplateRef);
+}
+
+/**
+ * The row as a designed card when the table is narrow (instead of stacked
+ * "label: value" lines). Lay it out with the global .lc classes; place the
+ * row actions with `actions`:
+ *   <ng-template appCard let-b let-actions="actions">
+ *     <div class="lc">…<span class="lc-actions"><ng-container *ngTemplateOutlet="actions; context: { $implicit: b }" /></span></div>
+ *   </ng-template>
+ */
+@Directive({ selector: 'ng-template[appCard]' })
+export class TableCard {
   readonly template = inject(TemplateRef);
 }
 
@@ -47,7 +60,7 @@ export class TableRowActions {
   imports: [NgTemplateOutlet, IconComponent],
   templateUrl: './table.html',
   styleUrl: './table.scss',
-  host: { '[class.has-actions]': '!!actions()' },
+  host: { '[class.has-actions]': '!!actions()', '[class.has-card]': '!!card()' },
 })
 export class Table<T extends Record<string, any>> {
   readonly rows = input.required<T[]>();
@@ -71,6 +84,7 @@ export class Table<T extends Record<string, any>> {
 
   private readonly cells = contentChildren(TableCell);
   protected readonly actions = contentChild(TableRowActions);
+  protected readonly card = contentChild(TableCard);
 
   protected readonly cellTemplates = computed(() => new Map(this.cells().map((c) => [c.appCell(), c.template])));
   protected readonly pages = computed(() => Math.max(1, Math.ceil((this.total() ?? 0) / this.pageSize())));

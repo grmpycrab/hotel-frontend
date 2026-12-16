@@ -54,6 +54,15 @@ export interface NewPayment {
 }
 
 /** Status-changing actions, keyed by the URL segment the API uses. */
+export interface BookingCounts {
+  all: number;
+  today: number;
+  arriving: number;
+  in_house: number;
+  departing: number;
+  pending: number;
+}
+
 export type BookingAction = 'cancel' | 'confirm' | 'check-in' | 'check-out' | 'no-show';
 
 /**
@@ -64,6 +73,11 @@ export type BookingAction = 'cancel' | 'confirm' | 'check-in' | 'check-out' | 'n
 export class BookingsService {
   private readonly http = inject(HttpClient);
   private readonly url = `${inject(API_BASE_URL)}/bookings`;
+
+  /** how many bookings each booking-list chip would show (own bookings for a guest) */
+  counts(): Observable<BookingCounts> {
+    return this.http.get<ApiResponse<BookingCounts>>(`${this.url}/counts`).pipe(map((res) => res.data));
+  }
 
   /** Stays touching [from, to] (at most 62 days), slim: for the timeline and room board. Staff only. */
   calendar(from: string, to: string): Observable<Stay[]> {

@@ -1,4 +1,5 @@
 import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { DisplayNamePipe } from '../../../shared/pipes/display-name.pipe';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { debounceTime, distinctUntilChanged, Subject } from 'rxjs';
@@ -19,6 +20,7 @@ import {
   TableCell,
   TableColumn,
   ToastService,
+  TableCard,
 } from '../../../shared/ui';
 import { DetailDrawers } from '../../details/detail-link';
 import { GuestForm } from '../guest-form';
@@ -28,7 +30,7 @@ const PER_PAGE = 20;
 /** Front desk / admin: search guest records and register walk-in guests. */
 @Component({
   selector: 'app-guest-list',
-  imports: [FormsModule, IconComponent, Avatar, Button, EmptyState, ErrorState, PageHeader, PreviewLock, Skeleton, Table, TableCell],
+  imports: [DisplayNamePipe, TableCard, FormsModule, IconComponent, Avatar, Button, EmptyState, ErrorState, PageHeader, PreviewLock, Skeleton, Table, TableCell],
   templateUrl: './guest-list.html',
   styleUrl: './guest-list.scss',
 })
@@ -53,7 +55,7 @@ export class GuestList implements OnInit {
   protected readonly columns: TableColumn<Guest>[] = [
     { key: 'name', label: 'Guest' },
     { key: 'phone', label: 'Phone' },
-    { key: 'account', label: 'Account', value: (g) => (g.user_id ? 'Online account' : 'Walk-in') },
+    { key: 'account', label: 'Account', value: (g) => (g.has_account ? 'Online account' : 'Walk-in') },
     { key: 'created_at', label: 'Since', value: (g) => g.created_at.slice(0, 10) },
   ];
 

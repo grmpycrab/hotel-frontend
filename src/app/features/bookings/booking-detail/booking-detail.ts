@@ -1,6 +1,7 @@
 import { DatePipe } from '@angular/common';
-import { booleanAttribute, Component, HostListener, inject, input, OnInit, signal } from '@angular/core';
+import { booleanAttribute, Component, ElementRef, HostListener, inject, input, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 
 import { Booking, PaymentMethod, PaymentSummary, PaymentType } from '../../../core/models/api.models';
 import { AuthService } from '../../../core/services/auth.service';
@@ -70,6 +71,9 @@ export class BookingDetail implements OnInit, HasUnsavedChanges {
   private readonly actions = inject(BookingActions);
   private readonly dialogs = inject(Dialogs);
   private readonly toast = inject(ToastService);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  /** opened as /bookings/{id}#payment (Record payment picker): go straight to the form */
+  private readonly toPaymentForm = inject(ActivatedRoute, { optional: true })?.snapshot.fragment === 'payment';
 
   protected readonly isFinance = this.auth.hasRole('accounting', 'hotel_admin');
 
@@ -119,10 +123,19 @@ export class BookingDetail implements OnInit, HasUnsavedChanges {
 
     if (this.isFinance) {
       this.bookings.payments(this.bookingId()).subscribe({
-        next: (summary) => this.payments.set(summary),
+        next: (summary) => {
+          this.payments.set(summary);
+          if (this.toPaymentForm && !this.embedded()) setTimeout(() => this.focusPaymentForm());
+        },
         error: (err: unknown) => this.error.set(friendlyError(err)),
       });
     }
+  }
+
+  private focusPaymentForm(): void {
+    const form = this.host.nativeElement.querySelector<HTMLElement>('#payment');
+    form?.scrollIntoView({ block: 'start' });
+    form?.querySelector<HTMLInputElement>('input[name=amount]')?.focus({ preventScroll: true });
   }
 
   private readonly today = inject(TenantService).today();

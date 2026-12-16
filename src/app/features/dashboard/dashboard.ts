@@ -12,7 +12,8 @@ import { ReviewsService } from '../../core/services/reviews.service';
 import { TenantService } from '../../core/services/tenant.service';
 import { localStamp, relativeStamp } from '../../core/utils/dates';
 import { IconComponent, IconName } from '../../shared/components/icon/icon.component';
-import { Avatar, Button, Dialogs, EmptyState, ErrorState, KpiCard, KpiTrend, LiveDot, Skeleton, StatusPill, statusLabel } from '../../shared/ui';
+import { RecordPaymentPicker } from '../payments/record-payment-picker';
+import { Avatar, Button, Dialogs, EmptyState, ErrorState, Fab, KpiCard, PreviewLock, KpiTrend, LiveDot, Skeleton, StatusPill, statusLabel } from '../../shared/ui';
 import { BookingTimeline } from '../bookings/booking-timeline/booking-timeline';
 import { DetailDrawers, DetailLink } from '../details/detail-link';
 import { ReviewPrompt } from '../reviews/review-prompt';
@@ -61,6 +62,8 @@ const POLL_MS = 30_000;
 @Component({
   selector: 'app-dashboard',
   imports: [
+    Fab,
+    PreviewLock,
     DatePipe,
     NgTemplateOutlet,
     RouterLink,
@@ -95,6 +98,8 @@ export class Dashboard implements OnInit {
   protected readonly isStaff = this.auth.hasRole('front_desk', 'hotel_admin');
   protected readonly isFinance = this.auth.hasRole('accounting', 'hotel_admin');
   protected readonly isGuest = this.auth.hasRole('guest');
+  /** accounting alone: its primary action is recording a payment */
+  protected readonly isAccounting = this.auth.hasRole('accounting') && !this.isStaff;
 
   /** the hotel's date, not the browser's */
   protected readonly today = this.tenant.today();
@@ -320,6 +325,11 @@ export class Dashboard implements OnInit {
   }
 
   /** Loads every panel; `quiet` keeps the current data on screen while refreshing. */
+  /** pick the booking, then record on its payment form */
+  protected recordPayment(): void {
+    this.dialogs.drawer(RecordPaymentPicker);
+  }
+
   protected load(quiet = false): void {
     if (!quiet) {
       this.loading.set(true);

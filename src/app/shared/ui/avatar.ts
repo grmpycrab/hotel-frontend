@@ -1,3 +1,4 @@
+import { displayName } from '../pipes/display-name.pipe';
 import { Component, computed, input, signal } from '@angular/core';
 
 /** staff role -> its tint (same as the role pill) */
@@ -44,7 +45,7 @@ const ROLE_TINT: Record<string, string> = {
   `,
   host: {
     role: 'img',
-    '[attr.aria-label]': 'name()',
+    '[attr.aria-label]': 'label()',
     '[style.--avatar-bg]': "'var(--' + tint() + '-bg)'",
     '[style.--avatar-fg]': "'var(--' + tint() + '-fg)'",
   },
@@ -61,8 +62,10 @@ export class Avatar {
   });
   protected readonly failed = signal(false);
 
+  protected readonly label = computed(() => displayName(this.name()));
+
   protected readonly initials = computed(() =>
-    this.name()
+    this.label()
       .split(/\s+/)
       .filter(Boolean)
       .slice(0, 2)

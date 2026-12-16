@@ -1,4 +1,5 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { combineLatest } from 'rxjs';
@@ -28,6 +29,7 @@ import {
   TableColumn,
   TableRowActions,
   ToastService,
+  TableCard,
 } from '../../../shared/ui';
 import { RoomBoard, RoomTile } from '../../dashboard/room-board';
 import { openRoomDrawer } from '../../details/room-drawer';
@@ -46,6 +48,8 @@ const HOLDS_ROOM = ['pending', 'confirmed', 'checked_in', 'checked_out'];
 @Component({
   selector: 'app-room-list',
   imports: [
+    NgTemplateOutlet,
+    TableCard,
     FormsModule,
     RouterLink,
     IconComponent,

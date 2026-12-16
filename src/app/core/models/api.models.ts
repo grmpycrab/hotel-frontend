@@ -206,7 +206,8 @@ export interface RatePlan {
 export interface Guest {
   id: number;
   hotel_id: number;
-  user_id: number | null;
+  /** the profile can sign in (the account itself is never returned) */
+  has_account?: boolean;
   name: string;
   email: string | null;
   phone: string | null;

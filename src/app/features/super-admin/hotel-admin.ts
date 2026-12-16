@@ -1,4 +1,5 @@
 import { Component, HostListener, inject, OnInit, signal } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
@@ -25,6 +26,7 @@ import {
   DISCARD_CHANGES,
   Dialogs,
   HasUnsavedChanges,
+  TableCard,
 } from '../../shared/ui';
 
 /** fields this form shows API errors next to (see formError) */
@@ -57,6 +59,8 @@ interface HotelForm {
 @Component({
   selector: 'app-hotel-admin',
   imports: [
+    NgTemplateOutlet,
+    TableCard,
     FormsModule,
     RouterLink,
     IconComponent,

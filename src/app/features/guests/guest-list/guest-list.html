@@ -45,12 +45,26 @@
         <span class="person">
           <app-avatar [name]="row.name" />
           <span>
-            <strong>{{ row.name }}</strong>
-            <span class="muted">{{ row.email }}</span>
+            <strong>{{ row.name | displayName }}</strong>
+            @if (row.email) { <span class="muted">{{ row.email }}</span> }
           </span>
         </span>
       </ng-template>
-      <ng-template appCell="phone" let-row>{{ row.phone || '—' }}</ng-template>
+      <ng-template appCell="phone" let-row>{{ row.phone }}</ng-template>
+      <!-- narrow: avatar, name, account / contact, chevron -->
+      <ng-template appCard let-row>
+        <div class="lc">
+          <div class="lc-head">
+            <app-avatar [name]="row.name" />
+            <span class="lc-title">{{ row.name | displayName }}</span>
+            @if (row.has_account) { <span class="lc-meta">Online account</span> }
+            <app-icon class="lc-chevron" name="chevronRight" />
+          </div>
+          @if (row.email || row.phone) {
+            <div class="lc-line lc-meta">{{ row.email }}@if (row.email && row.phone) { · }{{ row.phone }}</div>
+          }
+        </div>
+      </ng-template>
     </app-table>
   }
 </section>

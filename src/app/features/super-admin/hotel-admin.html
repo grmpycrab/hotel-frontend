@@ -101,6 +101,20 @@
       <ng-template appCell="status" let-row>
         <app-status-pill [status]="row.status" />
       </ng-template>
+      <!-- narrow: name, code, status / city, subdomain / actions -->
+      <ng-template appCard let-row let-actions="actions">
+        <div class="lc">
+          <div class="lc-head">
+            <span class="lc-title">{{ row.name }}</span>
+            <code class="lc-meta">{{ row.code }}</code>
+            <app-status-pill class="lc-end" [status]="row.status" />
+          </div>
+          <div class="lc-line lc-meta">@if (row.city) { {{ row.city }} · }{{ row.subdomain }}</div>
+          <div class="lc-foot">
+            <span class="lc-actions"><ng-container *ngTemplateOutlet="actions; context: { $implicit: row }" /></span>
+          </div>
+        </div>
+      </ng-template>
       <ng-template appRowActions let-row>
         <button appButton variant="ghost" size="sm" type="button" (click)="startEdit(row)">Edit</button>
         <button appButton variant="ghost" size="sm" type="button" (click)="showFeatures(row)">Features</button>
