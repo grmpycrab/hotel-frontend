@@ -143,7 +143,7 @@ export class StarInput {
     .count,
     .none {
       color: var(--text-secondary);
-      font-size: 0.92em;
+      font: var(--type-meta);
     }
   `,
 })

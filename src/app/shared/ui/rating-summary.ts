@@ -88,7 +88,7 @@ export const CATEGORY_LABEL: Record<ReviewCategory, string> = {
         gap: var(--space-1) var(--space-3);
       }
       .big {
-        font-size: var(--text-xl);
+        font: var(--type-page-title);
       }
       .toggle {
         display: inline;
@@ -105,10 +105,10 @@ export const CATEGORY_LABEL: Record<ReviewCategory, string> = {
     .headline p {
       margin: 0;
     }
+    /* the key number role */
     .big {
-      font-size: var(--text-display);
-      font-weight: var(--weight-strong);
-      line-height: 1;
+      font: var(--type-key);
+      font-variant-numeric: tabular-nums;
     }
     .out-of {
       color: var(--text-secondary);

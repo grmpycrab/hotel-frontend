@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, DestroyRef, effect, inject, signal, untracked } from '@angular/core';
+import { booleanAttribute, Component, DestroyRef, effect, inject, input, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 
@@ -77,7 +77,7 @@ const FIELDS = ['overall', 'cleanliness', 'room_comfort', 'staff_service', 'valu
                 @if (formErrors()[stay.id]; as e) { <p class="error" role="alert">{{ e }}</p> }
 
                 <div class="actions">
-                  <button appButton appPreviewLock type="submit" [loading]="saving() === stay.id" [disabled]="saving() !== null">Send review</button>
+                  <button appButton appPreviewLock type="submit" [variant]="$first && !quiet() ? 'primary' : 'secondary'" [loading]="saving() === stay.id" [disabled]="saving() !== null">Send review</button>
                   <span class="muted">You can review this stay for {{ daysLeft(stay) }} more day{{ daysLeft(stay) === 1 ? '' : 's' }}.</span>
                 </div>
               </form>
@@ -94,7 +94,6 @@ const FIELDS = ['overall', 'cleanliness', 'room_comfort', 'staff_service', 'valu
     }
     .review-card header h2 {
       margin: 0;
-      font-size: var(--text-lg);
     }
     .review-card header p {
       margin: var(--space-1) 0 var(--space-4);
@@ -163,6 +162,8 @@ const FIELDS = ['overall', 'cleanliness', 'room_comfort', 'staff_service', 'valu
   `,
 })
 export class ReviewPrompt {
+  /** the page already has its main button: every Send review is outline */
+  readonly quiet = input(false, { transform: booleanAttribute });
   private readonly api = inject(ReviewsService);
   private readonly toast = inject(ToastService);
   private readonly destroyRef = inject(DestroyRef);

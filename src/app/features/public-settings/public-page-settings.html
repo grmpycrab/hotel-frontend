@@ -296,7 +296,7 @@
                 }
               </fieldset>
               <span class="row end">
-                <button appButton type="submit" [disabled]="!typeDirty(t.id) || busy() === 'type-' + t.id">Save {{ t.name }}</button>
+                <button appButton variant="secondary" type="submit" [disabled]="!typeDirty(t.id) || busy() === 'type-' + t.id">Save {{ t.name }}</button>
               </span>
             </form>
 
