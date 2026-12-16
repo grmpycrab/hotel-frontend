@@ -98,6 +98,19 @@ export class App {
       .subscribe((count) => this.pendingCount.set(count));
   }
 
+  /** super admin "View as": the hotel and role being previewed */
+  protected readonly previewing = computed(() => this.user()?.previewing ?? null);
+  protected readonly exiting = signal(false);
+
+  protected exitPreview(): void {
+    this.exiting.set(true);
+    this.auth.viewAs('super_admin').subscribe({
+      // full reload, as when entering: every screen re-reads its role
+      next: () => window.location.assign('/admin/hotels'),
+      error: () => this.exiting.set(false),
+    });
+  }
+
   protected readonly roleLabel = computed(() => {
     const role = this.user()?.role;
     return role ? ROLE_LABELS[role] : '';

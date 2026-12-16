@@ -4,6 +4,15 @@
   }
 </app-page-header>
 
+@if (toRate(); as n) {
+  <!-- guests: checked-out stays still waiting for a review -->
+  <a class="rate-prompt" routerLink="/my-reviews">
+    <app-icon name="star" />
+    <span><strong>Rate your stay</strong> · {{ n === 1 ? '1 stay is' : n + ' stays are' }} waiting for your review</span>
+    <app-icon class="chevron" name="chevronRight" />
+  </a>
+}
+
 <section class="panel">
   <div class="toolbar">
     @if (view() === 'list') {
@@ -136,14 +145,19 @@
     <ng-template appCard let-b>
       <div class="lc">
         <div class="lc-head">
-          <app-avatar [name]="b.guest_name ?? '?'" />
-          <span class="lc-title">{{ b.guest_name }}</span>
+          @if (isGuest) {
+            <!-- a guest's own name on every card is noise: lead with the stay -->
+            <span class="lc-title">{{ b.check_in | date: 'MMM d' }} – {{ b.check_out | date: 'MMM d' }}</span>
+          } @else {
+            <app-avatar [name]="b.guest_name ?? '?'" />
+            <span class="lc-title">{{ b.guest_name }}</span>
+          }
           <span class="lc-meta">#{{ b.id }}</span>
           <app-status-pill class="lc-end" [status]="b.status" />
         </div>
         <div class="lc-line">
-          {{ b.check_in | date: 'MMM d' }} – {{ b.check_out | date: 'MMM d, y' }}
-          <span class="lc-meta">· {{ nights(b) }} night{{ nights(b) === 1 ? '' : 's' }}</span>
+          @if (!isGuest) { {{ b.check_in | date: 'MMM d' }} – {{ b.check_out | date: 'MMM d, y' }} · }
+          <span class="lc-meta">{{ nights(b) }} night{{ nights(b) === 1 ? '' : 's' }}</span>
         </div>
         <div class="lc-foot">
           <span class="lc-meta rooms" [title]="roomNumbers(b)">{{ roomsShort(b) }}</span>

@@ -78,3 +78,64 @@ legend .check {
     margin-top: 1.6rem;
   }
 }
+
+/* ---------- Hotel cards (super admin) ---------- */
+.hotels {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hotel-card {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+
+.hc-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+/* logo, or the hotel code on the hotel's own colour */
+.hc-logo {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius-control);
+  background: var(--slate, #334155);
+  color: #fff;
+  font: var(--type-label);
+  font-weight: var(--weight-strong);
+  object-fit: cover;
+}
+
+.hc-who {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.hc-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.hc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0 calc(-1 * var(--space-2)) calc(-1 * var(--space-2));
+}

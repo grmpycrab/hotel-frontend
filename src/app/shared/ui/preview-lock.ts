@@ -2,7 +2,7 @@ import { computed, Directive, ElementRef, inject } from '@angular/core';
 
 import { AuthService } from '../../core/services/auth.service';
 
-export const PREVIEW_LOCK_REASON = 'Read-only preview: switch back to Super admin to make changes.';
+export const PREVIEW_LOCK_REASON = 'Read-only preview: use Exit preview to make changes.';
 
 /**
  * Put on any control that changes data. While a super admin is previewing

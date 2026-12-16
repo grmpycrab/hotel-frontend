@@ -106,6 +106,15 @@
         </div>
       </header>
 
+      @if (previewing(); as p) {
+        <!-- super admin viewing a hotel as one of its roles: read-only, hotel's accent -->
+        <div class="preview-banner" role="status">
+          <app-icon name="eye" />
+          <span>Previewing as <strong>{{ roleLabel() }}</strong> at <strong>{{ p.hotel_name }}</strong> · read-only</span>
+          <button type="button" [disabled]="exiting()" (click)="exitPreview()">Exit preview</button>
+        </div>
+      }
+
       <main class="content">
         <router-outlet />
       </main>

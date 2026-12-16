@@ -15,6 +15,7 @@ import { IconComponent, IconName } from '../../shared/components/icon/icon.compo
 import { RecordPaymentPicker } from '../payments/record-payment-picker';
 import { Avatar, Button, Dialogs, EmptyState, ErrorState, Fab, KpiCard, PageHeader, PreviewLock, KpiTrend, LiveDot, Skeleton, StarDisplay, StatusPill, statusLabel } from '../../shared/ui';
 import { displayName } from '../../shared/pipes/display-name.pipe';
+import { plural } from '../../core/utils/plural';
 import { BookingTimeline } from '../bookings/booking-timeline/booking-timeline';
 import { DetailDrawers, DetailLink } from '../details/detail-link';
 import { ReviewPrompt } from '../reviews/review-prompt';
@@ -112,6 +113,8 @@ export class Dashboard implements OnInit {
   protected readonly isGuest = this.auth.hasRole('guest');
   /** accounting alone: its primary action is recording a payment */
   protected readonly isAccounting = this.auth.hasRole('accounting') && !this.isStaff;
+  /** front desk alone: today's operations, no trends */
+  protected readonly isFrontDesk = this.auth.hasRole('front_desk');
 
   /** the hotel's date, not the browser's */
   protected readonly today = this.tenant.today();
@@ -122,6 +125,8 @@ export class Dashboard implements OnInit {
    * a name rather than as "Seaside".
    */
   protected readonly firstName = computed(() => {
+    // a preview is the super admin looking, not the role's person
+    if (this.user()?.previewing) return '';
     const first = displayName(this.user()?.name ?? '').split(' ')[0];
     const hotelWord = (this.tenant.hotel()?.name ?? '').split(' ')[0].toLowerCase();
     return first && first.toLowerCase() !== hotelWord ? first : '';
@@ -202,16 +207,27 @@ export class Dashboard implements OnInit {
       const arrivedToday = c?.arrivals_done ?? 0;
       const arrivalsTotal = (c?.arrivals_pending ?? 0) + arrivedToday;
       kpis.push(
-        {
-          label: 'Occupancy tonight',
-          value: occ.percent,
-          format: (n) => `${Math.round(n)}%`,
-          detail: `${occ.booked} of ${c?.sellable_rooms ?? 0} rooms`,
-          sparkline: history,
-          trend: occupancyTrend(history),
-          icon: 'bed',
-          link: '/rooms',
-        },
+        // front desk: who is in the building; admin: the occupancy trend
+        this.isFrontDesk
+          ? {
+              label: 'In house',
+              // checked-in bookings: the same number as the In-house chip it opens
+              value: this.stays().filter((s) => s.status === 'checked_in').length,
+              detail: `${occ.percent}% of ${c?.sellable_rooms ?? 0} rooms occupied tonight`,
+              icon: 'bed',
+              link: '/bookings',
+              linkParams: { chip: 'in_house' },
+            }
+          : {
+              label: 'Occupancy tonight',
+              value: occ.percent,
+              format: (n) => `${Math.round(n)}%`,
+              detail: `${occ.booked} of ${c?.sellable_rooms ?? 0} rooms`,
+              sparkline: history,
+              trend: occupancyTrend(history),
+              icon: 'bed',
+              link: '/rooms',
+            },
         {
           label: 'Arrivals today',
           value: arrivalsTotal,
@@ -236,7 +252,39 @@ export class Dashboard implements OnInit {
         icon: 'wallet',
         link: '/payments',
       });
-    } else if (this.isStaff) {
+    }
+    // accounting: the money picture (hotel admin sees the overview instead)
+    const m = this.data()?.money;
+    if (this.isAccounting && m) {
+      const refunded = Number(m.week.refunded);
+      kpis.push(
+        {
+          label: 'This week',
+          value: Number(m.week.net),
+          format: (v) => this.money(v),
+          detail: `${plural(m.week.payments, 'payment')} since Monday`,
+          icon: 'calendar',
+          link: '/payments',
+        },
+        {
+          label: 'Outstanding',
+          value: Number(m.outstanding.amount),
+          format: (v) => this.money(v),
+          detail: m.outstanding.bookings ? `owed on ${plural(m.outstanding.bookings, 'booking')}` : 'Nothing owed',
+          icon: 'clock',
+          link: '/payments',
+        },
+        {
+          label: 'Refunds this week',
+          value: refunded,
+          format: (v) => this.money(v),
+          detail: refunded ? `of ${this.money(Number(m.week.received))} received` : 'No refunds',
+          icon: 'arrowOut',
+          link: '/payments',
+        },
+      );
+    }
+    if (this.isStaff && !(this.isFinance && this.data()?.revenue)) {
       // front desk has no access to payments: show departures instead
       const departed = this.counts()?.departures_done ?? 0;
       const total = (this.counts()?.departures_pending ?? 0) + departed;
@@ -437,7 +485,16 @@ function stateLabel(state: RoomTile['state']): string {
 const MIN_BASELINE_DAYS = 3;
 
 /** today's operations before trends (see kpis) */
-const KPI_ORDER: Record<string, number> = { 'Arrivals today': 1, 'Departures today': 2, 'Occupancy tonight': 3, 'Revenue today': 4 };
+const KPI_ORDER: Record<string, number> = {
+  'Arrivals today': 1,
+  'Departures today': 2,
+  'In house': 3,
+  'Occupancy tonight': 3,
+  'Revenue today': 4,
+  'This week': 5,
+  Outstanding: 6,
+  'Refunds this week': 7,
+};
 
 /**
  * Last value against the average of the ones before it. Null when the
