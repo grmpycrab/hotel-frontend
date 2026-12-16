@@ -318,14 +318,7 @@ nav {
 }
 
 .avatar {
-  display: grid;
-  place-items: center;
-  width: 2.1rem;
-  height: 2.1rem;
-  border-radius: 50%;
-  background: var(--text);
-  color: var(--bg);
-  font-size: var(--text-sm);
+  --avatar-size: 2.1rem;
 }
 
 .menu {

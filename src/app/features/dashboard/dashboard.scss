@@ -179,8 +179,9 @@ app-kpi-card,
   width: 1.5rem;
   height: 1.5rem;
   border-radius: var(--radius-pill);
-  background: var(--primary-soft);
-  color: var(--primary-text);
+  /* decorative: neutral, so it never reads as a status */
+  background: var(--neutral-soft);
+  color: var(--text-secondary);
   font-size: var(--text-xs);
   align-self: center;
 }

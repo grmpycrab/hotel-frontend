@@ -26,9 +26,9 @@ export interface KpiTrend {
   imports: [DecimalPipe, NgTemplateOutlet, RouterLink, IconComponent, CountUpDirective],
   template: `
     @if (link()) {
-      <a class="card" [routerLink]="link()" [class.alert]="alert()"><ng-container *ngTemplateOutlet="body" /></a>
+      <a class="card" [routerLink]="link()" [class.alert]="alert()" [attr.data-tone]="tone()"><ng-container *ngTemplateOutlet="body" /></a>
     } @else {
-      <div class="card" [class.alert]="alert()"><ng-container *ngTemplateOutlet="body" /></div>
+      <div class="card" [class.alert]="alert()" [attr.data-tone]="tone()"><ng-container *ngTemplateOutlet="body" /></div>
     }
     <ng-template #body>
       <span class="head">
@@ -69,6 +69,8 @@ export class KpiCard {
   readonly link = input<string | null>(null);
   /** highlights the card in the warning colour (something needs the user) */
   readonly alert = input(false);
+  /** 'rating': the icon is the gold rating star */
+  readonly tone = input<'default' | 'rating'>('default');
   readonly trend = input<KpiTrend | null>(null);
   /** values for a small line chart, oldest first */
   readonly sparkline = input<number[] | null>(null);

@@ -107,6 +107,16 @@ a.card:focus-visible {
   }
 }
 
+/* ratings are gold everywhere */
+[data-tone='rating'] .icon {
+  background: var(--rating-soft);
+  color: var(--rating);
+
+  ::ng-deep svg {
+    fill: currentColor;
+  }
+}
+
 .alert {
   border-color: color-mix(in srgb, var(--warning) 55%, var(--border));
 

@@ -14,6 +14,7 @@ import { RoleSwitcher } from './shared/components/role-switcher/role-switcher';
 import { ThemeService } from './shared/theme/theme.service';
 import { TenantService } from './core/services/tenant.service';
 import { PublicSiteService } from './core/services/public-site.service';
+import { Avatar } from './shared/ui/avatar';
 import { ToastHost } from './shared/ui/toast';
 import { AssetPipe } from './shared/pipes/asset.pipe';
 
@@ -30,7 +31,7 @@ const BARE_PAGES = ['/login', '/forgot-password', '/hotels', '/change-password']
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, IconComponent, RoleSwitcher, ToastHost, AssetPipe],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, IconComponent, RoleSwitcher, ToastHost, AssetPipe, Avatar],
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })
@@ -95,15 +96,6 @@ export class App {
     const role = this.user()?.role;
     return role ? ROLE_LABELS[role] : '';
   });
-
-  protected readonly initials = computed(() =>
-    (this.user()?.name ?? '')
-      .split(/\s+/)
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((part) => part[0]!.toUpperCase())
-      .join(''),
-  );
 
   /** Desktop: collapse to an icon rail. Mobile: slide-in drawer. */
   protected readonly sidebarCollapsed = signal(false);

@@ -79,7 +79,7 @@ const PER_PAGE = 10;
                   <strong>{{ r.overall }}/5</strong>
                   <span class="who">{{ r.guest_name }}</span>
                   <span class="muted">{{ r.created_at | date: 'MMM d, y' }}</span>
-                  <a class="muted" appDetailLink="booking" [detailId]="r.booking_id">Booking #{{ r.booking_id }}</a>
+                  <a appDetailLink="booking" [detailId]="r.booking_id">Booking #{{ r.booking_id }}</a>
                   @if (r.status === 'hidden') {
                     <span class="status" data-status="cancelled" [title]="r.hidden_reason ?? ''">Hidden by moderator</span>
                   } @else if (!r.hotel_reply) {

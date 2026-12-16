@@ -88,7 +88,7 @@
               <li>
                 <img [src]="p.thumb_url | asset" [alt]="p.caption || 'Photo ' + (i + 1)" loading="lazy" width="160" height="120" />
                 @if (p.is_cover) {
-                  <span class="badge">Cover</span>
+                  <app-status-pill class="badge" status="info" label="Cover" />
                 }
                 <input
                   class="caption"
@@ -270,7 +270,7 @@
               <strong>{{ t.name }}</strong>
               <span class="muted">{{ t.photos.length }} {{ t.photos.length === 1 ? 'photo' : 'photos' }} · {{ tf.amenity_ids.length }} amenities</span>
               @if (typeDirty(t.id)) {
-                <span class="unsaved">Unsaved</span>
+                <app-status-pill status="attention" label="Unsaved" />
               }
             </summary>
 

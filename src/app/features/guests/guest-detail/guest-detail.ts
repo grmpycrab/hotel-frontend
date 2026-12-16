@@ -82,11 +82,12 @@ export class GuestDetail implements OnInit, HasUnsavedChanges {
 
   /** Tags we can derive from the booking history. VIP / Blacklisted need API support. */
   protected readonly tags = computed(() => {
-    const tags: { label: string; tone: 'info' | 'warning' | 'success' }[] = [];
+    // tone = a status pill value (fixed colours: green good, blue information, red no-show)
+    const tags: { label: string; tone: 'success' | 'info' | 'no_show' }[] = [];
     const s = this.stats();
     if (s.stays >= 2) tags.push({ label: 'Returning', tone: 'success' });
     if (this.guest()?.user_id) tags.push({ label: 'Online account', tone: 'info' });
-    if (s.noShows > 0) tags.push({ label: `${s.noShows} no-show${s.noShows > 1 ? 's' : ''}`, tone: 'warning' });
+    if (s.noShows > 0) tags.push({ label: `${s.noShows} no-show${s.noShows > 1 ? 's' : ''}`, tone: 'no_show' });
     return tags;
   });
 

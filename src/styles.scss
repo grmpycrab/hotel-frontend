@@ -28,6 +28,34 @@ a {
   color: inherit;
 }
 
+/* The one link style: accent text, underline on hover. Applies to plain
+   text links (no class), appDetailLink links and anything with .link
+   (also buttons that act as links). Nav items, cards and buttons style
+   their own anchors. */
+a:not([class]),
+a[appDetailLink],
+.link {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--primary-text);
+  font: inherit;
+  font-weight: var(--weight-strong);
+  text-decoration: none;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  &:focus-visible {
+    outline: none;
+    border-radius: 2px;
+    box-shadow: var(--focus-ring);
+  }
+}
+
 h1,
 h2,
 h3,
@@ -125,13 +153,16 @@ h4 {
   }
 }
 
-/* Booking */
+/* Booking (confirmed blue, checked in green; never the tenant accent) */
 .status[data-status='pending'] { --pill-bg: var(--status-pending-bg); --pill-fg: var(--status-pending-fg); }
 .status[data-status='confirmed'] { --pill-bg: var(--status-confirmed-bg); --pill-fg: var(--status-confirmed-fg); }
 .status[data-status='checked_in'] { --pill-bg: var(--status-checked-in-bg); --pill-fg: var(--status-checked-in-fg); }
 .status[data-status='checked_out'] { --pill-bg: var(--status-checked-out-bg); --pill-fg: var(--status-checked-out-fg); }
 .status[data-status='cancelled'] { --pill-bg: var(--status-cancelled-bg); --pill-fg: var(--status-cancelled-fg); }
 .status[data-status='no_show'] { --pill-bg: var(--status-no-show-bg); --pill-fg: var(--status-no-show-fg); }
+/* Movement today */
+.status[data-status='arriving'] { --pill-bg: var(--status-arriving-bg); --pill-fg: var(--status-arriving-fg); }
+.status[data-status='departing'] { --pill-bg: var(--status-departing-bg); --pill-fg: var(--status-departing-fg); }
 /* Payment */
 .status[data-status='paid'] { --pill-bg: var(--status-paid-bg); --pill-fg: var(--status-paid-fg); }
 .status[data-status='partial'] { --pill-bg: var(--status-partial-bg); --pill-fg: var(--status-partial-fg); }
@@ -141,11 +172,21 @@ h4 {
 .status[data-status='available'] { --pill-bg: var(--status-ready-bg); --pill-fg: var(--status-ready-fg); }
 .status[data-status='maintenance'] { --pill-bg: var(--status-cleaning-bg); --pill-fg: var(--status-cleaning-fg); }
 .status[data-status='out_of_service'] { --pill-bg: var(--status-out-of-order-bg); --pill-fg: var(--status-out-of-order-fg); }
+.status[data-status='occupied'] { --pill-bg: var(--status-occupied-bg); --pill-fg: var(--status-occupied-fg); }
 /* Accounts and hotels */
 .status[data-status='active'] { --pill-bg: var(--success-soft); --pill-fg: var(--success-text); }
 .status[data-status='trial'] { --pill-bg: var(--info-soft); --pill-fg: var(--info-text); }
 .status[data-status='suspended'] { --pill-bg: var(--danger-soft); --pill-fg: var(--danger-text); }
 .status[data-status='inactive'] { --pill-bg: var(--neutral-soft); --pill-fg: var(--neutral-text); }
+/* Generic tones, for labels that aren't a record status */
+.status[data-status='success'] { --pill-bg: var(--success-soft); --pill-fg: var(--success-text); }
+.status[data-status='info'] { --pill-bg: var(--info-soft); --pill-fg: var(--info-text); }
+.status[data-status='attention'] { --pill-bg: var(--warning-soft); --pill-fg: var(--warning-text); }
+/* Staff roles: same tint as the person's avatar */
+.status[data-status='hotel_admin'] { --pill-bg: var(--role-admin-bg); --pill-fg: var(--role-admin-fg); }
+.status[data-status='front_desk'] { --pill-bg: var(--role-desk-bg); --pill-fg: var(--role-desk-fg); }
+.status[data-status='accounting'] { --pill-bg: var(--role-accounting-bg); --pill-fg: var(--role-accounting-fg); }
+.status[data-status='super_admin'] { --pill-bg: var(--role-super-bg); --pill-fg: var(--role-super-fg); }
 
 /* ---------- Focus ---------- */
 
