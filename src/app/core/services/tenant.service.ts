@@ -31,7 +31,9 @@ export class TenantService {
   constructor() {
     effect(() => {
       const user = this.auth.user();
-      const hotelId = user && user.role !== 'super_admin' ? user.hotel_id : null;
+      // With a temporary password the API answers 403 to everything except
+      // the password change; load the hotel once the password is changed.
+      const hotelId = user && user.role !== 'super_admin' && !user.must_change_password ? user.hotel_id : null;
       if (hotelId === null) {
         this.hotel.set(null);
         return;

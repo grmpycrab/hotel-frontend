@@ -9,7 +9,7 @@ p {
 }
 
 h1 {
-  font-size: var(--text-xl);
+  font: var(--type-public-section);
   outline: none;
 }
 
@@ -143,6 +143,19 @@ h1 {
   object-fit: cover;
 }
 
+// fixed columns, so a room type without a photo keeps the price at the right
+.lines li > div {
+  grid-column: 2;
+}
+
+.lines li > div:first-child {
+  grid-column: 1 / 3;
+}
+
+.lines .amount {
+  grid-column: 3;
+}
+
 .amount {
   font-weight: var(--weight-strong);
 }
@@ -230,34 +243,34 @@ h1 {
   font-weight: var(--weight-strong);
 }
 
-// ---- summary --------------------------------------------------------------------------
-.summary {
+// ---- order summary (not the global .summary tiles) ---------------------------
+.order-summary {
   position: sticky;
   top: calc(64px + var(--space-4));
 }
 
-.summary h2 {
-  font-size: var(--text-lg);
+.order-summary h2 {
+  font: var(--type-section);
 }
 
-.summary dl {
+.order-summary dl {
   display: grid;
   gap: var(--space-2);
   margin: 0;
 }
 
-.summary dl div {
+.order-summary dl div {
   display: grid;
 }
 
-.summary dt {
+.order-summary dt {
   color: var(--text-secondary);
   font-size: var(--text-xs);
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
 
-.summary dd {
+.order-summary dd {
   margin: 0;
 }
 
@@ -278,7 +291,8 @@ h1 {
 }
 
 .total strong {
-  font-size: var(--text-lg);
+  font: var(--type-section);
+  font-variant-numeric: tabular-nums;
 }
 
 .policy {
@@ -292,7 +306,7 @@ h1 {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .summary {
+  .order-summary {
     position: static;
     order: -1;
   }

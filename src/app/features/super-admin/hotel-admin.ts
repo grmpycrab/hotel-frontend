@@ -1,6 +1,5 @@
 import { Component, computed, HostListener, inject, OnInit, signal } from '@angular/core';
 import { facts, plural } from '../../core/utils/plural';
-import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
@@ -19,15 +18,10 @@ import {
   PageHeader,
   Skeleton,
   StatusPill,
-  Table,
-  TableCell,
-  TableColumn,
-  TableRowActions,
   ToastService,
   DISCARD_CHANGES,
   Dialogs,
   HasUnsavedChanges,
-  TableCard,
 } from '../../shared/ui';
 
 /** fields this form shows API errors next to (see formError) */
@@ -60,8 +54,6 @@ interface HotelForm {
 @Component({
   selector: 'app-hotel-admin',
   imports: [
-    NgTemplateOutlet,
-    TableCard,
     FormsModule,
     RouterLink,
     IconComponent,
@@ -73,9 +65,6 @@ interface HotelForm {
     PageHeader,
     Skeleton,
     StatusPill,
-    Table,
-    TableCell,
-    TableRowActions,
   ],
   templateUrl: './hotel-admin.html',
   styleUrl: './hotel-admin.scss',
@@ -115,12 +104,7 @@ export class HotelAdmin implements OnInit, HasUnsavedChanges {
   protected readonly featureBusy = signal<string | null>(null);
   protected newFeature = '';
 
-  protected readonly columns: TableColumn<Hotel>[] = [
-    { key: 'name', label: 'Hotel', sortable: true },
-    { key: 'code', label: 'Code', sortable: true },
-    { key: 'subdomain', label: 'Subdomain' },
-    { key: 'status', label: 'Status', sortable: true },
-  ];
+  protected readonly plural = plural;
 
   ngOnInit(): void {
     this.load();
@@ -274,6 +258,9 @@ export class HotelAdmin implements OnInit, HasUnsavedChanges {
       next: (flags) => {
         this.featureBusy.set(null);
         this.features.set(withKnown(flags));
+        // keep the card's "N features on" in step
+        const on = flags.filter((f) => f.is_enabled).length;
+        this.hotels.update((list) => list.map((h) => (h.id === hotel.id ? { ...h, active_features: on } : h)));
         this.newFeature = '';
         this.toast.success(`${key.replaceAll('_', ' ')} turned ${enabled ? 'on' : 'off'} for ${hotel.name}.`);
       },

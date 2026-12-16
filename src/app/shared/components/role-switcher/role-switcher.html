@@ -19,9 +19,6 @@
       }
     }
   </select>
-  @if (previewing()) {
-    <span class="badge">Preview · read-only</span>
-  }
   @if (error(); as message) {
     <span class="switch-error" role="alert">{{ message }}</span>
   }

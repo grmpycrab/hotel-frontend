@@ -82,7 +82,8 @@
   </form>
 }
 
-<section class="panel">
+<!-- the hotel cards are the cards: a panel only for loading, errors and empty -->
+<section [class.panel]="loading() || !!loadError() || hotels().length === 0">
   @if (loading()) {
     <app-skeleton variant="rows" [count]="5" />
   } @else if (loadError()) {
@@ -92,40 +93,40 @@
       <button appButton type="button" (click)="startCreate()">Add hotel</button>
     </app-empty-state>
   } @else {
-    <app-table caption="Hotels" [rows]="hotels()" [columns]="columns">
-      <ng-template appCell="name" let-row>
-        <strong>{{ row.name }}</strong>
-        @if (row.city) { <span class="muted"> · {{ row.city }}</span> }
-      </ng-template>
-      <ng-template appCell="code" let-row><code>{{ row.code }}</code></ng-template>
-      <ng-template appCell="status" let-row>
-        <app-status-pill [status]="row.status" />
-      </ng-template>
-      <!-- narrow: name, code, status / city, subdomain / actions -->
-      <ng-template appCard let-row let-actions="actions">
-        <div class="lc">
-          <div class="lc-head">
-            <span class="lc-title">{{ row.name }}</span>
-            <code class="lc-meta">{{ row.code }}</code>
-            <app-status-pill class="lc-end" [status]="row.status" />
+    <!-- designed cards at every width: a platform has few tenants -->
+    <ul class="hotels" aria-label="Hotels">
+      @for (h of hotels(); track h.id) {
+        <li class="hotel-card">
+          <div class="hc-head">
+            @if (h.logo_url) {
+              <img class="hc-logo" [src]="h.logo_url" alt="" />
+            } @else {
+              <span class="hc-logo" aria-hidden="true" [style.background]="h.theme_color || null">{{ h.code }}</span>
+            }
+            <span class="hc-who">
+              <span class="lc-title">{{ h.name }}</span>
+              <span class="lc-meta">@if (h.city) { {{ h.city }} · }{{ h.subdomain }}</span>
+            </span>
+            <app-status-pill class="lc-end" [status]="h.status" />
           </div>
-          <div class="lc-line lc-meta">@if (row.city) { {{ row.city }} · }{{ row.subdomain }}</div>
-          <div class="lc-foot">
-            <span class="lc-actions"><ng-container *ngTemplateOutlet="actions; context: { $implicit: row }" /></span>
+          <div class="hc-facts">
+            <app-status-pill [status]="h.is_public ? 'success' : 'inactive'" [label]="h.is_public ? 'Public page live' : 'Public page hidden'" />
+            <span class="lc-meta" [class.t-zero]="!h.active_features">{{ plural(h.active_features ?? 0, 'feature') }} on</span>
+            <code class="lc-meta">{{ h.code }}</code>
           </div>
-        </div>
-      </ng-template>
-      <ng-template appRowActions let-row>
-        <button appButton variant="ghost" size="sm" type="button" (click)="startEdit(row)">Edit</button>
-        <button appButton variant="ghost" size="sm" type="button" (click)="showFeatures(row)">Features</button>
-        <a appButton variant="ghost" size="sm" [routerLink]="['/admin/hotels', row.id, 'staff']">
-          Staff
-          @if (row.pending_resets) {
-            <app-status-pill status="pending" [label]="row.pending_resets + ' reset' + (row.pending_resets === 1 ? '' : 's')" />
-          }
-        </a>
-      </ng-template>
-    </app-table>
+          <div class="hc-actions">
+            <button appButton variant="ghost" size="sm" type="button" (click)="startEdit(h)">Edit</button>
+            <button appButton variant="ghost" size="sm" type="button" (click)="showFeatures(h)">Features</button>
+            <a appButton variant="ghost" size="sm" [routerLink]="['/admin/hotels', h.id, 'staff']">
+              Staff
+              @if (h.pending_resets) {
+                <app-status-pill status="pending" [label]="h.pending_resets + ' reset' + (h.pending_resets === 1 ? '' : 's')" />
+              }
+            </a>
+          </div>
+        </li>
+      }
+    </ul>
   }
 </section>
 

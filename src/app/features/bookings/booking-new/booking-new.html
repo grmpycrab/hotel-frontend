@@ -185,13 +185,13 @@
         @case ('review') {
           <h2 class="step-title">Review and book</h2>
           <dl class="review">
-            <div><dt>Stay</dt><dd>{{ stay.check_in | date: 'EEE, MMM d, y' }} – {{ stay.check_out | date: 'EEE, MMM d, y' }} <button type="button" class="link" (click)="goTo(0)">Edit</button></dd></div>
+            <div><dt>Stay</dt><dd>{{ stay.check_in | date: 'EEE, MMM d, y' }} – {{ stay.check_out | date: 'EEE, MMM d, y' }} <button type="button" class="link" (click)="goTo(0)" aria-label="Edit dates">Edit</button></dd></div>
             <div><dt>Guests</dt><dd>{{ party.adults }} adult{{ +party.adults === 1 ? '' : 's' }}{{ +party.children ? ', ' + party.children + ' children' : '' }}</dd></div>
             <div><dt>Rooms</dt><dd>
               @for (r of selectedRooms(); track r.id; let last = $last) { {{ r.room_number }} ({{ r.room_type_name }}){{ last ? '' : ', ' }} }
-              <button type="button" class="link" (click)="goTo(1)">Edit</button>
+              <button type="button" class="link" (click)="goTo(1)" aria-label="Edit rooms">Edit</button>
             </dd></div>
-            <div><dt>Guest</dt><dd>{{ guestName() }} <button type="button" class="link" (click)="goTo(2)">Edit</button></dd></div>
+            <div><dt>Guest</dt><dd>{{ guestName() }} <button type="button" class="link" (click)="goTo(2)" aria-label="Edit guest">Edit</button></dd></div>
             @if (party.notes.trim()) {
               <div><dt>Notes</dt><dd>{{ party.notes }}</dd></div>
             }

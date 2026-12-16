@@ -23,7 +23,7 @@
 
 h2 {
   margin: 0;
-  font-size: var(--text-lg);
+  font: var(--type-section);
 }
 
 .muted,
@@ -68,7 +68,8 @@ h2 {
 }
 
 .total strong {
-  font-size: var(--text-lg);
+  font: var(--type-section);
+  font-variant-numeric: tabular-nums;
 }
 
 .warn {

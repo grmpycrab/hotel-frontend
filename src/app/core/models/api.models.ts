@@ -150,6 +150,11 @@ export interface DashboardData {
   /** stays touching today .. 7 days ahead */
   stays?: Stay[];
   revenue?: { days: { day: string; net: string }[]; payments_today: number };
+  /** finance roles: this week (Monday on) and balances still owed */
+  money?: {
+    week: { from: string; received: string; refunded: string; net: string; payments: number };
+    outstanding: { bookings: number; amount: string };
+  };
   activity: DashboardActivity[];
 }
 
@@ -269,6 +274,10 @@ export interface Hotel extends HotelListing {
   code: string;
   /** staff "forgot password" requests waiting for an admin (list endpoint only) */
   pending_resets?: number;
+  /** feature flags switched on (list endpoint only) */
+  active_features?: number;
+  /** the public page is published (list endpoint only) */
+  is_public?: boolean;
   address: string | null;
   status: HotelStatus;
 }

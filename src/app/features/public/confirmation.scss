@@ -9,7 +9,7 @@ p {
 }
 
 h1 {
-  font-size: var(--text-xl);
+  font: var(--type-public-section);
   outline: none;
 }
 
@@ -71,7 +71,7 @@ h2 {
 }
 
 .ref strong {
-  font-size: var(--text-xl);
+  font: var(--type-page-title);
   letter-spacing: 0.08em;
   font-variant-numeric: tabular-nums;
 }
@@ -118,7 +118,8 @@ h2 {
 }
 
 .rooms .total strong {
-  font-size: var(--text-lg);
+  font: var(--type-section);
+  font-variant-numeric: tabular-nums;
 }
 
 .pay {

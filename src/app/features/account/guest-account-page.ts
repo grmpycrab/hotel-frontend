@@ -71,7 +71,7 @@ import { Button, Control, Dialogs, ErrorState, Field, PageHeader, Skeleton, Toas
           <app-field label="Current password" [error]="errors()['current_password']">
             <input appControl name="current_password" type="password" autocomplete="current-password" required [(ngModel)]="emailForm.password" />
           </app-field>
-          <button appButton type="submit" [loading]="busy() === 'email'">Change email</button>
+          <button appButton variant="secondary" type="submit" [loading]="busy() === 'email'">Change email</button>
         </form>
       </section>
 

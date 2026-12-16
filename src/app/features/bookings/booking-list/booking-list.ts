@@ -1,6 +1,6 @@
 import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import { facts, plural } from '../../../core/utils/plural';
-import { Component, computed, inject, input, OnInit, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, OnInit, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { combineLatest, Observable, of } from 'rxjs';
@@ -11,6 +11,7 @@ import { AuthService } from '../../../core/services/auth.service';
 import { BookingAction, BookingCounts, BookingQuery, BookingsService } from '../../../core/services/bookings.service';
 import { RoomsService } from '../../../core/services/rooms.service';
 import { TenantService } from '../../../core/services/tenant.service';
+import { ReviewsService } from '../../../core/services/reviews.service';
 import { addDaysIso, daysBetween } from '../../../core/utils/dates';
 import { IconComponent } from '../../../shared/components/icon/icon.component';
 import { MoneyPipe } from '../../../shared/pipes/money.pipe';
@@ -90,6 +91,15 @@ export class BookingList implements OnInit {
   private readonly drawers = inject(DetailDrawers);
   private readonly toast = inject(ToastService);
   private readonly auth = inject(AuthService);
+  private readonly reviews = inject(ReviewsService);
+  private readonly tenantService = inject(TenantService);
+  /** guests: stays waiting for a review (0 hides the prompt) */
+  protected readonly toRate = signal(0);
+  // the hotel (and its reviews switch) may load after this page
+  private readonly loadToRate = effect(() => {
+    if (!this.isGuest || !this.tenantService.reviewsEnabled()) return;
+    untracked(() => this.reviews.pending().subscribe({ next: (list) => this.toRate.set(list.length), error: () => undefined }));
+  });
 
   protected readonly isGuest = this.auth.hasRole('guest');
   /** Mirrors the API rule: guest, front_desk and hotel_admin may book and cancel. */
