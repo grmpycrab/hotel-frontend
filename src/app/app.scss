@@ -298,6 +298,30 @@ nav {
   }
 }
 
+/* under 840px: a plain icon button like its neighbours (a grey box with
+   only an icon read as disabled); the full field from 840px */
+@media (max-width: 839px) {
+  .search-btn {
+    justify-content: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: inherit;
+    font-size: var(--text-lg);
+
+    &:hover {
+      background: var(--surface-muted);
+      color: inherit;
+    }
+
+    :is(.search-text, kbd) {
+      display: none;
+    }
+  }
+}
+
 .topbar-right {
   margin-left: auto;
   display: flex;
@@ -409,13 +433,8 @@ nav {
   }
 
   .back-btn span,
-  .user-name,
-  .search-btn :is(.search-text, kbd) {
+  .user-name {
     display: none;
-  }
-
-  .search-btn {
-    width: auto;
   }
 
   .content {

@@ -1,5 +1,7 @@
-import { Component, input } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { AuthService } from '../../core/services/auth.service';
+import { TenantService } from '../../core/services/tenant.service';
 
 export interface Crumb {
   label: string;
@@ -8,7 +10,10 @@ export interface Crumb {
 
 /**
  * Same header on every page: breadcrumb and title on the left, the page's
- * main action(s) projected on the right.
+ * main action(s) projected on the right. Every page has a subtitle: the
+ * subtitle input, or a projected <p subtitle> when it needs links.
+ * On phones (no sidebar to show it) the hotel name sits under the title,
+ * so staff always know which hotel they are in.
  *   <app-page-header title="Bookings" [crumbs]="[{ label: 'Front desk' }]">
  *     <a appButton routerLink="/bookings/new">New booking</a>
  *   </app-page-header>
@@ -30,7 +35,9 @@ export interface Crumb {
         </nav>
       }
       <h1>{{ title() }}</h1>
+      @if (hotelName()) { <p class="hotel">{{ hotelName() }}</p> }
       @if (subtitle()) { <p>{{ subtitle() }}</p> }
+      <ng-content select="[subtitle]" />
     </div>
     <div class="actions"><ng-content /></div>
   `,
@@ -48,7 +55,8 @@ export interface Crumb {
       font-size: var(--text-xl);
       font-weight: var(--weight-strong);
     }
-    p {
+    p,
+    :host ::ng-deep [subtitle] {
       margin: var(--space-1) 0 0;
       color: var(--text-secondary);
       font-size: var(--text-sm);
@@ -73,10 +81,27 @@ export interface Crumb {
       gap: var(--space-2);
     }
     .actions:empty { display: none; }
+    .hotel {
+      display: none;
+      margin: 0;
+      color: var(--text-muted);
+      font-size: var(--text-xs);
+      font-weight: var(--weight-strong);
+    }
+    @media (max-width: 767px) {
+      .hotel { display: block; }
+    }
   `,
 })
 export class PageHeader {
   readonly title = input.required<string>();
   readonly subtitle = input<string | null>(null);
   readonly crumbs = input<Crumb[]>([]);
+
+  private readonly tenant = inject(TenantService);
+  private readonly auth = inject(AuthService);
+  /** staff of one hotel (guests see the hotel elsewhere; super admin has none) */
+  protected readonly hotelName = computed(() =>
+    this.auth.hasRole('hotel_admin', 'front_desk', 'accounting') ? (this.tenant.hotel()?.name ?? null) : null,
+  );
 }

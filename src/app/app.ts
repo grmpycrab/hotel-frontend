@@ -65,6 +65,12 @@ export class App {
 
   protected readonly navLinks = computed(() => navFor(this.user()?.role, this.tenant.features()));
 
+  /** Back only on detail pages: anything that isn't a sidebar destination. */
+  protected readonly showBack = computed(() => {
+    const path = this.url().split(/[?#]/)[0];
+    return !this.navLinks().some((l) => l.path === path);
+  });
+
   /** Staff roles see the number of pending bookings from today on (same count as the dashboard). */
   private readonly showPending = computed(() => {
     const role = this.user()?.role;

@@ -55,7 +55,15 @@ const PER_PAGE = 10;
       <section class="panel list">
         <div class="filters">
           <app-filter-chips [chips]="replyChips()" [selected]="replied()" (selectedChange)="setReplied($event)" />
-          <app-filter-chips [chips]="ratingChips" [selected]="rating()" (selectedChange)="setRating($event)" aria-label="Filter by star rating" />
+          <app-filter-chips class="rating-chips" [chips]="ratingChips" [selected]="rating()" (selectedChange)="setRating($event)" aria-label="Filter by star rating" />
+          <!-- phones: one select instead of five star chips -->
+          <label class="rating-select">
+            <span class="visually-hidden">Rating</span>
+            <select [value]="rating().length ? rating()[0] : ''" (change)="setRating($any($event.target).value ? [$any($event.target).value] : [])">
+              <option value="">All ratings</option>
+              @for (c of ratingChips; track c.value) { <option [value]="c.value">{{ c.value }} stars</option> }
+            </select>
+          </label>
         </div>
 
         @if (loading()) {
@@ -131,6 +139,35 @@ const PER_PAGE = 10;
       justify-content: space-between;
       gap: var(--space-3);
       margin-bottom: var(--space-4);
+    }
+    .rating-select {
+      display: none;
+    }
+    .rating-select select {
+      padding: var(--space-1) var(--space-3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-control);
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      font-size: var(--text-sm);
+    }
+    @media (max-width: 767px) {
+      .filters {
+        flex-wrap: nowrap;
+        align-items: center;
+      }
+      .filters > app-filter-chips:first-child {
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+      .rating-chips {
+        display: none;
+      }
+      .rating-select {
+        display: block;
+        flex: none;
+      }
     }
     .reviews {
       display: grid;

@@ -48,9 +48,11 @@
         <button type="button" class="icon-btn" aria-label="Toggle navigation" (click)="toggleSidebar()">
           <app-icon name="menu" />
         </button>
-        <button type="button" class="back-btn" (click)="back()">
-          <app-icon name="back" /> <span>Back</span>
-        </button>
+        @if (showBack()) {
+          <button type="button" class="back-btn" (click)="back()">
+            <app-icon name="back" /> <span>Back</span>
+          </button>
+        }
         <button type="button" class="search-btn" aria-label="Search (Ctrl+K)" aria-keyshortcuts="Control+K Meta+K" (click)="openSearch()">
           <app-icon name="search" />
           <span class="search-text">Search…</span>

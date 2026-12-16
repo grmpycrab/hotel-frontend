@@ -27,6 +27,8 @@ export interface BookingQuery {
   arriving?: string;
   departing?: string;
   in_house?: string;
+  /** check-in before that day, check-out after, not checked in yet */
+  overdue?: string;
   /** upcoming: open bookings, soonest check-in first; past: checked out, cancelled, no-show */
   when?: 'upcoming' | 'past';
   page?: number;
@@ -61,6 +63,8 @@ export interface BookingCounts {
   in_house: number;
   departing: number;
   pending: number;
+  /** should have arrived before today, not checked in yet */
+  overdue: number;
 }
 
 export type BookingAction = 'cancel' | 'confirm' | 'check-in' | 'check-out' | 'no-show';

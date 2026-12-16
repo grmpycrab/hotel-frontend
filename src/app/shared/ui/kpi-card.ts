@@ -1,4 +1,4 @@
-import { DecimalPipe, NgTemplateOutlet } from '@angular/common';
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
@@ -6,12 +6,10 @@ import { IconComponent, IconName } from '../components/icon/icon.component';
 import { CountUpDirective } from '../directives/count-up.directive';
 
 export interface KpiTrend {
-  /** change in percent, e.g. 6 or -3.5 (or in points when unit is 'pts') */
+  /** direction and size of the change: only its sign is shown (arrow, colour) */
   percent: number;
-  /** '%' (default) for a relative change; 'pts' for a change of a percentage, e.g. occupancy */
-  unit?: '%' | 'pts';
-  /** "vs last week" */
-  caption: string;
+  /** the change in plain words, e.g. "Up from 3% on recent nights" */
+  text: string;
   /** whether a rise is good (green) or bad (red); default: rise is good */
   riseIsGood?: boolean;
 }
@@ -23,10 +21,10 @@ export interface KpiTrend {
  */
 @Component({
   selector: 'app-kpi-card',
-  imports: [DecimalPipe, NgTemplateOutlet, RouterLink, IconComponent, CountUpDirective],
+  imports: [NgTemplateOutlet, RouterLink, IconComponent, CountUpDirective],
   template: `
     @if (link()) {
-      <a class="card" [routerLink]="link()" [class.alert]="alert()" [attr.data-tone]="tone()"><ng-container *ngTemplateOutlet="body" /></a>
+      <a class="card" [routerLink]="link()" [queryParams]="linkParams()" [class.alert]="alert()" [attr.data-tone]="tone()"><ng-container *ngTemplateOutlet="body" /></a>
     } @else {
       <div class="card" [class.alert]="alert()" [attr.data-tone]="tone()"><ng-container *ngTemplateOutlet="body" /></div>
     }
@@ -46,7 +44,7 @@ export interface KpiTrend {
       @if (trend(); as t) {
         <span class="trend" [class.good]="trendGood()" [class.bad]="!trendGood() && t.percent !== 0">
           <span aria-hidden="true">{{ t.percent > 0 ? '▲' : t.percent < 0 ? '▼' : '•' }}</span>
-          {{ (t.percent < 0 ? -t.percent : t.percent) | number: '1.0-1' }}{{ t.unit === 'pts' ? ' pts' : '%' }} {{ t.caption }}
+          {{ t.text }}
         </span>
       }
       @if (detail()) { <span class="detail">{{ detail() }}</span> }
@@ -67,6 +65,8 @@ export class KpiCard {
   readonly detail = input<string | null>(null);
   readonly icon = input<IconName | null>(null);
   readonly link = input<string | null>(null);
+  /** query params for the link, e.g. { chip: 'pending' } */
+  readonly linkParams = input<Record<string, string> | null>(null);
   /** highlights the card in the warning colour (something needs the user) */
   readonly alert = input(false);
   /** 'rating': the icon is the gold rating star */
