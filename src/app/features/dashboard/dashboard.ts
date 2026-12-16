@@ -13,7 +13,8 @@ import { TenantService } from '../../core/services/tenant.service';
 import { localStamp, relativeStamp } from '../../core/utils/dates';
 import { IconComponent, IconName } from '../../shared/components/icon/icon.component';
 import { RecordPaymentPicker } from '../payments/record-payment-picker';
-import { Avatar, Button, Dialogs, EmptyState, ErrorState, Fab, KpiCard, PreviewLock, KpiTrend, LiveDot, Skeleton, StatusPill, statusLabel } from '../../shared/ui';
+import { Avatar, Button, Dialogs, EmptyState, ErrorState, Fab, KpiCard, PageHeader, PreviewLock, KpiTrend, LiveDot, Skeleton, StarDisplay, StatusPill, statusLabel } from '../../shared/ui';
+import { displayName } from '../../shared/pipes/display-name.pipe';
 import { BookingTimeline } from '../bookings/booking-timeline/booking-timeline';
 import { DetailDrawers, DetailLink } from '../details/detail-link';
 import { ReviewPrompt } from '../reviews/review-prompt';
@@ -28,12 +29,21 @@ interface Kpi {
   detail: string;
   icon: IconName;
   link: string;
+  /** e.g. { chip: 'pending' }: open the list already filtered */
+  linkParams?: Record<string, string>;
   progress?: number;
   sparkline?: number[];
   trend?: KpiTrend | null;
   /** highlighted: something needs the user */
   alert?: boolean;
-  tone?: 'rating';
+}
+
+/** One task group on the Needs action card. */
+interface Task {
+  count: number;
+  text: string;
+  link: string;
+  params?: Record<string, string>;
 }
 
 interface Activity {
@@ -63,7 +73,9 @@ const POLL_MS = 30_000;
   selector: 'app-dashboard',
   imports: [
     Fab,
+    PageHeader,
     PreviewLock,
+    StarDisplay,
     DatePipe,
     NgTemplateOutlet,
     RouterLink,
@@ -104,7 +116,16 @@ export class Dashboard implements OnInit {
   /** the hotel's date, not the browser's */
   protected readonly today = this.tenant.today();
   protected readonly greeting = greetingFor(new Date().getHours());
-  protected readonly firstName = computed(() => (this.user()?.name ?? '').split(' ')[0]);
+  /**
+   * The signed-in person's first name. Shared role logins are often named
+   * after the hotel ("Seaside Admin" at Seaside Grand): greet those without
+   * a name rather than as "Seaside".
+   */
+  protected readonly firstName = computed(() => {
+    const first = displayName(this.user()?.name ?? '').split(' ')[0];
+    const hotelWord = (this.tenant.hotel()?.name ?? '').split(' ')[0].toLowerCase();
+    return first && first.toLowerCase() !== hotelWord ? first : '';
+  });
   protected readonly aheadDays = AHEAD_DAYS;
   protected readonly plain = (n: number) => String(Math.round(n));
 
@@ -187,7 +208,7 @@ export class Dashboard implements OnInit {
           format: (n) => `${Math.round(n)}%`,
           detail: `${occ.booked} of ${c?.sellable_rooms ?? 0} rooms`,
           sparkline: history,
-          trend: pointsAgainstAverage(history, 'vs previous 6 nights'),
+          trend: occupancyTrend(history),
           icon: 'bed',
           link: '/rooms',
         },
@@ -198,6 +219,7 @@ export class Dashboard implements OnInit {
           progress: arrivalsTotal ? arrivedToday / arrivalsTotal : 0,
           icon: 'arrowIn',
           link: '/bookings',
+          linkParams: { chip: 'arriving' },
         },
       );
     }
@@ -210,7 +232,7 @@ export class Dashboard implements OnInit {
         format: (v) => this.money(v),
         detail: `${n} payment${n === 1 ? '' : 's'} today`,
         sparkline: history,
-        trend: trendAgainstAverage(history, 'vs previous 6 days'),
+        trend: revenueTrend(history, (v) => this.money(v)),
         icon: 'wallet',
         link: '/payments',
       });
@@ -225,52 +247,56 @@ export class Dashboard implements OnInit {
         progress: total ? departed / total : 0,
         icon: 'arrowOut',
         link: '/bookings',
+        linkParams: { chip: 'departing' },
       });
     }
     if (this.isStaff) {
-      const overdue = this.overdue();
-      const replies = this.awaitingReply();
-      const bookingTasks = this.pendingTotal() + overdue;
-      const parts = [`${this.pendingTotal()} to confirm`, `${overdue} overdue arrival${overdue === 1 ? '' : 's'}`];
-      if (replies) parts.push(`${replies} review${replies === 1 ? '' : 's'} awaiting reply`);
+      const tasks = this.tasks();
+      const first = tasks[0];
       kpis.push({
         label: 'Needs action',
         value: this.needsAction(),
-        detail: this.needsAction() ? parts.join(' · ') : 'All caught up',
+        // zero parts left out: "4 to confirm", not "4 to confirm · 0 overdue arrivals"
+        detail: tasks.length ? tasks.map((t) => t.text).join(' · ') : 'All caught up',
         icon: 'clock',
-        // only reviews left: go straight to them
-        link: !bookingTasks && replies ? '/reviews' : '/bookings',
-        alert: this.needsAction() > 0,
+        // the first task's list, already filtered
+        link: first?.link ?? '/bookings',
+        linkParams: first?.params,
+        alert: tasks.length > 0,
       });
-      const rating = this.rating();
-      if (rating) {
-        kpis.push({
-          label: 'Guest rating',
-          value: rating.avg ?? 0,
-          format: (n) => (rating.count ? n.toFixed(1) + ' / 5' : '—'),
-          detail: rating.count ? `from ${rating.count} review${rating.count === 1 ? '' : 's'}` : 'No reviews yet',
-          icon: 'star',
-          tone: 'rating',
-          link: '/reviews',
-        });
-      }
     }
     return kpis;
   });
 
-  /** One compact line next to the greeting. */
+  /** What needs staff, in order, only the parts that aren't zero. */
+  protected readonly tasks = computed<Task[]>(() => {
+    const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+    const tasks: Task[] = [
+      { count: this.pendingTotal(), text: `${this.pendingTotal()} to confirm`, link: '/bookings', params: { chip: 'pending' } },
+      { count: this.overdue(), text: plural(this.overdue(), 'overdue arrival', 'overdue arrivals'), link: '/bookings', params: { chip: 'overdue' } },
+      { count: this.awaitingReply(), text: plural(this.awaitingReply(), 'review awaiting reply', 'reviews awaiting reply'), link: '/reviews' },
+    ];
+    return tasks.filter((t) => t.count > 0);
+  });
+
+  /** Guest rating, as one compact row under the KPI cards (staff, reviews on). */
+  protected readonly guestRating = this.rating.asReadonly();
+
+  /** The subtitle under the greeting (staff: plus the tasks link, in the template). */
   protected readonly summary = computed(() => {
     if (this.loading()) return '';
-    if (this.isStaff) {
-      const n = this.needsAction();
-      return `${this.occupancy().percent}% occupied tonight · ${n ? `${n} task${n === 1 ? '' : 's'} need${n === 1 ? 's' : ''} you` : 'nothing needs you'}`;
-    }
+    if (this.isStaff) return `${this.occupancy().percent}% occupied tonight`;
     if (this.isGuest) {
       const n = this.upcoming().length;
-      return n ? `${n} upcoming stay${n === 1 ? '' : 's'}` : 'no upcoming stays';
+      return n ? `${n} upcoming stay${n === 1 ? '' : 's'}` : 'No upcoming stays';
     }
     const n = this.paymentsToday();
     return `${n} payment${n === 1 ? '' : 's'} today`;
+  });
+  /** "4 tasks need you": opens the first task's filtered list */
+  protected readonly tasksText = computed(() => {
+    const n = this.needsAction();
+    return n ? `${n} task${n === 1 ? '' : 's'} need${n === 1 ? 's' : ''} you` : 'Nothing needs you';
   });
 
   /** Recent check-ins, status changes, new bookings and payments, newest first (picked in SQL). */
@@ -412,20 +438,28 @@ const MIN_BASELINE_DAYS = 3;
  * baseline is too thin (fewer than MIN_BASELINE_DAYS days with any value):
  * one small day would otherwise turn into "+7,100%".
  */
-function trendAgainstAverage(values: number[], caption: string): KpiTrend | null {
+/** Today's revenue against the average of the days before, in words: "Up from ₱12,000 a day". */
+function revenueTrend(values: number[], money: (n: number) => string): KpiTrend | null {
   const before = values.slice(0, -1);
   if (before.filter((v) => v !== 0).length < MIN_BASELINE_DAYS) return null;
   const avg = before.reduce((s, v) => s + v, 0) / before.length;
   if (avg <= 0) return null;
-  return { percent: Math.round(((values[values.length - 1] - avg) / avg) * 100), caption };
+  const percent = Math.round(((values[values.length - 1] - avg) / avg) * 100);
+  return { percent, text: inWords(percent, `${money(Math.round(avg))} a day`) };
 }
 
-/** Occupancy is already a percentage: compare in percentage points, not percent of percent. */
-function pointsAgainstAverage(values: number[], caption: string): KpiTrend | null {
+/** Tonight's occupancy against the nights before, in words: "Up from 3% on recent nights". */
+function occupancyTrend(values: number[]): KpiTrend | null {
   const before = values.slice(0, -1);
   if (!before.length) return null;
-  const avg = before.reduce((s, v) => s + v, 0) / before.length;
-  return { percent: Math.round(values[values.length - 1] - avg), unit: 'pts', caption };
+  const avg = Math.round(before.reduce((s, v) => s + v, 0) / before.length);
+  const percent = values[values.length - 1] - avg;
+  return { percent, text: inWords(percent, `${avg}% on recent nights`) };
+}
+
+function inWords(change: number, usual: string): string {
+  if (change === 0) return `Same as usual (${usual})`;
+  return `${change > 0 ? 'Up' : 'Down'} from ${usual}`;
 }
 
 function greetingFor(hour: number): string {

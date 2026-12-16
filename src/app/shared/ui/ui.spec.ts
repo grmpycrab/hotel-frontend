@@ -174,14 +174,14 @@ describe('KpiCard', () => {
   @Component({
     imports: [KpiCard],
     template: `<app-kpi-card label="Occupancy" [value]="78" detail="39 of 50 rooms" [progress]="0.78"
-                 [trend]="{ percent: -6, caption: 'vs last week' }" [sparkline]="[3, 5, 4, 8]" link="/rooms" [alert]="true" />`,
+                 [trend]="{ percent: -6, text: 'Down from 9% last week' }" [sparkline]="[3, 5, 4, 8]" link="/rooms" [alert]="true" />`,
   })
   class Host {}
 
   it('shows the value with context', () => {
     const f = render(Host);
     expect($(f, 'a.card.alert')).not.toBeNull();
-    expect($(f, '.trend').textContent).toContain('6% vs last week');
+    expect($(f, '.trend').textContent).toContain('Down from 9% last week');
     expect($(f, '.trend').classList).toContain('bad');
     expect($(f, '[role=progressbar]').getAttribute('aria-valuenow')).toBe('78');
     expect($(f, '.spark path')).not.toBeNull();

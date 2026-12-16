@@ -4,6 +4,12 @@
   align-items: center;
   gap: var(--space-3);
   margin-bottom: var(--space-4);
+
+  /* chips get their own row; search and the List/Calendar toggle share the next */
+  app-filter-chips {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
 }
 
 .search {

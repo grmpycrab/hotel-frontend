@@ -59,7 +59,9 @@ describe('BookingList', () => {
     await fixture.whenStable();
     const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
     expect(text).toContain('Ana Guest');
-    expect(text).toContain('101, 201');
+    // several rooms: one line, every number in the tooltip
+    expect(text).toContain('2 rooms');
+    expect((fixture.nativeElement as HTMLElement).querySelector('[title="101, 201"]')).not.toBeNull();
   });
 
   it('shows the API error message when loading fails', async () => {

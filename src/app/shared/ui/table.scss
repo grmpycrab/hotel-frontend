@@ -141,6 +141,13 @@ tbody tr:is(:hover, :focus-within) .row-actions {
     margin-right: auto;
   }
 
+  /* phones: "Page 1 of 104 · 2075 total" on its own line, both buttons below */
+  @container (max-width: 420px) {
+    span {
+      flex: 1 1 100%;
+    }
+  }
+
   button {
     min-height: 2rem;
     padding: var(--space-1) var(--space-3);

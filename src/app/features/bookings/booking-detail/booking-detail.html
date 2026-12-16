@@ -1,5 +1,5 @@
 @if (!embedded()) {
-  <app-page-header [title]="'Booking #' + id()" [crumbs]="[{ label: 'Bookings', link: '/bookings' }]" />
+  <app-page-header [title]="'Booking #' + id()" subtitle="Stay, guest, payments and history" [crumbs]="[{ label: 'Bookings', link: '/bookings' }]" />
 }
 
 @if (loading()) {
@@ -95,7 +95,7 @@
               <li>
                 <span>
                   <strong>{{ item.type === 'refund' ? 'Refund' : item.type === 'full' ? 'Full payment' : 'Deposit' }}</strong>
-                  <span class="muted">· {{ item.method.replace('_', ' ') }}@if (item.reference_no) { · {{ item.reference_no }}}</span>
+                  <span class="muted">&nbsp;· {{ item.method.replace('_', ' ') }}@if (item.reference_no) { · {{ item.reference_no }}}</span>
                   <span class="muted when">{{ item.paid_at | date: 'MMM d, y, h:mm a' }}</span>
                 </span>
                 <span [class.refund]="item.type === 'refund'">{{ item.type === 'refund' ? '−' : '' }}{{ item.amount | money }}</span>

@@ -1,5 +1,5 @@
 import { DatePipe, NgTemplateOutlet } from '@angular/common';
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, input, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { combineLatest, Observable, of } from 'rxjs';
@@ -39,7 +39,8 @@ import { DetailDrawers } from '../../details/detail-link';
 import { ActionButton, BookingActions } from '../booking-actions';
 import { BookingTimeline } from '../booking-timeline/booking-timeline';
 
-type Chip = 'today' | 'arriving' | 'in_house' | 'departing' | 'pending';
+type Chip = 'today' | 'arriving' | 'in_house' | 'departing' | 'pending' | 'overdue';
+const CHIPS: readonly Chip[] = ['today', 'arriving', 'in_house', 'departing', 'pending', 'overdue'];
 
 const PAGE_SIZE = 20;
 const CALENDAR_DAYS = 14;
@@ -97,6 +98,8 @@ export class BookingList implements OnInit {
   /** the calendar needs the room list, which only staff can read */
   protected readonly canSeeCalendar = this.auth.hasRole('front_desk', 'hotel_admin');
   protected readonly today = inject(TenantService).today();
+  /** ?chip=pending (dashboard links) opens the list with that filter on */
+  readonly chipParam = input<string | undefined>(undefined, { alias: 'chip' });
 
   /** chip counts from GET bookings/counts (null until loaded) */
   protected readonly counts = signal<BookingCounts | null>(null);
@@ -105,7 +108,15 @@ export class BookingList implements OnInit {
     const chip = (value: keyof BookingCounts, label: string): FilterChip => ({ value, label, count: c?.[value] });
     return this.isGuest
       ? [chip('pending', 'Pending')]
-      : [chip('today', 'Today'), chip('arriving', 'Arriving'), chip('in_house', 'In-house'), chip('departing', 'Departing'), chip('pending', 'Pending')];
+      : [
+          chip('today', 'Today'),
+          chip('arriving', 'Arriving'),
+          chip('in_house', 'In-house'),
+          chip('departing', 'Departing'),
+          chip('pending', 'Pending'),
+          // only while there is something overdue (or it is the filter in use)
+          ...(c?.overdue || this.chip() === 'overdue' ? [chip('overdue', 'Overdue')] : []),
+        ];
   });
 
   protected readonly columns: TableColumn<Booking>[] = [
@@ -164,6 +175,8 @@ export class BookingList implements OnInit {
   );
 
   ngOnInit(): void {
+    const chip = this.chipParam() as Chip | undefined;
+    if (chip && CHIPS.includes(chip) && !(this.isGuest && chip !== 'pending')) this.selected.set([chip]);
     this.load();
   }
 
@@ -223,6 +236,7 @@ export class BookingList implements OnInit {
     if (chip === 'departing') query.departing = this.today;
     if (chip === 'pending') query.status = 'pending';
     if (chip === 'in_house') query.status = 'checked_in';
+    if (chip === 'overdue') query.overdue = this.today;
     const past = chip
       ? of(null)
       : this.bookingsService.list({ when: 'past', page: this.pastPage(), per_page: PAGE_SIZE });
@@ -312,6 +326,8 @@ export class BookingList implements OnInit {
         return 'No more check-outs today.';
       case 'pending':
         return 'Nothing is waiting for confirmation.';
+      case 'overdue':
+        return 'No overdue arrivals.';
       default:
         return this.isGuest ? 'Your stays will show up here.' : 'New reservations will show up here.';
     }

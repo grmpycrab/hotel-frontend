@@ -1,8 +1,17 @@
-<header class="greet">
-  <p>
-    <strong>{{ greeting }}@if (firstName()) {, {{ firstName() }}}</strong>
-    @if (summary()) { <span class="muted"> · {{ summary() }}</span> }
-  </p>
+<app-page-header [title]="greeting + (firstName() ? ', ' + firstName() : '')">
+  @if (summary()) {
+    <p subtitle>
+      {{ summary() }}
+      @if (isStaff) {
+        ·
+        @if (tasks()[0]; as t) {
+          <a [routerLink]="t.link" [queryParams]="t.params ?? null">{{ tasksText() }}</a>
+        } @else {
+          {{ tasksText() }}
+        }
+      }
+    </p>
+  }
   @if (isStaff) {
     <a appButton appPreviewLock class="fab-twin" routerLink="/bookings/new"><app-icon name="plus" /> New booking</a>
   } @else if (isAccounting) {
@@ -10,7 +19,7 @@
   } @else if (isGuest) {
     <a appButton routerLink="/bookings/new"><app-icon name="plus" /> Book a stay</a>
   }
-</header>
+</app-page-header>
 
 @if (error() && !loading()) {
   <app-error-state title="Couldn't load the dashboard" [error]="error()" (retry)="load()" />
@@ -29,14 +38,22 @@
             [detail]="k.detail"
             [icon]="k.icon"
             [link]="k.link"
+            [linkParams]="k.linkParams ?? null"
             [alert]="!!k.alert"
-            [tone]="k.tone ?? 'default'"
             [trend]="k.trend ?? null"
             [sparkline]="k.sparkline ?? null"
             [progress]="k.progress ?? null"
           />
         }
       </div>
+      @if (isStaff && guestRating(); as r) {
+        <!-- a compact row, not a fifth card alone on the last grid row -->
+        <a class="rating-row rise" routerLink="/reviews" style="--i: 4">
+          <span class="label">Guest rating</span>
+          <app-star-display [average]="r.avg" [count]="r.count" />
+          <app-icon class="chevron" name="chevronRight" />
+        </a>
+      }
     }
   }
 

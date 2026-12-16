@@ -1,4 +1,4 @@
-<app-page-header [title]="isGuest ? 'My bookings' : 'Bookings'">
+<app-page-header [title]="isGuest ? 'My bookings' : 'Bookings'" [subtitle]="isGuest ? 'Your stays, upcoming and past' : 'Reservations, arrivals and departures'">
   @if (canBook) {
     <a appButton appPreviewLock class="fab-twin" routerLink="/bookings/new"><app-icon name="plus" /> New booking</a>
   }
@@ -118,6 +118,10 @@
     <ng-template appCell="stay" let-b>
       <span class="nowrap">{{ b.check_in | date: 'MMM d' }} – {{ b.check_out | date: 'MMM d, y' }}</span>
       <span class="muted nowrap nights">&nbsp;· {{ nights(b) }} night{{ nights(b) === 1 ? '' : 's' }}</span>
+    </ng-template>
+    <ng-template appCell="rooms" let-b>
+      <!-- one line: "101" or "2 rooms", every number in the tooltip -->
+      <span class="nowrap" [title]="roomNumbers(b)" [attr.aria-label]="b.rooms.length > 1 ? 'Rooms ' + roomNumbers(b) : null">{{ roomsShort(b) }}</span>
     </ng-template>
     <ng-template appCell="status" let-b><app-status-pill [status]="b.status" /></ng-template>
     <ng-template appCell="total" let-b>

@@ -1,5 +1,5 @@
 <div class="page">
-  <app-page-header title="New booking" [crumbs]="[{ label: 'Bookings', link: '/bookings' }]" />
+  <app-page-header title="New booking" subtitle="Dates, rooms, guest, then confirm" [crumbs]="[{ label: 'Bookings', link: '/bookings' }]" />
 
   <ol class="stepper" aria-label="Booking steps">
     @for (s of steps(); track s.id; let i = $index) {

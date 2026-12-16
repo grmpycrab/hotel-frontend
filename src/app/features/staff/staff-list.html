@@ -1,4 +1,4 @@
-<app-page-header title="Staff" [crumbs]="hotelId() ? [{ label: 'Hotels', link: '/admin/hotels' }] : []">
+<app-page-header title="Staff" subtitle="Who can sign in, and what each role may do" [crumbs]="hotelId() ? [{ label: 'Hotels', link: '/admin/hotels' }] : []">
   <button appButton appPreviewLock type="button" (click)="openForm(null)"><app-icon name="plus" /> Add staff member</button>
 </app-page-header>
 

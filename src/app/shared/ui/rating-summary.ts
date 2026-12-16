@@ -1,7 +1,7 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, input, signal } from '@angular/core';
 
 import { RatingSummary as Summary, ReviewCategory } from '../../core/models/api.models';
-import { StarDisplay } from './star-rating';
+import { StarDisplay, Stars } from './star-rating';
 
 export const CATEGORY_LABEL: Record<ReviewCategory, string> = {
   cleanliness: 'Cleanliness',
@@ -13,16 +13,25 @@ export const CATEGORY_LABEL: Record<ReviewCategory, string> = {
 /** Big average, count, 5→1 distribution bars and the four category averages. */
 @Component({
   selector: 'app-rating-summary',
-  imports: [StarDisplay],
+  imports: [StarDisplay, Stars],
   template: `
     @let s = summary();
-    <div class="summary">
+    <div class="summary" [class.open]="open()">
+      <!-- the average once: big number, stars, count (no second "★ 3.0") -->
       <div class="headline">
         @if (s.rating_count > 0) {
-          <p class="big">{{ average() }}</p>
-          <p class="out-of">out of 5</p>
+          <p class="big">{{ average() }}<span class="out-of"> / 5</span></p>
+          <p class="meta">
+            <app-stars [value]="+average()" />
+            <span>{{ s.rating_count }} review{{ s.rating_count === 1 ? '' : 's' }}</span>
+          </p>
+          <!-- phones: the bars fold away behind this -->
+          <button type="button" class="toggle" [attr.aria-expanded]="open()" (click)="open.set(!open())">
+            {{ open() ? 'Hide breakdown' : 'Show breakdown' }}
+          </button>
+        } @else {
+          <app-star-display [average]="s.rating_avg" [count]="s.rating_count" />
         }
-        <app-star-display [average]="s.rating_avg" [count]="s.rating_count" />
       </div>
 
       @if (s.rating_count > 0) {
@@ -55,9 +64,38 @@ export const CATEGORY_LABEL: Record<ReviewCategory, string> = {
       gap: var(--space-5);
       align-items: start;
     }
+    .toggle {
+      display: none;
+      padding: 0;
+      border: none;
+      background: none;
+      color: var(--primary-text);
+      font: inherit;
+      font-size: var(--text-sm);
+      font-weight: var(--weight-strong);
+      cursor: pointer;
+    }
     @container (max-width: 640px) {
       .summary {
         grid-template-columns: 1fr;
+        gap: var(--space-4);
+      }
+      /* compact: average and count on one row; bars behind "Show breakdown" */
+      .headline {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-1) var(--space-3);
+      }
+      .big {
+        font-size: var(--text-xl);
+      }
+      .toggle {
+        display: inline;
+        margin-left: auto;
+      }
+      .summary:not(.open) .bars {
+        display: none;
       }
     }
     :host {
@@ -74,8 +112,16 @@ export const CATEGORY_LABEL: Record<ReviewCategory, string> = {
     }
     .out-of {
       color: var(--text-secondary);
+      font-size: var(--text-md);
+      font-weight: 400;
+    }
+    .meta {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      margin-top: var(--space-2) !important;
+      color: var(--text-secondary);
       font-size: var(--text-sm);
-      margin-bottom: var(--space-2) !important;
     }
     .bars {
       display: grid;
@@ -129,6 +175,8 @@ export const CATEGORY_LABEL: Record<ReviewCategory, string> = {
 })
 export class RatingSummary {
   readonly summary = input.required<Summary>();
+  /** phones: breakdown bars shown */
+  protected readonly open = signal(false);
 
   protected readonly average = computed(() => Number(this.summary().rating_avg ?? 0).toFixed(1));
 
