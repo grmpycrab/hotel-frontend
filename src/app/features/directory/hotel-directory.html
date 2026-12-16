@@ -26,7 +26,12 @@
             <h3>{{ hotel.name }}</h3>
             <p>{{ hotel.city }}@if (hotel.city && hotel.country) {, }{{ hotel.country }} · {{ hotel.currency }}</p>
           </div>
-          <a class="visit" [href]="siteUrl(hotel)" (click)="visit($event, hotel)">View rooms<span class="visually-hidden"> at {{ hotel.name }}</span></a>
+          @if (siteUrl(hotel).startsWith('/')) {
+            <!-- same app (development /h/...): no page reload -->
+            <a class="visit" [routerLink]="siteUrl(hotel)">View rooms<span class="visually-hidden"> at {{ hotel.name }}</span></a>
+          } @else {
+            <a class="visit" [href]="siteUrl(hotel)" (click)="visit($event, hotel)">View rooms<span class="visually-hidden"> at {{ hotel.name }}</span></a>
+          }
         </li>
       } @empty {
         <li class="empty">No hotels match your search.</li>

@@ -1,5 +1,5 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
-import { forkJoin } from 'rxjs';
+import { combineLatest } from 'rxjs';
 
 import { Room, RoomType } from '../../../core/models/api.models';
 import { RoomsService } from '../../../core/services/rooms.service';
@@ -43,7 +43,7 @@ export class RoomTypes implements OnInit {
   protected load(): void {
     this.loading.set(true);
     this.error.set(null);
-    forkJoin({ types: this.rooms.roomTypes(), rooms: this.rooms.rooms() }).subscribe({
+    combineLatest({ types: this.rooms.roomTypes(), rooms: this.rooms.rooms() }).subscribe({
       next: ({ types, rooms }) => {
         this.types.set(sortTypes(types));
         this.roomList.set(rooms);

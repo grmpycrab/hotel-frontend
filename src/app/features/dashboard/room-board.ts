@@ -1,6 +1,6 @@
 import { Component, computed, input, output } from '@angular/core';
 
-import { Booking, Room } from '../../core/models/api.models';
+import { Room, Stay } from '../../core/models/api.models';
 import { IconComponent, IconName } from '../../shared/components/icon/icon.component';
 
 export type RoomState = 'occupied' | 'departing' | 'arriving' | 'available' | 'blocked';
@@ -8,7 +8,7 @@ export type RoomState = 'occupied' | 'departing' | 'arriving' | 'available' | 'b
 export interface RoomTile {
   room: Room;
   state: RoomState;
-  booking: Booking | null;
+  booking: Stay | null;
   /** tooltip / accessible description */
   label: string;
 }
@@ -62,7 +62,7 @@ const ICON = Object.fromEntries(LEGEND.map((l) => [l.state, l.icon])) as Record<
 export class RoomBoard {
   readonly rooms = input.required<Room[]>();
   /** active bookings whose stay touches today */
-  readonly bookings = input.required<Booking[]>();
+  readonly bookings = input.required<Stay[]>();
   readonly today = input.required<string>();
 
   readonly open = output<RoomTile>();
@@ -72,7 +72,7 @@ export class RoomBoard {
 
   protected readonly tiles = computed<RoomTile[]>(() => {
     const today = this.today();
-    const byRoom = new Map<number, Booking[]>();
+    const byRoom = new Map<number, Stay[]>();
     for (const b of this.bookings()) {
       for (const r of b.rooms) byRoom.set(r.room_id, [...(byRoom.get(r.room_id) ?? []), b]);
     }
@@ -86,7 +86,7 @@ export class RoomBoard {
         const blocked = room.status !== 'available';
 
         let state: RoomState = 'available';
-        let booking: Booking | null = null;
+        let booking: Stay | null = null;
         if (inHouse) {
           state = inHouse.check_out === today ? 'departing' : 'occupied';
           booking = inHouse;

@@ -108,7 +108,8 @@ export interface Booking {
   children: number;
   status: BookingStatus;
   total_price: string;
-  notes: string | null;
+  /** detail response only (GET bookings/{id}); list rows leave it out */
+  notes?: string | null;
   created_at: string;
   updated_at: string;
   /** present on list responses */
@@ -116,6 +117,45 @@ export interface Booking {
   guest_email?: string;
   rooms: BookingRoom[];
 }
+
+/**
+ * The few booking fields the room board, the timeline and the room drawer
+ * draw. A full Booking is one too; slim endpoints (dashboard, calendar)
+ * return only these.
+ */
+export interface Stay {
+  id: number;
+  check_in: string;
+  check_out: string;
+  status: BookingStatus;
+  guest_name?: string;
+  rooms: Pick<BookingRoom, 'room_id' | 'room_number'>[];
+}
+
+/** GET /dashboard: counts and totals computed in SQL. Parts depend on the role. */
+export interface DashboardData {
+  today: string;
+  counts?: {
+    arrivals_pending: number;
+    arrivals_done: number;
+    departures_pending: number;
+    departures_done: number;
+    overdue: number;
+    pending_total: number;
+    sellable_rooms: number;
+  };
+  /** booked rooms per night, oldest first, ending tonight */
+  occupancy?: { night: string; booked: number }[];
+  rooms?: Room[];
+  /** stays touching today .. 7 days ahead */
+  stays?: Stay[];
+  revenue?: { days: { day: string; net: string }[]; payments_today: number };
+  activity: DashboardActivity[];
+}
+
+export type DashboardActivity =
+  | { kind: 'new' | 'status'; at: string; booking_id: number; status: BookingStatus; guest_name: string; room_numbers: string }
+  | { kind: 'payment' | 'refund'; at: string; booking_id: number; payment_id: number; amount: string };
 
 export interface Pagination {
   page: number;
@@ -196,9 +236,10 @@ export interface PaymentSummary {
   balance_due: string;
 }
 
-export interface PaymentReport {
-  items: Payment[];
-  totals: { received: string; refunded: string; net: string };
+/** GET payments/summary: totals for a date range and net per day (only days with payments). */
+export interface PaymentTotals {
+  totals: { received: string; refunded: string; net: string; count: number };
+  days: { day: string; net: string; count: number }[];
 }
 
 export type StaffRole = 'hotel_admin' | 'front_desk' | 'accounting';

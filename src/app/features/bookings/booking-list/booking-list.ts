@@ -2,10 +2,10 @@ import { DatePipe } from '@angular/common';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { forkJoin, Observable, of } from 'rxjs';
+import { combineLatest, Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 
-import { Booking, Room } from '../../../core/models/api.models';
+import { Booking, Room, Stay } from '../../../core/models/api.models';
 import { AuthService } from '../../../core/services/auth.service';
 import { BookingQuery, BookingsService } from '../../../core/services/bookings.service';
 import { RoomsService } from '../../../core/services/rooms.service';
@@ -120,6 +120,7 @@ export class BookingList implements OnInit {
   protected readonly calendarDays = CALENDAR_DAYS;
   protected readonly calendarEnd = computed(() => addDaysIso(this.calendarStart(), CALENDAR_DAYS - 1));
   protected readonly rooms = signal<Room[]>([]);
+  protected readonly stays = signal<Stay[]>([]);
 
   private readonly chip = computed(() => (this.selected()[0] ?? null) as Chip | null);
 
@@ -180,18 +181,11 @@ export class BookingList implements OnInit {
 
   private loadList(): Observable<void> {
     const chip = this.chip();
-    // Chips the API can filter on are paged on the server; the day-based
-    // ones load the stays around today and are narrowed here.
-    if (chip === 'today' || chip === 'arriving' || chip === 'departing') {
-      return this.bookingsService.listAll({ from: addDaysIso(this.today, -1), to: this.today }).pipe(
-        map((items) => {
-          const rows = items.filter((b) => matchesDay(chip, b, this.today));
-          this.bookings.set(rows);
-          this.total.set(rows.length);
-        }),
-      );
-    }
+    // every chip is filtered and paged by the API
     const query: BookingQuery = { page: this.page(), per_page: PAGE_SIZE };
+    if (chip === 'today') query.in_house = this.today;
+    if (chip === 'arriving') query.arriving = this.today;
+    if (chip === 'departing') query.departing = this.today;
     if (chip === 'pending') query.status = 'pending';
     if (chip === 'in_house') query.status = 'checked_in';
     return this.bookingsService.list(query).pipe(
@@ -205,19 +199,18 @@ export class BookingList implements OnInit {
   private loadCalendar(): Observable<void> {
     const from = this.calendarStart();
     const to = addDaysIso(from, CALENDAR_DAYS - 1);
-    return forkJoin([
+    return combineLatest([
       this.rooms().length ? of(this.rooms()) : this.roomsService.rooms(),
-      this.bookingsService.listAll({ from, to }),
+      this.bookingsService.calendar(from, to),
     ]).pipe(
-      map(([rooms, items]) => {
+      map(([rooms, stays]) => {
         this.rooms.set(rooms);
-        this.bookings.set(items);
-        this.total.set(items.length);
+        this.stays.set(stays);
       }),
     );
   }
 
-  protected open(booking: Booking): void {
+  protected open(booking: Pick<Booking, 'id'>): void {
     this.drawers.open('booking', booking.id).subscribe(() => this.load());
   }
 
@@ -266,20 +259,4 @@ export class BookingList implements OnInit {
 
 function roomNumbers(b: Booking): string {
   return b.rooms.map((r) => r.room_number).join(', ');
-}
-
-/** Today: arriving, staying or leaving today. Arriving / departing: still to do. */
-function matchesDay(chip: 'today' | 'arriving' | 'departing', b: Booking, today: string): boolean {
-  switch (chip) {
-    case 'arriving':
-      return b.check_in === today && (b.status === 'pending' || b.status === 'confirmed');
-    case 'departing':
-      return b.check_out === today && b.status === 'checked_in';
-    case 'today':
-      return (
-        b.status !== 'cancelled' &&
-        b.status !== 'no_show' &&
-        (b.check_in === today || b.check_out === today || (b.check_in < today && b.check_out > today))
-      );
-  }
 }
