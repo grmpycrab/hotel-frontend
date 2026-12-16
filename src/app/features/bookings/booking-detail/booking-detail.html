@@ -1,5 +1,5 @@
 @if (!embedded()) {
-  <app-page-header [title]="'Booking #' + id()" subtitle="Stay, guest, payments and history" [crumbs]="[{ label: 'Bookings', link: '/bookings' }]" />
+  <app-page-header [title]="'Booking #' + id()" [subtitle]="subtitle()" [crumbs]="[{ label: 'Bookings', link: '/bookings' }]" />
 }
 
 @if (loading()) {

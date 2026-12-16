@@ -1,4 +1,4 @@
-<app-page-header title="Payments" subtitle="Money received and refunded">
+<app-page-header title="Payments" [subtitle]="subtitle()">
   <button appButton appPreviewLock class="fab-twin" type="button" (click)="recordPayment()"><app-icon name="wallet" /> Record payment</button>
   <button appButton variant="secondary" type="button" [disabled]="!total()" [loading]="exporting()" (click)="exportCsv()">
     <app-icon name="download" /> Export CSV

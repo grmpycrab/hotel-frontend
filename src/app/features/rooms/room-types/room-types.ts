@@ -1,4 +1,5 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { facts, plural } from '../../../core/utils/plural';
 import { combineLatest } from 'rxjs';
 
 import { Room, RoomType } from '../../../core/models/api.models';
@@ -30,6 +31,9 @@ export class RoomTypes implements OnInit {
   protected readonly error = signal<unknown>(null);
 
   /** rooms per type id */
+  protected readonly subtitle = computed(() =>
+    this.loading() ? null : facts(plural(this.types().length, 'room type'), plural(this.roomList().length, 'room')),
+  );
   protected readonly roomCount = computed(() => {
     const counts = new Map<number, number>();
     for (const r of this.roomList()) counts.set(r.room_type_id, (counts.get(r.room_type_id) ?? 0) + 1);

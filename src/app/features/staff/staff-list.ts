@@ -1,4 +1,5 @@
 import { Component, computed, inject, input, numberAttribute, OnInit, signal } from '@angular/core';
+import { facts, plural } from '../../core/utils/plural';
 
 import { StaffMember, StaffRole } from '../../core/models/api.models';
 import { AuthService } from '../../core/services/auth.service';
@@ -83,6 +84,12 @@ export class StaffList implements OnInit {
   ]);
 
   protected readonly resetRequests = computed(() => this.members().filter((m) => m.password_reset_requested_at).length);
+  protected readonly subtitle = computed(() => {
+    if (this.loading()) return null;
+    const inactive = this.members().filter((m) => m.status === 'inactive').length;
+    const resets = this.resetRequests();
+    return facts(plural(this.members().length, 'person', 'people'), inactive ? `${inactive} inactive` : null, resets ? plural(resets, 'reset request') : null);
+  });
 
   protected readonly columns: TableColumn<StaffMember>[] = [
     { key: 'name', label: 'Name', sortable: true },

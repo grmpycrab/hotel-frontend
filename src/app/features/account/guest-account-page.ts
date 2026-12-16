@@ -16,7 +16,7 @@ import { Button, Control, Dialogs, ErrorState, Field, PageHeader, Skeleton, Toas
   selector: 'app-guest-account-page',
   imports: [FormsModule, Button, Control, ErrorState, Field, PageHeader, Skeleton],
   template: `
-    <app-page-header title="Your account" subtitle="One HotelDesk login for every hotel" />
+    <app-page-header title="Your account" [subtitle]="account() ? 'Signed in as ' + account()!.email : null" />
 
     @if (loading()) {
       <section class="panel"><app-skeleton variant="text" [count]="4" /></section>

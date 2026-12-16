@@ -1,5 +1,6 @@
 import { DatePipe } from '@angular/common';
-import { booleanAttribute, Component, ElementRef, HostListener, inject, input, OnInit, signal } from '@angular/core';
+import { facts, plural } from '../../../core/utils/plural';
+import { booleanAttribute, Component, computed, ElementRef, HostListener, inject, input, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 
@@ -10,6 +11,7 @@ import { TenantService } from '../../../core/services/tenant.service';
 import { ActionButton, BookingActions } from '../booking-actions';
 import { apiFieldErrors } from '../../../core/utils/api-error';
 import { MoneyPipe } from '../../../shared/pipes/money.pipe';
+import { daysBetween } from '../../../core/utils/dates';
 import {
   Avatar,
   Button,
@@ -82,6 +84,15 @@ export class BookingDetail implements OnInit, HasUnsavedChanges {
 
   protected readonly booking = signal<Booking | null>(null);
   protected readonly payments = signal<PaymentSummary | null>(null);
+  private readonly money = new MoneyPipe();
+  /** nights and what is still owed (finance roles see payments) */
+  protected readonly subtitle = computed(() => {
+    const b = this.booking();
+    if (!b) return null;
+    const p = this.payments();
+    const owed = p ? (+p.balance_due > 0 ? `${this.money.transform(p.balance_due)} due` : 'Paid in full') : null;
+    return facts(plural(daysBetween(b.check_in, b.check_out), 'night'), b.rooms.length > 1 ? plural(b.rooms.length, 'room') : null, owed);
+  });
   protected readonly loading = signal(true);
   protected readonly busy = signal<BookingAction | 'payment' | null>(null);
   /** load failure (whole screen) */

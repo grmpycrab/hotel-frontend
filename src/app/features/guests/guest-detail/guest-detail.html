@@ -1,5 +1,5 @@
 @if (!embedded()) {
-  <app-page-header [title]="guest()?.name ?? 'Guest'" subtitle="Contact details and stays" [crumbs]="[{ label: 'Guests', link: '/guests' }]" />
+  <app-page-header [title]="guest()?.name ?? 'Guest'" [subtitle]="subtitle()" [crumbs]="[{ label: 'Guests', link: '/guests' }]" />
 }
 
 <section class="panel" [class.embedded]="embedded()">

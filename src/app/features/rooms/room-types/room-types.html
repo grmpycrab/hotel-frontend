@@ -1,4 +1,4 @@
-<app-page-header title="Room types & rates" subtitle="What each type offers and what it costs" [crumbs]="[{ label: 'Rooms', link: '/rooms' }]">
+<app-page-header title="Room types & rates" [subtitle]="subtitle()" [crumbs]="[{ label: 'Rooms', link: '/rooms' }]">
   <button appButton appPreviewLock type="button" (click)="openForm(null)"><app-icon name="plus" /> Add room type</button>
 </app-page-header>
 

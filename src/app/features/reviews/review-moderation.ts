@@ -1,4 +1,5 @@
 import { Dialog } from '@angular/cdk/dialog';
+import { plural } from '../../core/utils/plural';
 import { DatePipe } from '@angular/common';
 import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -20,7 +21,7 @@ const PER_PAGE = 20;
   selector: 'app-review-moderation',
   imports: [DatePipe, FormsModule, Button, EmptyState, ErrorState, FilterChips, PageHeader, Skeleton, Stars],
   template: `
-    <app-page-header title="Reviews" subtitle="Hide reviews that break the rules. Hidden reviews leave all averages and public lists." />
+    <app-page-header title="Reviews" [subtitle]="loading() ? null : plural(total(), 'review') + (status().length || hotelId() ? ' match' : ' on the platform')" />
 
     <section class="panel">
       <div class="filters">
@@ -150,6 +151,7 @@ export class ReviewModeration implements OnInit {
 
   protected readonly reviews = signal<AdminReview[]>([]);
   protected readonly hotels = signal<Hotel[]>([]);
+  protected readonly plural = plural;
   protected readonly total = signal(0);
   protected readonly page = signal(1);
   protected readonly loading = signal(true);
