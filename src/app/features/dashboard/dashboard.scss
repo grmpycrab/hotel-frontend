@@ -105,19 +105,13 @@ app-kpi-card,
 
   h2 {
     margin: 0;
-    font-size: var(--text-md);
-    font-weight: var(--weight-strong);
   }
 }
 
+/* section count: "Arrivals to check in · 3", hidden at 0 */
 .count {
-  min-width: 1.75rem;
-  padding: 0 var(--space-2);
-  border-radius: var(--radius-pill);
-  background: var(--surface-muted);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-strong);
-  text-align: center;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
 }
 
 /* empty section: one line, with the next upcoming item */

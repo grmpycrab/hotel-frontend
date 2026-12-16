@@ -34,7 +34,7 @@ export interface KpiTrend {
         @if (icon()) { <span class="icon" aria-hidden="true"><app-icon [name]="icon()!" /></span> }
       </span>
       <span class="value-row">
-        <strong class="value" [appCountUp]="value()" [countUpFormat]="format()"></strong>
+        <strong class="value" [class.zero]="value() === 0 && !alert()" [appCountUp]="value()" [countUpFormat]="format()"></strong>
         @if (sparkPath()) {
           <svg class="spark" viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true">
             <path [attr.d]="sparkPath()" />

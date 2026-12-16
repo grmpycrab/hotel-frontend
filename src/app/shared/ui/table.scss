@@ -28,9 +28,9 @@ td {
 th {
   /* a 5% accent tint: brand, not status */
   background: color-mix(in srgb, var(--primary) 5%, var(--surface));
-  color: var(--text-secondary);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-strong);
+  /* label role */
+  color: var(--text-muted);
+  font: var(--type-label);
   white-space: nowrap;
 }
 

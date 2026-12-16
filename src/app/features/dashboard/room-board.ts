@@ -34,7 +34,7 @@ const ICON = Object.fromEntries(LEGEND.map((l) => [l.state, l.icon])) as Record<
   template: `
     <ul class="legend" aria-label="Legend">
       @for (l of legend; track l.state) {
-        <li><span class="swatch" [attr.data-state]="l.state"><app-icon [name]="l.icon" /></span>{{ l.label }} <b>{{ counts()[l.state] }}</b></li>
+        <li><span class="swatch" [attr.data-state]="l.state"><app-icon [name]="l.icon" /></span>{{ l.label }} <b [class.t-zero]="!counts()[l.state]">{{ counts()[l.state] }}</b></li>
       }
     </ul>
     <ul class="board">

@@ -16,7 +16,7 @@ export const CATEGORY_LABEL: Record<ReviewCategory, string> = {
   imports: [StarDisplay, Stars],
   template: `
     @let s = summary();
-    <div class="summary" [class.open]="open()">
+    <div class="rating-summary" [class.open]="open()">
       <!-- the average once: big number, stars, count (no second "★ 3.0") -->
       <div class="headline">
         @if (s.rating_count > 0) {
@@ -58,7 +58,7 @@ export const CATEGORY_LABEL: Record<ReviewCategory, string> = {
     </div>
   `,
   styles: `
-    .summary {
+    .rating-summary {
       display: grid;
       grid-template-columns: minmax(8rem, auto) 1fr 1fr;
       gap: var(--space-5);
@@ -76,7 +76,7 @@ export const CATEGORY_LABEL: Record<ReviewCategory, string> = {
       cursor: pointer;
     }
     @container (max-width: 640px) {
-      .summary {
+      .rating-summary {
         grid-template-columns: 1fr;
         gap: var(--space-4);
       }
@@ -94,7 +94,7 @@ export const CATEGORY_LABEL: Record<ReviewCategory, string> = {
         display: inline;
         margin-left: auto;
       }
-      .summary:not(.open) .bars {
+      .rating-summary:not(.open) .bars {
         display: none;
       }
     }

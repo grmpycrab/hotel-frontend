@@ -135,7 +135,7 @@
               appButton
               appPreviewLock
               type="submit"
-              [variant]="payment.type === 'refund' ? 'danger' : 'primary'"
+              [variant]="payment.type === 'refund' ? 'danger' : booking() && nextStep(booking()!) ? 'secondary' : 'primary'"
               [loading]="busy() === 'payment'"
               [disabled]="busy() !== null"
             >

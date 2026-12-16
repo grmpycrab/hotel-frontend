@@ -17,11 +17,17 @@ body {
   color: var(--text);
 }
 
+/* body text is the Body role (14px) */
 body {
-  font-family: var(--font-sans);
-  font-size: var(--text-md);
-  line-height: var(--leading);
+  font: var(--type-body);
   -webkit-font-smoothing: antialiased;
+}
+
+/* phones: 16px in fields so iOS doesn't zoom in on focus */
+@media (max-width: 767px) {
+  :is(input, select, textarea) {
+    font-size: max(16px, 1em) !important;
+  }
 }
 
 a {
@@ -63,6 +69,59 @@ h4 {
   line-height: 1.2;
 }
 
+/* ---------- Type roles (tokens: --type-*) ----------
+   One page title per page (app-page-header); every card or section
+   heading is a section title. Components use these instead of their own
+   sizes and weights. */
+h1,
+.t-page-title {
+  margin: 0;
+  font: var(--type-page-title);
+}
+
+h2,
+h3,
+.t-section {
+  font: var(--type-section);
+}
+
+.t-item {
+  font: var(--type-item);
+  color: var(--text);
+}
+
+.t-meta {
+  font: var(--type-meta);
+  color: var(--text-secondary);
+}
+
+.t-label {
+  font: var(--type-label);
+  color: var(--text-muted);
+}
+
+.t-key {
+  font: var(--type-key);
+  font-variant-numeric: tabular-nums;
+}
+
+/* a link that is meta (booking # under a person's name): meta size and
+   weight, accent colour only */
+a.meta-link {
+  font: var(--type-meta);
+}
+
+/* money and counts */
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* zero, empty or "—": present but never at full weight */
+.t-zero {
+  color: var(--text-muted);
+  font-weight: var(--weight-regular);
+}
+
 /* ---------- Cards (panels) ---------- */
 
 .panel {
@@ -73,8 +132,9 @@ h4 {
   box-shadow: var(--shadow-card);
 }
 
+/* more space between groups than inside them */
 .panel + .panel {
-  margin-top: var(--space-4);
+  margin-top: var(--space-5);
 }
 
 /* detail screen shown inside a drawer: the drawer is the card */
@@ -163,22 +223,23 @@ h4 {
 .lc-title {
   min-width: 0;
   overflow: hidden;
+  /* item role: the person is the strongest thing in the card */
   color: var(--text);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-strong);
+  font: var(--type-item);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+/* meta role: #id, login ID, nights */
 .lc-meta {
   color: var(--text-secondary);
-  font-size: var(--text-xs);
+  font: var(--type-meta);
   white-space: nowrap;
 }
 
 .lc-line {
   color: var(--text);
-  font-size: var(--text-sm);
+  font: var(--type-body);
 }
 
 .lc-amount {
@@ -320,27 +381,28 @@ legend {
 
 .summary {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  /* two per row even on phones: facts, not headlines */
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
   gap: var(--space-3);
   margin: 0 0 var(--space-4);
 
+  /* a tint, not a bordered box inside the card */
   div {
     padding: var(--space-3) var(--space-4);
     border-radius: var(--radius-card);
     background: var(--surface-muted);
-    border: 1px solid var(--border);
   }
 
+  /* label over an item-size value: the page's focal point stays elsewhere */
   dt {
-    font-size: var(--text-xs);
-    font-weight: var(--weight-strong);
-    color: var(--text-secondary);
+    font: var(--type-label);
+    color: var(--text-muted);
   }
 
   dd {
     margin: var(--space-1) 0 0;
-    font-size: var(--text-lg);
-    font-weight: var(--weight-strong);
+    font: var(--type-item);
+    font-variant-numeric: tabular-nums;
   }
 }
 
