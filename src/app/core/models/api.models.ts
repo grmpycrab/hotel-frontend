@@ -48,6 +48,7 @@ export interface TenantHotel {
   id: number;
   name: string;
   code: string;
+  city?: string | null;
   logo_url: string | null;
   theme_color: string | null;
   currency: string;

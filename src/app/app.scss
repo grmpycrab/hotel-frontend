@@ -256,6 +256,22 @@ nav {
   color: var(--text-muted);
 }
 
+/* desktop pages have a breadcrumb; phones get the arrow alone */
+@media (min-width: 768px) {
+  .back-btn {
+    display: none;
+  }
+}
+
+.back-btn span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
 :is(.icon-btn, .back-btn, .user-chip):hover {
   background: var(--surface-muted);
 }

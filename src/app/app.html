@@ -15,7 +15,7 @@
           }
           <span class="hotel-name">
             <strong>{{ h.name }}</strong>
-            <span>{{ h.code }}</span>
+            <span>{{ h.city || h.code }}</span>
           </span>
         </div>
       }
@@ -26,7 +26,7 @@
           <a
             [routerLink]="link.path"
             routerLinkActive="active"
-            [routerLinkActiveOptions]="{ exact: link.path === '/bookings' }"
+            [routerLinkActiveOptions]="{ exact: false }"
             ariaCurrentWhenActive="page"
             [attr.title]="sidebarCollapsed() ? link.label : null"
             (click)="drawerOpen.set(false)"

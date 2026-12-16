@@ -19,7 +19,6 @@ export interface NavLink {
 export const NAV: NavLink[] = [
   { path: '/dashboard', label: 'Dashboard', icon: 'dashboard', roles: ['guest', 'front_desk', 'hotel_admin', 'accounting'] },
   { path: '/bookings', label: 'Bookings', icon: 'calendar', roles: ['guest', 'front_desk', 'hotel_admin', 'accounting'], badge: 'pending' },
-  { path: '/bookings/new', label: 'New booking', icon: 'plus', roles: ['guest', 'front_desk', 'hotel_admin'] },
   { path: '/rooms', label: 'Rooms', icon: 'bed', roles: ['hotel_admin', 'front_desk'] },
   { path: '/room-types', label: 'Room types & rates', icon: 'tag', roles: ['hotel_admin'] },
   { path: '/public-page', label: 'Public page', icon: 'globe', roles: ['hotel_admin'] },

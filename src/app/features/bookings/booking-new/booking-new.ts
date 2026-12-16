@@ -1,8 +1,9 @@
-import { DatePipe } from '@angular/common';
-import { Component, computed, HostListener, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, DestroyRef, HostListener, inject, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
+import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { catchError, map, of, switchMap } from 'rxjs';
+import { catchError, debounceTime, map, of, switchMap, tap } from 'rxjs';
 
 import { Guest, PaymentMethod, Room, RoomType } from '../../../core/models/api.models';
 import { AuthService } from '../../../core/services/auth.service';
@@ -11,37 +12,41 @@ import { GuestsService } from '../../../core/services/guests.service';
 import { RoomsService } from '../../../core/services/rooms.service';
 import { TenantService } from '../../../core/services/tenant.service';
 import { apiFieldErrors } from '../../../core/utils/api-error';
-import { addDaysIso, daysBetween } from '../../../core/utils/dates';
+import { addDaysIso, daysBetween, shortDay } from '../../../core/utils/dates';
+import { plural } from '../../../core/utils/plural';
 import { IconComponent } from '../../../shared/components/icon/icon.component';
 import { MoneyPipe } from '../../../shared/pipes/money.pipe';
 import {
   Button,
   Control,
+  DateRange,
   EmptyState,
   ErrorState,
   Field,
+  FilterChip,
+  FilterChips,
   friendlyError,
+  NumberStepper,
   PageHeader,
   PreviewLock,
   Skeleton,
   StarDisplay,
-  StatusPill,
   ToastService,
   HasUnsavedChanges,
 } from '../../../shared/ui';
 
-type StepId = 'dates' | 'room' | 'guest' | 'payment' | 'review';
+type StepId = 'stay' | 'guest' | 'payment' | 'review';
 
 /** Mirrors BookingsController::MAX_ROOMS_PER_BOOKING. */
 const MAX_ROOMS = 20;
 
 /** Which step owns each API field error, so a rejected booking reopens the right step. */
 const FIELD_STEP: Record<string, StepId> = {
-  check_in: 'dates',
-  check_out: 'dates',
-  adults: 'dates',
-  children: 'dates',
-  rooms: 'room',
+  check_in: 'stay',
+  check_out: 'stay',
+  adults: 'stay',
+  children: 'stay',
+  rooms: 'stay',
   notes: 'guest',
   guest: 'guest',
   guest_id: 'guest',
@@ -51,29 +56,43 @@ const FIELD_STEP: Record<string, StepId> = {
   'guest.id_number': 'guest',
 };
 
+/** Free rooms of one type for the chosen dates. */
+export interface TypeOffer {
+  id: number;
+  name: string;
+  capacity: number;
+  base_rate: string;
+  rooms: Room[];
+  rating: RoomType | undefined;
+}
+
 /**
- * Stepper: Dates → Room → Guest → Payment → Review, with a running summary
- * beside it. Each step is checked before moving on; the API checks again on
- * booking. Prices are base rates: the API prices each night (rate plans
- * included) and the booking screen shows the confirmed total.
+ * Stepper: Stay and room → Guest → Payment → Review. Step 1 shows the free
+ * rooms for the dates as they change (debounced); several types and several
+ * rooms per type can be added. The summary beside it (a bottom bar on
+ * phones) carries the step's main button. Prices are base rates: the API
+ * prices each night (rate plans included), checks availability and locks
+ * the rooms when booking.
  */
 @Component({
   selector: 'app-booking-new',
   imports: [
     MoneyPipe,
-    DatePipe,
     FormsModule,
+    NgTemplateOutlet,
     IconComponent,
     PageHeader,
     PreviewLock,
     Button,
     Control,
+    DateRange,
     EmptyState,
     ErrorState,
     Field,
+    FilterChips,
+    NumberStepper,
     Skeleton,
     StarDisplay,
-    StatusPill,
   ],
   templateUrl: './booking-new.html',
   styleUrl: './booking-new.scss',
@@ -86,18 +105,18 @@ export class BookingNew implements OnInit, HasUnsavedChanges {
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
   private readonly auth = inject(AuthService);
+  private readonly destroyRef = inject(DestroyRef);
 
   /** Guests book for themselves; staff choose or create the guest. */
   protected readonly isStaff = this.auth.hasRole('front_desk', 'hotel_admin');
   /** Only finance roles may record payments (hotel_admin among the roles that book). */
   protected readonly canTakeDeposit = this.auth.hasRole('hotel_admin');
 
-  protected readonly steps = computed<{ id: StepId; label: string }[]>(() => [
-    { id: 'dates', label: 'Dates' },
-    { id: 'room', label: 'Room' },
-    { id: 'guest', label: this.isStaff ? 'Guest' : 'Details' },
-    { id: 'payment', label: 'Payment' },
-    { id: 'review', label: 'Review' },
+  protected readonly steps = computed<{ id: StepId; label: string; next: string }[]>(() => [
+    { id: 'stay', label: 'Stay and room', next: this.isStaff ? 'Continue to guest' : 'Continue to details' },
+    { id: 'guest', label: this.isStaff ? 'Guest' : 'Details', next: 'Continue to payment' },
+    { id: 'payment', label: 'Payment', next: 'Continue to review' },
+    { id: 'review', label: 'Review', next: '' },
   ]);
   protected readonly stepIndex = signal(0);
   /** furthest step reached; earlier steps can be reopened from the stepper */
@@ -108,19 +127,24 @@ export class BookingNew implements OnInit, HasUnsavedChanges {
   protected readonly today = this.tenant.today();
   protected readonly roomTypes = signal<RoomType[]>([]);
 
-  /** the room type's rating (cached from reviews), for the room cards */
-  protected typeRating(roomTypeId: number): RoomType | undefined {
-    return this.roomTypes().find((t) => t.id === roomTypeId);
-  }
-  protected stay = { check_in: addDaysIso(this.today, 1), check_out: addDaysIso(this.today, 2), room_type_id: '' as number | '' };
-  protected party = { adults: 1, children: 0, notes: '' };
+  // walk-ins: tonight by default
+  protected readonly checkIn = signal(this.today);
+  protected readonly checkOut = signal(addDaysIso(this.today, 1));
+  protected readonly adults = signal(2);
+  protected readonly children = signal(0);
+  protected party = { notes: '' };
 
-  /** availability for `searchedFor`; null until searched */
+  /** availability for the current dates; null until loaded */
   protected readonly available = signal<Room[] | null>(null);
   protected readonly searching = signal(false);
   protected readonly searchError = signal<unknown>(null);
-  private searchedFor = '';
-  protected readonly selected = signal<ReadonlySet<number>>(new Set());
+  private readonly reload = signal(0);
+  /** room type id → number of rooms added */
+  protected readonly picks = signal<ReadonlyMap<number, number>>(new Map());
+  /** room type ids shown (chips); empty = all */
+  protected readonly typeFilter = signal<string[]>([]);
+  /** phones: the summary bar opened into a sheet */
+  protected readonly sheetOpen = signal(false);
 
   protected guestMode: 'existing' | 'new' = 'new';
   protected guestQuery = '';
@@ -138,13 +162,86 @@ export class BookingNew implements OnInit, HasUnsavedChanges {
   /** set by any input in the form; cleared once booked */
   protected dirty = false;
 
-  protected readonly selectedRooms = computed(() => (this.available() ?? []).filter((r) => this.selected().has(r.id)));
+  protected readonly nights = computed(() => Math.max(0, daysBetween(this.checkIn(), this.checkOut()) || 0));
+  protected readonly guestCount = computed(() => this.adults() + this.children());
+  protected readonly guestsText = computed(
+    () => plural(this.adults(), 'adult') + (this.children() ? ', ' + plural(this.children(), 'child', 'children') : ''),
+  );
+  protected readonly stayText = computed(() => `${shortDay(this.checkIn(), this.today)} – ${shortDay(this.checkOut(), this.today)}`);
+
+  /** free rooms grouped by type, cheapest first */
+  protected readonly offers = computed<TypeOffer[]>(() => {
+    const byType = new Map<number, TypeOffer>();
+    for (const room of this.available() ?? []) {
+      let offer = byType.get(room.room_type_id);
+      if (!offer) {
+        offer = {
+          id: room.room_type_id,
+          name: room.room_type_name,
+          capacity: room.capacity,
+          base_rate: room.base_rate,
+          rooms: [],
+          rating: this.roomTypes().find((t) => t.id === room.room_type_id),
+        };
+        byType.set(room.room_type_id, offer);
+      }
+      offer.rooms.push(room);
+    }
+    return [...byType.values()].sort((a, b) => Number(a.base_rate) - Number(b.base_rate) || a.name.localeCompare(b.name));
+  });
+  protected readonly shownOffers = computed(() => {
+    const only = this.typeFilter();
+    return only.length ? this.offers().filter((o) => only.includes(String(o.id))) : this.offers();
+  });
+  protected readonly typeChips = computed<FilterChip[]>(() => this.offers().map((o) => ({ value: String(o.id), label: o.name })));
+
+  /** the rooms the booking will hold: the first free ones of each added type */
+  protected readonly selectedRooms = computed(() =>
+    this.offers().flatMap((o) => o.rooms.slice(0, this.picks().get(o.id) ?? 0)),
+  );
+  protected readonly selectedLines = computed(() =>
+    this.offers()
+      .filter((o) => this.picks().has(o.id))
+      .map((o) => ({ offer: o, rooms: o.rooms.slice(0, this.picks().get(o.id)) })),
+  );
   protected readonly selectedCapacity = computed(() => this.selectedRooms().reduce((sum, r) => sum + r.capacity, 0));
-  /** signals don't track the plain `stay` object, so the summary reads it on every check */
-  protected nights(): number {
-    return Math.max(0, daysBetween(this.stay.check_in, this.stay.check_out) || 0);
+  protected readonly estimate = computed(() => this.selectedRooms().reduce((sum, r) => sum + Number(r.base_rate), 0) * this.nights());
+
+  /** why step 1 can't continue yet (shown under the disabled button); null when it can */
+  protected readonly stayBlocked = computed<string | null>(() => {
+    if (this.nights() < 1) return 'Choose a check-out after check-in.';
+    if (this.searching() || this.available() === null) return 'Checking which rooms are free…';
+    const count = this.selectedRooms().length;
+    if (count === 0) return 'Add at least one room.';
+    if (count > MAX_ROOMS) return `Add at most ${MAX_ROOMS} rooms.`;
+    if (this.selectedCapacity() < this.guestCount())
+      return `These rooms sleep ${this.selectedCapacity()}; the booking is for ${plural(this.guestCount(), 'guest')}. Add a room.`;
+    return null;
+  });
+
+  constructor() {
+    // Free rooms follow the dates: debounced, latest answer wins.
+    const query = computed(() => ({ check_in: this.checkIn(), check_out: this.checkOut(), reload: this.reload() }));
+    toObservable(query)
+      .pipe(
+        tap(() => this.searching.set(true)),
+        debounceTime(300),
+        switchMap(({ check_in, check_out }) => {
+          if (check_in < this.today || check_out <= check_in) return of({ rooms: null, err: null as unknown });
+          return this.roomsService.available(check_in, check_out).pipe(
+            map((rooms) => ({ rooms, err: null as unknown })),
+            catchError((err: unknown) => of({ rooms: null, err })),
+          );
+        }),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(({ rooms, err }) => {
+        this.available.set(rooms);
+        this.searchError.set(err);
+        this.searching.set(false);
+        this.keepPicksFree();
+      });
   }
-  protected readonly estimate = computed(() => this.selectedRooms().reduce((sum, r) => sum + Number(r.base_rate), 0));
 
   ngOnInit(): void {
     this.roomsService.roomTypes().subscribe({ next: (types) => this.roomTypes.set(types), error: () => undefined });
@@ -175,34 +272,20 @@ export class BookingNew implements OnInit, HasUnsavedChanges {
     this.error.set(null);
     if (Object.keys(errors).length) return;
 
-    if (this.step() === 'dates') this.searchRooms();
     const next = Math.min(this.stepIndex() + 1, this.steps().length - 1);
     this.stepIndex.set(next);
     this.reached.update((r) => Math.max(r, next));
+    this.sheetOpen.set(false);
   }
 
   /** Inline checks for one step (the API repeats them on booking). */
   private validate(step: StepId): Record<string, string> {
     const e: Record<string, string> = {};
     switch (step) {
-      case 'dates': {
-        if (!this.stay.check_in) e['check_in'] = 'Choose a check-in date.';
-        else if (this.stay.check_in < this.today) e['check_in'] = 'Check-in cannot be in the past.';
-        if (!this.stay.check_out) e['check_out'] = 'Choose a check-out date.';
-        else if (this.stay.check_in && this.stay.check_out <= this.stay.check_in) e['check_out'] = 'Check-out must be after check-in.';
-        const adults = Number(this.party.adults);
-        if (!Number.isInteger(adults) || adults < 1 || adults > 50) e['adults'] = 'Enter 1 to 50 adults.';
-        const children = Number(this.party.children) || 0;
-        if (!Number.isInteger(children) || children < 0 || children > 50) e['children'] = 'Enter 0 to 50 children.';
-        break;
-      }
-      case 'room': {
-        const count = this.selected().size;
-        const guests = Number(this.party.adults) + (Number(this.party.children) || 0);
-        if (count === 0) e['rooms'] = 'Choose at least one room.';
-        else if (count > MAX_ROOMS) e['rooms'] = `Choose at most ${MAX_ROOMS} rooms.`;
-        else if (this.selectedCapacity() < guests)
-          e['rooms'] = `These rooms sleep ${this.selectedCapacity()}, but the booking is for ${guests} guests.`;
+      case 'stay': {
+        if (this.checkIn() < this.today) e['check_in'] = 'Check-in cannot be in the past.';
+        const blocked = this.stayBlocked();
+        if (blocked) e['rooms'] = blocked;
         break;
       }
       case 'guest':
@@ -228,40 +311,59 @@ export class BookingNew implements OnInit, HasUnsavedChanges {
     return e;
   }
 
-  /** Availability for the chosen dates; kept (with the selection) while the dates don't change. */
-  protected searchRooms(): void {
-    const key = `${this.stay.check_in}|${this.stay.check_out}|${this.stay.room_type_id}`;
-    if (key === this.searchedFor && this.available() && !this.searchError()) return;
-    this.searchedFor = key;
-    this.searching.set(true);
-    this.searchError.set(null);
-    this.selected.set(new Set());
-    this.roomsService.available(this.stay.check_in, this.stay.check_out, this.stay.room_type_id || undefined).subscribe({
-      next: (rooms) => {
-        this.available.set(rooms);
-        this.searching.set(false);
-      },
-      error: (err: unknown) => {
-        this.available.set(null);
-        this.searchError.set(err);
-        this.searching.set(false);
-      },
-    });
-  }
-
   protected retrySearch(): void {
-    this.searchedFor = '';
-    this.searchRooms();
+    this.reload.update((n) => n + 1);
   }
 
-  protected toggle(room: Room): void {
+  protected setDates(): void {
     this.dirty = true;
-    this.selected.update((set) => {
-      const next = new Set(set);
-      if (!next.delete(room.id)) next.add(room.id);
+    if (this.fieldErrors()['check_in'] || this.fieldErrors()['rooms']) this.fieldErrors.set({});
+  }
+
+  protected setParty(): void {
+    this.dirty = true;
+    if (this.fieldErrors()['rooms']) this.fieldErrors.set({});
+  }
+
+  protected readonly plural = plural;
+
+  /** "201, 202" (the first few, then "+3 more") */
+  protected roomList(offer: TypeOffer): string {
+    return this.numbers(offer.rooms);
+  }
+
+  protected numbers(rooms: Room[]): string {
+    const shown = rooms.slice(0, 4).map((r) => r.room_number).join(', ');
+    return rooms.length > 4 ? `${shown} +${rooms.length - 4} more` : shown;
+  }
+
+  /** rooms of this type added (0 = none) */
+  protected added(offer: TypeOffer): number {
+    return this.picks().get(offer.id) ?? 0;
+  }
+
+  /** Adds one room of the type, or (count 0) removes the type. */
+  protected setPick(offer: TypeOffer, count: number): void {
+    this.dirty = true;
+    this.picks.update((m) => {
+      const next = new Map(m);
+      const n = Math.min(Math.max(0, count), offer.rooms.length);
+      if (n) next.set(offer.id, n);
+      else next.delete(offer.id);
       return next;
     });
     if (this.fieldErrors()['rooms']) this.fieldErrors.set({});
+  }
+
+  /** After new dates: fewer free rooms of a type than added keeps only what is free. */
+  private keepPicksFree(): void {
+    const free = new Map(this.offers().map((o) => [o.id, o.rooms.length]));
+    const kept = new Map<number, number>();
+    for (const [id, n] of this.picks()) {
+      const left = Math.min(n, free.get(id) ?? 0);
+      if (left) kept.set(id, left);
+    }
+    if (kept.size !== this.picks().size || [...kept].some(([id, n]) => this.picks().get(id) !== n)) this.picks.set(kept);
   }
 
   protected findGuests(): void {
@@ -292,11 +394,11 @@ export class BookingNew implements OnInit, HasUnsavedChanges {
 
   protected book(): void {
     const booking: NewBooking = {
-      rooms: [...this.selected()],
-      check_in: this.stay.check_in,
-      check_out: this.stay.check_out,
-      adults: Number(this.party.adults),
-      children: Number(this.party.children) || 0,
+      rooms: this.selectedRooms().map((r) => r.id),
+      check_in: this.checkIn(),
+      check_out: this.checkOut(),
+      adults: this.adults(),
+      children: this.children(),
       notes: this.party.notes.trim() || undefined,
     };
     if (this.isStaff) {
@@ -361,7 +463,7 @@ export class BookingNew implements OnInit, HasUnsavedChanges {
             .map((id) => order.indexOf(id))
             .sort((a, b) => a - b)[0];
           if (owning !== undefined) {
-            if (order[owning] === 'room') this.retrySearch(); // a room may have been taken meanwhile
+            if (order[owning] === 'stay') this.retrySearch(); // a room may have been taken meanwhile
             this.stepIndex.set(owning);
           }
         },

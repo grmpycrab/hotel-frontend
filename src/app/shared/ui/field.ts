@@ -38,7 +38,7 @@ export class Field {
 
 /** Marks the native input/select/textarea inside an <app-field>. */
 @Directive({
-  selector: 'input[appControl], select[appControl], textarea[appControl]',
+  selector: 'input[appControl], select[appControl], textarea[appControl], button[appControl]',
   host: {
     class: 'control',
     '[id]': 'field.id',
