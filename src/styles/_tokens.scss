@@ -144,6 +144,16 @@
   --type-label: var(--weight-medium) var(--text-xs) / 1.4 var(--font-sans);
   --type-key: var(--weight-strong) var(--text-key) / 1.1 var(--font-sans);
 
+  /* Public hotel site only (/h/{slug}): two display roles on top of the app
+     roles above. Display: the hotel name (36px desktop, 28px phones).
+     Public section: the page's section headings (Rooms, Reviews, Location,
+     About, Good to know) and the checkout / confirmation page title (22px).
+     Everything else on the public pages uses the app roles. */
+  --text-display-public: clamp(1.75rem, 1.2rem + 1.6vw, 2.25rem); /* 28 → 36px */
+  --text-section-public: 1.375rem; /* 22px */
+  --type-display: var(--weight-strong) var(--text-display-public) / 1.15 var(--font-sans);
+  --type-public-section: var(--weight-strong) var(--text-section-public) / 1.25 var(--font-sans);
+
   /* ---------- Spacing (4, 8, 12, 16, 24, 32) ---------- */
   --space-1: 0.25rem;
   --space-2: 0.5rem;

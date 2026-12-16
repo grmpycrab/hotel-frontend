@@ -54,8 +54,33 @@ select {
   .badge {
     display: none;
   }
+}
+
+/* phones: an eye button the size of its neighbours; the native select sits
+   invisibly on top, so tap and keyboard still open the real list (the
+   preview banner says who you are viewing as) */
+@media (max-width: 559px) {
+  .role-switcher {
+    position: relative;
+    justify-content: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    padding: 0;
+  }
 
   select {
-    max-width: 8rem;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    opacity: 0;
+  }
+
+  .role-switcher:focus-within {
+    box-shadow: var(--focus-ring);
+  }
+
+  .switch-error {
+    display: none;
   }
 }

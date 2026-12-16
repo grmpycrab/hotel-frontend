@@ -67,12 +67,12 @@
     place-items: center;
     background: var(--primary);
     color: var(--on-primary);
-    font-size: var(--text-lg);
+    font: var(--type-section);
   }
 
   .name {
     overflow: hidden;
-    font-size: var(--text-lg);
+    font: var(--type-section);
     text-overflow: ellipsis;
     white-space: nowrap;
   }

@@ -31,8 +31,11 @@ p {
   align-items: start;
 }
 
+/* minmax(0, 1fr): a wide child (amenity chips, rating row) can't widen the
+   column past a phone screen */
 .content {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-6);
   min-width: 0;
 }
@@ -44,7 +47,7 @@ p {
 }
 
 .identity h1 {
-  font-size: var(--text-display);
+  font: var(--type-display);
   line-height: 1.15;
 }
 
@@ -160,7 +163,7 @@ p {
 }
 
 .section h2 {
-  font-size: var(--text-xl);
+  font: var(--type-public-section);
 }
 
 .section-head {
@@ -232,7 +235,7 @@ p {
 }
 
 .room-body h3 {
-  font-size: var(--text-lg);
+  font: var(--type-section);
 }
 
 .title {
@@ -278,8 +281,8 @@ p {
 }
 
 .amount {
-  font-size: var(--text-lg);
-  font-weight: var(--weight-strong);
+  font: var(--type-section);
+  font-variant-numeric: tabular-nums;
 }
 
 .per,

@@ -9,7 +9,7 @@ p {
 }
 
 h1 {
-  font-size: var(--text-xl);
+  font: var(--type-public-section);
   outline: none;
 }
 
@@ -237,7 +237,7 @@ h1 {
 }
 
 .summary h2 {
-  font-size: var(--text-lg);
+  font: var(--type-section);
 }
 
 .summary dl {
@@ -278,7 +278,8 @@ h1 {
 }
 
 .total strong {
-  font-size: var(--text-lg);
+  font: var(--type-section);
+  font-variant-numeric: tabular-nums;
 }
 
 .policy {
