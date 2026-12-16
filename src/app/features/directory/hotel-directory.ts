@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import { HotelListing } from '../../core/models/api.models';
 import { DirectoryService } from '../../core/services/directory.service';
@@ -16,7 +16,7 @@ import { AssetPipe } from '../../shared/pipes/asset.pipe';
  */
 @Component({
   selector: 'app-hotel-directory',
-  imports: [FormsModule, AssetPipe],
+  imports: [FormsModule, AssetPipe, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './hotel-directory.html',
   styleUrl: './hotel-directory.scss',

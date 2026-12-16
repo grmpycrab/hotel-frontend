@@ -1,14 +1,13 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { forkJoin } from 'rxjs';
+import { combineLatest } from 'rxjs';
 
-import { Booking, Room, RoomStatus, RoomType } from '../../../core/models/api.models';
+import { Room, RoomStatus, RoomType, Stay } from '../../../core/models/api.models';
 import { AuthService } from '../../../core/services/auth.service';
 import { BookingsService } from '../../../core/services/bookings.service';
 import { RoomsService } from '../../../core/services/rooms.service';
 import { TenantService } from '../../../core/services/tenant.service';
-import { addDaysIso } from '../../../core/utils/dates';
 import { IconComponent } from '../../../shared/components/icon/icon.component';
 import { MoneyPipe } from '../../../shared/pipes/money.pipe';
 import {
@@ -79,7 +78,7 @@ export class RoomList implements OnInit {
   protected readonly rooms = signal<Room[]>([]);
   protected readonly roomTypes = signal<RoomType[]>([]);
   /** stays touching today, for the grid colors */
-  protected readonly todays = signal<Booking[]>([]);
+  protected readonly todays = signal<Stay[]>([]);
   protected readonly loading = signal(true);
   protected readonly error = signal<unknown>(null);
   /** room id with a status change in flight */
@@ -127,10 +126,11 @@ export class RoomList implements OnInit {
   protected load(): void {
     this.loading.set(true);
     this.error.set(null);
-    forkJoin({
+    // combineLatest, not forkJoin: a cached copy shows at once, then the fresh one
+    combineLatest({
       rooms: this.roomsService.rooms(),
       types: this.roomsService.roomTypes(),
-      todays: this.bookingsService.listAll({ from: addDaysIso(this.today, -1), to: this.today }),
+      todays: this.bookingsService.calendar(this.today, this.today),
     }).subscribe({
       next: ({ rooms, types, todays }) => {
         this.rooms.set(sortRooms(rooms));

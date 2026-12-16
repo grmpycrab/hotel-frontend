@@ -60,4 +60,16 @@ describe('BookingList', () => {
     await fixture.whenStable();
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('Forbidden');
   });
+
+  it('asks the API for one page of today\'s arrivals instead of loading every stay', () => {
+    fixture.detectChanges();
+    http.expectOne((r) => r.url === '/api/bookings').flush({ message: 'OK', data: { items: [], pagination: { page: 1, per_page: 20, total: 0 } } });
+
+    (fixture.componentInstance as unknown as { onChips(s: string[]): void }).onChips(['arriving']);
+
+    const req = http.expectOne((r) => r.url === '/api/bookings');
+    expect(req.request.params.get('arriving')).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(req.request.params.get('per_page')).toBe('20');
+    req.flush({ message: 'OK', data: { items: [], pagination: { page: 1, per_page: 20, total: 0 } } });
+  });
 });

@@ -45,14 +45,14 @@
     }
   </div>
 
-  @if (loading() && !bookings().length) {
+  @if (loading() && !(view() === 'calendar' ? stays().length : bookings().length)) {
     <app-skeleton [variant]="view() === 'list' ? 'rows' : 'text'" [count]="6" />
   } @else if (error()) {
     <app-error-state title="Couldn't load bookings" [error]="error()" (retry)="load()" />
   } @else if (view() === 'calendar') {
     <app-booking-timeline
       [rooms]="rooms()"
-      [bookings]="bookings()"
+      [bookings]="stays()"
       [start]="calendarStart()"
       [days]="calendarDays"
       [today]="today"

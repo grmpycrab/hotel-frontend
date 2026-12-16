@@ -3,7 +3,7 @@ import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { forkJoin } from 'rxjs';
 
-import { Payment, PaymentMethod, PaymentReport as Report } from '../../core/models/api.models';
+import { Payment, PaymentMethod, PaymentTotals } from '../../core/models/api.models';
 import { PaymentsService } from '../../core/services/payments.service';
 import { TenantService } from '../../core/services/tenant.service';
 import { apiFieldErrors } from '../../core/utils/api-error';
@@ -16,6 +16,7 @@ import {
   ErrorState,
   FilterChip,
   FilterChips,
+  friendlyError,
   KpiCard,
   PageHeader,
   Skeleton,
@@ -23,11 +24,14 @@ import {
   Table,
   TableCell,
   TableColumn,
+  ToastService,
 } from '../../shared/ui';
 import { DetailDrawers } from '../details/detail-link';
 import { DayTotal, RevenueChart } from './revenue-chart';
 
 type Preset = 'month' | '7d' | '30d' | 'custom';
+
+const PAGE_SIZE = 50;
 
 const METHOD: Record<PaymentMethod, { label: string; icon: IconName }> = {
   cash: { label: 'Cash', icon: 'cash' },
@@ -63,6 +67,7 @@ const METHOD: Record<PaymentMethod, { label: string; icon: IconName }> = {
 export class PaymentReport implements OnInit {
   private readonly payments = inject(PaymentsService);
   private readonly drawers = inject(DetailDrawers);
+  private readonly toast = inject(ToastService);
   private readonly money = new MoneyPipe();
   protected readonly today = inject(TenantService).today();
 
@@ -76,9 +81,15 @@ export class PaymentReport implements OnInit {
   protected readonly preset = signal<Preset>('month');
   protected range = { from: this.today.slice(0, 8) + '01', to: this.today };
 
-  protected readonly report = signal<Report | null>(null);
+  /** the page of rows shown, and totals / per-day sums for the whole range */
+  protected readonly rows = signal<Payment[] | null>(null);
+  protected readonly total = signal(0);
+  protected readonly page = signal(1);
+  protected readonly pageSize = PAGE_SIZE;
+  protected readonly summary = signal<PaymentTotals | null>(null);
   /** Monday of this week to today, for the summary strip */
-  protected readonly week = signal<Report | null>(null);
+  protected readonly week = signal<PaymentTotals | null>(null);
+  protected readonly exporting = signal(false);
   protected readonly loading = signal(true);
   protected readonly error = signal<unknown>(null);
   protected readonly fieldErrors = signal<Record<string, string>>({});
@@ -97,15 +108,15 @@ export class PaymentReport implements OnInit {
     return addDaysIso(this.today, -dow);
   })();
 
-  protected readonly todayNet = computed(() => net((this.week()?.items ?? []).filter((p) => p.paid_at.startsWith(this.today))));
-  protected readonly todayCount = computed(() => (this.week()?.items ?? []).filter((p) => p.paid_at.startsWith(this.today)).length);
+  private readonly todayRow = computed(() => this.week()?.days.find((d) => d.day === this.today));
+  protected readonly todayNet = computed(() => Number(this.todayRow()?.net ?? 0));
+  protected readonly todayCount = computed(() => this.todayRow()?.count ?? 0);
   protected readonly weekNet = computed(() => Number(this.week()?.totals.net ?? 0));
 
   protected readonly daily = computed<DayTotal[]>(() => {
-    const r = this.report();
+    const r = this.summary();
     if (!r) return [];
-    const byDay = new Map<string, number>();
-    for (const p of r.items) byDay.set(p.paid_at.slice(0, 10), (byDay.get(p.paid_at.slice(0, 10)) ?? 0) + signed(p));
+    const byDay = new Map(r.days.map((d) => [d.day, Number(d.net)]));
     const n = daysBetween(this.range.from, this.range.to) + 1;
     return Array.from({ length: Math.max(0, Math.min(n, 366)) }, (_, i) => {
       const date = addDaysIso(this.range.from, i);
@@ -130,27 +141,49 @@ export class PaymentReport implements OnInit {
     if (preset !== 'custom') this.load();
   }
 
-  protected load(): void {
+  /** rows, totals and the week strip; a new range starts at page 1 */
+  protected load(page = 1): void {
     this.loading.set(true);
     this.error.set(null);
     this.fieldErrors.set({});
+    this.page.set(page);
+    const { from, to } = this.range;
     forkJoin({
-      report: this.payments.report(this.range.from, this.range.to),
-      week: this.payments.report(this.weekStart, this.today),
+      rows: this.payments.list(from, to, page, PAGE_SIZE),
+      summary: this.payments.summary(from, to),
+      week: this.payments.summary(this.weekStart, this.today),
     }).subscribe({
-      next: ({ report, week }) => {
-        this.report.set(report);
+      next: ({ rows, summary, week }) => {
+        this.rows.set(rows.items);
+        this.total.set(rows.pagination.total);
+        this.summary.set(summary);
         this.week.set(week);
         this.loading.set(false);
       },
-      error: (err: unknown) => {
-        const fields = apiFieldErrors(err);
-        this.fieldErrors.set(fields);
-        // a bad date range is shown on the inputs, not as a failed page
-        this.error.set(Object.keys(fields).length ? null : err);
+      error: (err: unknown) => this.fail(err),
+    });
+  }
+
+  /** another page of rows; the totals and chart stay */
+  protected goTo(page: number): void {
+    this.page.set(page);
+    this.loading.set(true);
+    this.payments.list(this.range.from, this.range.to, page, PAGE_SIZE).subscribe({
+      next: (rows) => {
+        this.rows.set(rows.items);
+        this.total.set(rows.pagination.total);
         this.loading.set(false);
       },
+      error: (err: unknown) => this.fail(err),
     });
+  }
+
+  private fail(err: unknown): void {
+    const fields = apiFieldErrors(err);
+    this.fieldErrors.set(fields);
+    // a bad date range is shown on the inputs, not as a failed page
+    this.error.set(Object.keys(fields).length ? null : err);
+    this.loading.set(false);
   }
 
   protected method(m: PaymentMethod) {
@@ -158,31 +191,31 @@ export class PaymentReport implements OnInit {
   }
 
   protected open(p: Payment): void {
-    this.drawers.open('booking', p.booking_id).subscribe(() => this.load());
+    this.drawers.open('booking', p.booking_id).subscribe(() => this.load(this.page()));
   }
 
-  /** CSV of the rows shown; opens in Excel. */
+  /** CSV of every payment in the range (not only this page); opens in Excel. */
   protected exportCsv(): void {
-    const r = this.report();
-    if (!r) return;
-    const rows = [
-      ['Date', 'Booking', 'Type', 'Method', 'Reference', 'Amount'],
-      ...r.items.map((p) => [p.paid_at, String(p.booking_id), p.type, this.method(p.method).label, p.reference_no ?? '', signed(p).toFixed(2)]),
-    ];
-    const csv = rows.map((row) => row.map((c) => `"${c.replaceAll('"', '""')}"`).join(',')).join('\r\n');
-    const url = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }));
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `payments_${this.range.from}_${this.range.to}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
+    const { from, to } = this.range;
+    this.exporting.set(true);
+    this.payments.exportCsv(from, to).subscribe({
+      next: (blob) => {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `payments_${from}_${to}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+        this.exporting.set(false);
+      },
+      error: (err: unknown) => {
+        this.exporting.set(false);
+        this.toast.error(friendlyError(err));
+      },
+    });
   }
 }
 
 function signed(p: Payment): number {
   return p.type === 'refund' ? -Number(p.amount) : Number(p.amount);
-}
-
-function net(items: Payment[]): number {
-  return items.reduce((sum, p) => sum + signed(p), 0);
 }

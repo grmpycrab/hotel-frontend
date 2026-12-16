@@ -2,17 +2,12 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 
-import { Booking } from '../models/api.models';
+import { Stay } from '../models/api.models';
 import { BookingsService } from './bookings.service';
 
-describe('BookingsService.listAll', () => {
+describe('BookingsService', () => {
   let service: BookingsService;
   let httpMock: HttpTestingController;
-
-  const page = (ids: number[], pageNo: number, total: number) => ({
-    message: 'OK',
-    data: { items: ids.map((id) => ({ id }) as Booking), pagination: { page: pageNo, per_page: 100, total } },
-  });
 
   beforeEach(() => {
     TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
@@ -22,23 +17,24 @@ describe('BookingsService.listAll', () => {
 
   afterEach(() => httpMock.verify());
 
-  it('stops after one request when everything fits on the first page', () => {
-    let result: Booking[] = [];
-    service.listAll({ from: '2027-01-01' }).subscribe((items) => (result = items));
+  it('sends day filters to the API in one paged request', () => {
+    service.list({ arriving: '2027-01-01', page: 2, per_page: 20 }).subscribe();
 
-    httpMock.expectOne((r) => r.params.get('per_page') === '100' && !r.params.has('page')).flush(page([1, 2], 1, 2));
-
-    expect(result.map((b) => b.id)).toEqual([1, 2]);
+    const req = httpMock.expectOne((r) => r.url.endsWith('/bookings'));
+    expect(req.request.params.get('arriving')).toBe('2027-01-01');
+    expect(req.request.params.get('page')).toBe('2');
+    req.flush({ message: 'OK', data: { items: [], pagination: { page: 2, per_page: 20, total: 0 } } });
   });
 
-  it('fetches the remaining pages instead of stopping at 100', () => {
-    let result: Booking[] = [];
-    service.listAll({ from: '2027-01-01' }).subscribe((items) => (result = items));
+  it('loads the calendar window from the slim endpoint in one request', () => {
+    let result: Stay[] = [];
+    service.calendar('2027-01-01', '2027-01-14').subscribe((items) => (result = items));
 
-    httpMock.expectOne((r) => !r.params.has('page')).flush(page([1], 1, 250));
-    httpMock.expectOne((r) => r.params.get('page') === '2').flush(page([2], 2, 250));
-    httpMock.expectOne((r) => r.params.get('page') === '3').flush(page([3], 3, 250));
+    const req = httpMock.expectOne((r) => r.url.endsWith('/bookings/calendar'));
+    expect(req.request.params.get('from')).toBe('2027-01-01');
+    expect(req.request.params.get('to')).toBe('2027-01-14');
+    req.flush({ message: 'OK', data: [{ id: 7, check_in: '2027-01-02', check_out: '2027-01-04', status: 'confirmed', rooms: [] }] });
 
-    expect(result.map((b) => b.id)).toEqual([1, 2, 3]);
+    expect(result.map((s) => s.id)).toEqual([7]);
   });
 });
