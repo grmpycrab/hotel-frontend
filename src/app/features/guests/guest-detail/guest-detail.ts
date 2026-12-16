@@ -86,7 +86,7 @@ export class GuestDetail implements OnInit, HasUnsavedChanges {
     const tags: { label: string; tone: 'success' | 'info' | 'no_show' }[] = [];
     const s = this.stats();
     if (s.stays >= 2) tags.push({ label: 'Returning', tone: 'success' });
-    if (this.guest()?.user_id) tags.push({ label: 'Online account', tone: 'info' });
+    if (this.guest()?.has_account) tags.push({ label: 'Online account', tone: 'info' });
     if (s.noShows > 0) tags.push({ label: `${s.noShows} no-show${s.noShows > 1 ? 's' : ''}`, tone: 'no_show' });
     return tags;
   });

@@ -9,12 +9,20 @@ export interface FilterChip {
 
 /**
  * Toggleable filters. Single select by default (clicking the active chip
- * clears it); with `multiple`, any number can be on.
- *   <app-filter-chips [chips]="chips" [(selected)]="filters" />
+ * clears it); with `multiple`, any number can be on. With `allLabel`, an
+ * "All" chip comes first and is on when nothing else is. Chips show their
+ * `count` when set. On phones the chips stay on one row that scrolls.
+ *   <app-filter-chips [chips]="chips" allLabel="All" [allCount]="total" [(selected)]="filters" />
  */
 @Component({
   selector: 'app-filter-chips',
   template: `
+    @if (allLabel(); as all) {
+      <button type="button" class="chip" [attr.aria-pressed]="!selected().length" (click)="selected.set([])">
+        {{ all }}
+        @if (allCount() !== null) { <span class="count">{{ allCount() }}</span> }
+      </button>
+    }
     @for (c of chips(); track c.value) {
       <button type="button" class="chip" [attr.aria-pressed]="isOn(c.value)" (click)="toggle(c.value)">
         {{ c.label }}
@@ -27,9 +35,30 @@ export interface FilterChip {
       display: flex;
       flex-wrap: wrap;
       gap: var(--space-2);
+      min-width: 0;
+    }
+    /* phones: one row that scrolls sideways instead of wrapping */
+    @media (max-width: 767px) {
+      :host {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scroll-snap-type: x proximity;
+        scrollbar-width: none;
+        /* room for the focus ring */
+        padding: 4px 2px;
+        margin: -4px -2px;
+      }
+      :host::-webkit-scrollbar {
+        display: none;
+      }
+      .chip {
+        flex: none;
+        scroll-snap-align: start;
+      }
     }
     .chip {
       display: inline-flex;
+      white-space: nowrap;
       align-items: center;
       gap: var(--space-2);
       min-height: 2rem;
@@ -70,6 +99,9 @@ export interface FilterChip {
 export class FilterChips {
   readonly chips = input.required<FilterChip[]>();
   readonly multiple = input(false);
+  /** label of a leading "All" chip (clears the selection); none when null */
+  readonly allLabel = input<string | null>(null);
+  readonly allCount = input<number | null>(null);
   readonly selected = model<string[]>([]);
 
   protected isOn(value: string): boolean {

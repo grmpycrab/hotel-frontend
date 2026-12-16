@@ -22,7 +22,13 @@ describe('BookingList', () => {
     http = TestBed.inject(HttpTestingController);
   });
 
-  afterEach(() => http.verify());
+  afterEach(() => {
+    // chip counts load with every list
+    for (const r of http.match('/api/bookings/counts')) {
+      if (!r.cancelled) r.flush({ message: 'OK', data: { all: 0, today: 0, arriving: 0, in_house: 0, departing: 0, pending: 0 } });
+    }
+    http.verify();
+  });
 
   const upcoming = (r: { url: string; params: { get(k: string): string | null } }) => r.url === '/api/bookings' && r.params.get('when') === 'upcoming';
   const past = (r: { url: string; params: { get(k: string): string | null } }) => r.url === '/api/bookings' && r.params.get('when') === 'past';
@@ -98,5 +104,16 @@ describe('BookingList', () => {
     expect(pastSection?.textContent).toContain('G2');
     expect(pastSection?.querySelector('s.void')).not.toBeNull();
     expect(el.querySelector('app-table:not(section.past app-table)')?.textContent).toContain('G1');
+  });
+
+  it('shows an All chip and a count on each filter chip', async () => {
+    fixture.detectChanges();
+    http.expectOne('/api/bookings/counts').flush({ message: 'OK', data: { all: 12, today: 5, arriving: 2, in_house: 3, departing: 1, pending: 4 } });
+    http.expectOne(upcoming).flush(EMPTY);
+    http.expectOne(past).flush(EMPTY);
+    await fixture.whenStable();
+
+    const chips = [...(fixture.nativeElement as HTMLElement).querySelectorAll('app-filter-chips .chip')].map((c) => c.textContent?.replace(/\s+/g, ' ').trim());
+    expect(chips).toEqual(['All 12', 'Today 5', 'Arriving 2', 'In-house 3', 'Departing 1', 'Pending 4']);
   });
 });

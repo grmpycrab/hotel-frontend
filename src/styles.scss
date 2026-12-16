@@ -130,6 +130,89 @@ h4 {
 
 /* ---------- Tables ---------- */
 
+/* ---------- List cards ----------
+ * The narrow layout of every list (app-table's appCard template, and lists
+ * that aren't tables). Three short rows instead of stacked "label: value":
+ *   .lc-head  avatar, title, meta (#id), status pill at the end
+ *   .lc-line  the main detail (dates, nights)
+ *   .lc-foot  secondary details, amount, then actions at the end
+ */
+
+.lc {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+
+  app-avatar {
+    --avatar-size: 1.75rem;
+  }
+}
+
+.lc-head,
+.lc-foot {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.lc-foot {
+  min-height: 2rem;
+}
+
+.lc-title {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-strong);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lc-meta {
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+
+.lc-line {
+  color: var(--text);
+  font-size: var(--text-sm);
+}
+
+.lc-amount {
+  color: var(--text);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-strong);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* pushed to the right edge: status pill in the head, actions or chevron in the foot */
+.lc-end,
+.lc-actions {
+  flex: none;
+  margin-left: auto;
+}
+
+.lc-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.lc-chevron {
+  flex: none;
+  margin-left: auto;
+  color: var(--text-muted);
+}
+
+/* a pill already pushed right keeps the chevron beside it */
+.lc-end + .lc-chevron {
+  margin-left: 0;
+}
+
 /* ---------- Status pills ----------
  * One colour per meaning, from the status tokens. The pill always shows
  * its text, so colour is never the only signal. Values are API values.
@@ -381,4 +464,13 @@ legend {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/* Phones: a page with a FAB (app-fab) hides its header button for the same
+   action (class "fab-twin"), so the action shows once. In a read-only
+   preview the FAB isn't shown and the header button stays. */
+@media (max-width: 767px) {
+  body:has(app-fab.active) .fab-twin {
+    display: none;
+  }
 }

@@ -4,7 +4,9 @@
     @if (summary()) { <span class="muted"> · {{ summary() }}</span> }
   </p>
   @if (isStaff) {
-    <a appButton routerLink="/bookings/new"><app-icon name="plus" /> New booking</a>
+    <a appButton appPreviewLock class="fab-twin" routerLink="/bookings/new"><app-icon name="plus" /> New booking</a>
+  } @else if (isAccounting) {
+    <button appButton appPreviewLock class="fab-twin" type="button" (click)="recordPayment()"><app-icon name="wallet" /> Record payment</button>
   } @else if (isGuest) {
     <a appButton routerLink="/bookings/new"><app-icon name="plus" /> Book a stay</a>
   }
@@ -199,3 +201,9 @@
     </a>
   </li>
 </ng-template>
+
+@if (isStaff) {
+  <app-fab label="New booking" link="/bookings/new" />
+} @else if (isAccounting) {
+  <app-fab label="Record payment" icon="wallet" (pressed)="recordPayment()" />
+}

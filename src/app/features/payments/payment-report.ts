@@ -25,7 +25,13 @@ import {
   TableCell,
   TableColumn,
   ToastService,
+  TableCard,
+  Dialogs,
+  Fab,
+  PreviewLock,
 } from '../../shared/ui';
+import { AuthService } from '../../core/services/auth.service';
+import { RecordPaymentPicker } from './record-payment-picker';
 import { DetailDrawers } from '../details/detail-link';
 import { DayTotal, RevenueChart } from './revenue-chart';
 
@@ -45,6 +51,7 @@ const METHOD: Record<PaymentMethod, { label: string; icon: IconName }> = {
 @Component({
   selector: 'app-payment-report',
   imports: [
+    TableCard,
     DatePipe,
     FormsModule,
     IconComponent,
@@ -60,6 +67,8 @@ const METHOD: Record<PaymentMethod, { label: string; icon: IconName }> = {
     Table,
     TableCell,
     RevenueChart,
+    Fab,
+    PreviewLock,
   ],
   templateUrl: './payment-report.html',
   styleUrl: './payment-report.scss',
@@ -68,6 +77,10 @@ export class PaymentReport implements OnInit {
   private readonly payments = inject(PaymentsService);
   private readonly drawers = inject(DetailDrawers);
   private readonly toast = inject(ToastService);
+  private readonly dialogs = inject(Dialogs);
+  private readonly auth = inject(AuthService);
+  /** the phone FAB is accounting's; hotel admins use the header button */
+  protected readonly isAccounting = this.auth.hasRole('accounting');
   private readonly money = new MoneyPipe();
   protected readonly today = inject(TenantService).today();
 
@@ -195,6 +208,11 @@ export class PaymentReport implements OnInit {
   }
 
   /** CSV of every payment in the range (not only this page); opens in Excel. */
+  /** pick the booking, then record on its payment form */
+  protected recordPayment(): void {
+    this.dialogs.drawer(RecordPaymentPicker);
+  }
+
   protected exportCsv(): void {
     const { from, to } = this.range;
     this.exporting.set(true);

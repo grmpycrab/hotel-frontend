@@ -3,6 +3,7 @@ export * from './avatar';
 export * from './button';
 export * from './dialogs';
 export * from './empty-state';
+export * from './fab';
 export * from './error-state';
 export * from './field';
 export * from './filter-chips';

@@ -44,6 +44,12 @@
               <ng-container *ngTemplateOutlet="a.template; context: { $implicit: row }" />
             </td>
           }
+          @if (card(); as k) {
+            <!-- shown instead of the cells in the narrow (card) layout -->
+            <td class="card-cell">
+              <ng-container *ngTemplateOutlet="k.template; context: { $implicit: row, actions: actions()?.template ?? null }" />
+            </td>
+          }
         </tr>
       }
     </tbody>

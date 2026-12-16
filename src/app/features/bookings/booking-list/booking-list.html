@@ -1,13 +1,13 @@
 <app-page-header [title]="isGuest ? 'My bookings' : 'Bookings'">
   @if (canBook) {
-    <a appButton appPreviewLock routerLink="/bookings/new"><app-icon name="plus" /> New booking</a>
+    <a appButton appPreviewLock class="fab-twin" routerLink="/bookings/new"><app-icon name="plus" /> New booking</a>
   }
 </app-page-header>
 
 <section class="panel">
   <div class="toolbar">
     @if (view() === 'list') {
-      <app-filter-chips [chips]="chips" [selected]="selected()" (selectedChange)="onChips($event)" />
+      <app-filter-chips [chips]="chips()" allLabel="All" [allCount]="counts()?.all ?? null" [selected]="selected()" (selectedChange)="onChips($event)" />
       <label class="search">
         <app-icon name="search" />
         <span class="visually-hidden">Search bookings</span>
@@ -128,6 +128,41 @@
         {{ b.total_price | money }}
       }
     </ng-template>
+    <!-- narrow: avatar, guest, #id, status / dates and nights / rooms, total, next step, ⋯ -->
+    <ng-template appCard let-b>
+      <div class="lc">
+        <div class="lc-head">
+          <app-avatar [name]="b.guest_name ?? '?'" />
+          <span class="lc-title">{{ b.guest_name }}</span>
+          <span class="lc-meta">#{{ b.id }}</span>
+          <app-status-pill class="lc-end" [status]="b.status" />
+        </div>
+        <div class="lc-line">
+          {{ b.check_in | date: 'MMM d' }} – {{ b.check_out | date: 'MMM d, y' }}
+          <span class="lc-meta">· {{ nights(b) }} night{{ nights(b) === 1 ? '' : 's' }}</span>
+        </div>
+        <div class="lc-foot">
+          <span class="lc-meta rooms" [title]="roomNumbers(b)">{{ roomsShort(b) }}</span>
+          @if (b.status === 'cancelled') {
+            <s class="lc-amount void" [attr.aria-label]="(b.total_price | money) + ', cancelled'">{{ b.total_price | money }}</s>
+          } @else {
+            <span class="lc-amount">{{ b.total_price | money }}</span>
+          }
+          <span class="lc-actions" (click)="$event.stopPropagation()" (keydown)="$event.stopPropagation()">
+            @if (nextStep(b); as a) {
+              <button appButton appPreviewLock size="sm" type="button" variant="secondary" [loading]="busyId() === b.id" [disabled]="busyId() !== null" (click)="run(b, a)">
+                {{ a.label }}
+              </button>
+            }
+            @if (moreActions(b); as more) {
+              @if (more.length) {
+                <app-overflow-menu [items]="more" [label]="'More actions for booking #' + b.id" (select)="runKey(b, $event)" />
+              }
+            }
+          </span>
+        </div>
+      </div>
+    </ng-template>
     <ng-template appRowActions let-b>
       @if (nextStep(b); as a) {
         <button
@@ -152,3 +187,7 @@
     </ng-template>
   </app-table>
 </ng-template>
+
+@if (isStaff) {
+  <app-fab label="New booking" link="/bookings/new" />
+}

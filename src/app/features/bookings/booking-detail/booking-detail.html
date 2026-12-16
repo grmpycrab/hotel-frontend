@@ -106,7 +106,7 @@
           <app-empty-state icon="wallet" title="No payments yet" message="Record a deposit or the full amount below." />
         }
 
-        <form class="pay-form" (ngSubmit)="recordPayment()">
+        <form id="payment" class="pay-form" (ngSubmit)="recordPayment()">
           <h4>Record a payment or refund</h4>
           <div class="form-grid">
             <app-field label="Type">

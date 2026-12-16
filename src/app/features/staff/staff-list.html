@@ -60,13 +60,14 @@
       <button appButton appPreviewLock type="button" (click)="openForm(null)">Add staff member</button>
     </app-empty-state>
   } @else {
-    <app-table caption="Staff accounts" [rows]="members()" [columns]="columns" [highlight]="highlight()">
+    <!-- a row opens the edit drawer; no separate Edit button -->
+    <app-table caption="Staff accounts" [rows]="members()" [columns]="columns" [highlight]="highlight()" clickable (rowClick)="openForm($event)">
       <ng-template appCell="name" let-row>
         <span class="person">
           <app-avatar [name]="row.name" [role]="row.role" />
           <span>
-            <strong>{{ row.name }}@if (row.id === myId) { <span class="muted"> (you)</span> }</strong>
-            <span class="muted">{{ row.email || row.phone || '—' }}</span>
+            <strong>{{ row.name | displayName }}@if (row.id === myId) { <span class="muted"> (you)</span> }</strong>
+            @if (row.email || row.phone) { <span class="muted">{{ row.email || row.phone }}</span> }
           </span>
         </span>
       </ng-template>
@@ -78,14 +79,32 @@
           @if (row.password_reset_requested_at) {
             <app-status-pill status="pending" label="Reset requested" [title]="'Requested ' + row.password_reset_requested_at" />
           } @else if (row.must_change_password) {
-            <span class="muted temp">Temporary password</span>
+            <!-- needs action: they must set their own password -->
+            <app-status-pill status="attention" label="Temporary password" />
           }
         </span>
       </ng-template>
-      <ng-template appRowActions let-row>
-        <button appButton appPreviewLock [variant]="row.password_reset_requested_at ? 'secondary' : 'ghost'" size="sm" type="button" (click)="openForm(row)">
-          {{ row.password_reset_requested_at ? 'Reset password' : 'Edit' }}
-        </button>
+      <!-- narrow: avatar, name, login ID, role, chevron (the whole row is the button) -->
+      <ng-template appCard let-row>
+        <div class="lc">
+          <div class="lc-head">
+            <app-avatar [name]="row.name" [role]="row.role" />
+            <span class="lc-title">{{ row.name | displayName }}@if (row.id === myId) { <span class="lc-meta"> (you)</span> }</span>
+            <app-status-pill class="lc-end" [status]="row.role" [label]="roleName(row.role)" />
+            <app-icon class="lc-chevron" name="chevronRight" />
+          </div>
+          <code class="lc-line lc-meta">{{ row.username }}</code>
+          @if (row.status !== 'active' || row.password_reset_requested_at || row.must_change_password) {
+            <div class="lc-foot">
+              @if (row.status !== 'active') { <app-status-pill [status]="row.status" /> }
+              @if (row.password_reset_requested_at) {
+                <app-status-pill status="pending" label="Reset requested" />
+              } @else if (row.must_change_password) {
+                <app-status-pill status="attention" label="Temporary password" />
+              }
+            </div>
+          }
+        </div>
       </ng-template>
     </app-table>
   }
