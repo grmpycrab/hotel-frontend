@@ -82,6 +82,20 @@ export const routes: Routes = [
     loadComponent: () => import('./features/public-settings/public-page-settings').then((m) => m.PublicPageSettingsPage),
   },
   {
+    path: 'outstanding',
+    title: 'Outstanding balances',
+    canActivate: [authGuard],
+    data: { roles: ['hotel_admin', 'accounting'] },
+    loadComponent: () => import('./features/outstanding/outstanding-list').then((m) => m.OutstandingList),
+  },
+  {
+    path: 'settings',
+    title: 'Hotel settings',
+    canActivate: [authGuard],
+    data: { roles: ['hotel_admin'] },
+    loadComponent: () => import('./features/hotel-settings/hotel-settings').then((m) => m.HotelSettingsPage),
+  },
+  {
     path: 'guests',
     title: 'Guests',
     canActivate: [authGuard],

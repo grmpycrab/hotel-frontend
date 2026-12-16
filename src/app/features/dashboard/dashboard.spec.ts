@@ -42,15 +42,19 @@ describe('Dashboard by role', () => {
     return (fixture.nativeElement as HTMLElement).querySelectorAll('app-kpi-card .label');
   }
 
-  it('accounting sees money: today, this week, outstanding, refunds', () => {
+  it('accounting sees money: unpaid checkouts first, then today, this week, outstanding, refunds', () => {
     const labels = render('accounting', {
       revenue: { days: DAYS, payments_today: 2 },
       money: {
         week: { from: '2026-12-14', received: '5000.00', refunded: '500.00', net: '4500.00', payments: 4 },
         outstanding: { bookings: 3, amount: '12000.00' },
+        unpaid_checkouts: { bookings: 2, amount: '7500.00' },
       },
     });
-    expect([...labels].map((l) => l.textContent?.trim())).toEqual(['Revenue today', 'This week', 'Outstanding', 'Refunds this week']);
+    expect([...labels].map((l) => l.textContent?.trim())).toEqual(['Needs action', 'Revenue today', 'This week', 'Outstanding', 'Refunds this week']);
+    const card = labels[0].closest('app-kpi-card')!;
+    expect(card.textContent).toContain('2 unpaid checkouts');
+    expect(card.textContent).toContain('₱7,500');
   });
 
   it('front desk sees today: arrivals, departures, in house (no revenue, no occupancy trend)', () => {

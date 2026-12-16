@@ -1,3 +1,4 @@
+import { MoneyPipe } from '../../shared/pipes/money.pipe';
 import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import { Component, computed, DestroyRef, effect, inject, OnInit, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -73,6 +74,7 @@ const POLL_MS = 30_000;
 @Component({
   selector: 'app-dashboard',
   imports: [
+    MoneyPipe,
     Fab,
     PageHeader,
     PreviewLock,
@@ -159,12 +161,19 @@ export class Dashboard implements OnInit {
     this.todays().filter((b) => b.check_out === this.today && b.status === 'checked_in'),
   );
   /** Guest reviews: the hotel's rating and how many still need a reply (staff, when reviews are on). */
-  private readonly rating = signal<{ avg: number | null; count: number } | null>(null);
+  /** undefined: still loading (the row keeps its place, no jump); null: failed (row hidden) */
+  private readonly rating = signal<{ avg: number | null; count: number } | null | undefined>(undefined);
   private readonly awaitingReply = signal(0);
   protected readonly reviewsOn = this.tenant.reviewsEnabled;
   private readonly pendingTotal = computed(() => this.counts()?.pending_total ?? 0);
   private readonly overdue = computed(() => this.counts()?.overdue ?? 0);
-  protected readonly needsAction = computed(() => this.pendingTotal() + this.overdue() + this.awaitingReply());
+  /** checked out while still owing (hotel admin, accounting: from the money block) */
+  private readonly unpaidCheckouts = computed(() => this.data()?.money?.unpaid_checkouts ?? { bookings: 0, amount: '0.00' });
+  protected readonly needsAction = computed(
+    () => this.pendingTotal() + this.overdue() + this.awaitingReply() + this.unpaidCheckouts().bookings,
+  );
+  /** today's departures that still owe money (front desk collects before check-out) */
+  protected readonly departuresOwing = computed(() => this.departures().filter((b) => Number(b.balance_due ?? 0) > 0).length);
 
   /** Next arrival after today, shown when today's list is empty. */
   protected readonly nextArrival = computed(
@@ -288,17 +297,18 @@ export class Dashboard implements OnInit {
       // front desk has no access to payments: show departures instead
       const departed = this.counts()?.departures_done ?? 0;
       const total = (this.counts()?.departures_pending ?? 0) + departed;
+      const owing = this.departuresOwing();
       kpis.push({
         label: 'Departures today',
         value: total,
-        detail: `${departed} of ${total} checked out`,
+        detail: `${departed} of ${total} checked out` + (owing ? ` · ${owing} with balance due` : ''),
         progress: total ? departed / total : 0,
         icon: 'arrowOut',
         link: '/bookings',
         linkParams: { chip: 'departing' },
       });
     }
-    if (this.isStaff) {
+    if (this.isStaff || this.isAccounting) {
       const tasks = this.tasks();
       const first = tasks[0];
       kpis.push({
@@ -326,6 +336,11 @@ export class Dashboard implements OnInit {
       { count: this.pendingTotal(), text: `${this.pendingTotal()} to confirm`, link: '/bookings', params: { chip: 'pending' } },
       { count: this.overdue(), text: plural(this.overdue(), 'overdue arrival', 'overdue arrivals'), link: '/bookings', params: { chip: 'overdue' } },
       { count: this.awaitingReply(), text: plural(this.awaitingReply(), 'review awaiting reply', 'reviews awaiting reply'), link: '/reviews' },
+      {
+        count: this.unpaidCheckouts().bookings,
+        text: `${plural(this.unpaidCheckouts().bookings, 'unpaid checkout', 'unpaid checkouts')} · ${this.money(Number(this.unpaidCheckouts().amount))}`,
+        link: '/outstanding',
+      },
     ];
     return tasks.filter((t) => t.count > 0);
   });

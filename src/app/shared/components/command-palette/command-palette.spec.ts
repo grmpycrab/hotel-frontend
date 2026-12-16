@@ -46,7 +46,7 @@ describe('CommandPalette', () => {
 
   it('lists the role pages first and filters them', () => {
     const { fixture, http, input } = setup('accounting');
-    expect(labels(fixture.nativeElement)).toEqual(['Dashboard', 'Bookings', 'Payments']);
+    expect(labels(fixture.nativeElement)).toEqual(['Dashboard', 'Bookings', 'Payments', 'Outstanding balances']);
     type(input, 'pay');
     fixture.detectChanges();
     expect(labels(fixture.nativeElement)).toEqual(['Payments']);

@@ -3,6 +3,7 @@ import { Overlay } from '@angular/cdk/overlay';
 import { ComponentType } from '@angular/cdk/portal';
 import { booleanAttribute, Component, DestroyRef, inject, Injectable, input } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router } from '@angular/router';
 import { Observable, filter, map, merge } from 'rxjs';
 
 import { IconComponent } from '../components/icon/icon.component';
@@ -203,6 +204,15 @@ export class Drawer {
     merge(this.ref.backdropClick, this.ref.keydownEvents.pipe(filter((e) => e.key === 'Escape' && !e.defaultPrevented)))
       .pipe(takeUntilDestroyed(inject(DestroyRef)))
       .subscribe(() => this.close());
+    // a link inside (Open full page, a guest name) or search moved the app on:
+    // the drawer belongs to the page it was opened over (CDK's closeOnNavigation
+    // only sees browser back/forward, not router navigation)
+    inject(Router)
+      .events.pipe(
+        filter((e) => e instanceof NavigationEnd),
+        takeUntilDestroyed(inject(DestroyRef)),
+      )
+      .subscribe(() => this.ref.close());
   }
 
   /** Closes without a result, asking first when there are unsaved edits. */

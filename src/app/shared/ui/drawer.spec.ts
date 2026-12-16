@@ -1,6 +1,7 @@
 import { DialogRef } from '@angular/cdk/dialog';
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
 import { of, Subject } from 'rxjs';
 import { vi } from 'vitest';
 
@@ -21,6 +22,7 @@ function setup(answer: boolean) {
   const confirm = vi.fn(() => of(answer));
   TestBed.configureTestingModule({
     providers: [
+      provideRouter([{ path: 'bookings/:id', children: [] }]),
       { provide: DialogRef, useValue: ref },
       { provide: Dialogs, useValue: { confirm } },
     ],
@@ -54,6 +56,12 @@ describe('Drawer', () => {
     fixture.componentInstance.dirty.set(true);
     fixture.detectChanges();
     esc();
+    expect(ref.close).toHaveBeenCalledTimes(1);
+  });
+
+  it('closes when the app navigates (Open full page)', async () => {
+    const { ref } = setup(true);
+    await TestBed.inject(Router).navigateByUrl('/bookings/7');
     expect(ref.close).toHaveBeenCalledTimes(1);
   });
 });

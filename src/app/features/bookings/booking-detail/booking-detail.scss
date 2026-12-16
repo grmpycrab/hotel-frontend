@@ -86,3 +86,13 @@
 .form-actions {
   margin-top: var(--space-4);
 }
+
+/* checked out while money was owed: who, why, when payment is expected */
+.exception {
+  display: grid;
+  gap: var(--space-1);
+  margin: var(--space-4) 0 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-control);
+  background: var(--warning-soft);
+}

@@ -49,6 +49,8 @@ export interface TenantHotel {
   name: string;
   code: string;
   city?: string | null;
+  /** front desk may check out a guest who still owes money */
+  allow_frontdesk_checkout_with_balance?: boolean;
   logo_url: string | null;
   theme_color: string | null;
   currency: string;
@@ -117,6 +119,54 @@ export interface Booking {
   guest_name?: string;
   guest_email?: string;
   rooms: BookingRoom[];
+  /** total minus payments net of refunds (negative: refund due) */
+  balance_due?: string;
+  /** detail only: set when checked out while money was owed */
+  checkout_exception?: CheckoutException | null;
+}
+
+export type BalanceReason = 'company_pays' | 'guest_transfer' | 'disputed' | 'manager_approved' | 'other';
+
+export const BALANCE_REASON_LABEL: Record<BalanceReason, string> = {
+  company_pays: 'Company will pay',
+  guest_transfer: 'Guest will transfer',
+  disputed: 'Disputed charge',
+  manager_approved: 'Manager approved',
+  other: 'Other',
+};
+
+export interface CheckoutException {
+  reason: BalanceReason;
+  note: string | null;
+  expected_payment_date: string | null;
+  amount_outstanding: string;
+  created_at: string;
+  user_name: string | null;
+}
+
+/** GET bookings/outstanding: checked-out bookings that owe money or are owed a refund. */
+export interface OutstandingRow {
+  id: number;
+  reference: string;
+  check_out: string;
+  guest_name: string;
+  total_price: string;
+  /** negative: refund due */
+  balance: string;
+  /** null: checked out before reasons were recorded */
+  reason: BalanceReason | null;
+  note: string | null;
+  expected_payment_date: string | null;
+  days_overdue: number;
+}
+
+export interface OutstandingPage extends Paginated<OutstandingRow> {
+  totals: { bookings: number; owed: string; refunds_due: string };
+}
+
+/** GET/PATCH hotel/settings (hotel admin) */
+export interface HotelSettings {
+  allow_frontdesk_checkout_with_balance: boolean;
 }
 
 /**
@@ -131,6 +181,8 @@ export interface Stay {
   status: BookingStatus;
   guest_name?: string;
   rooms: Pick<BookingRoom, 'room_id' | 'room_number'>[];
+  /** dashboard and calendar: what is still owed (negative: refund due) */
+  balance_due?: string;
 }
 
 /** GET /dashboard: counts and totals computed in SQL. Parts depend on the role. */
@@ -155,6 +207,8 @@ export interface DashboardData {
   money?: {
     week: { from: string; received: string; refunded: string; net: string; payments: number };
     outstanding: { bookings: number; amount: string };
+    /** checked out while money is still owed */
+    unpaid_checkouts: { bookings: number; amount: string };
   };
   activity: DashboardActivity[];
 }
@@ -224,7 +278,7 @@ export interface Guest {
 }
 
 export type PaymentMethod = 'cash' | 'card' | 'gcash' | 'bank_transfer' | 'other';
-export type PaymentType = 'deposit' | 'full' | 'refund';
+export type PaymentType = 'deposit' | 'balance' | 'full' | 'refund';
 
 export interface Payment {
   id: number;
@@ -234,6 +288,8 @@ export interface Payment {
   type: PaymentType;
   reference_no: string | null;
   paid_at: string;
+  /** staff member who recorded it (null for older payments) */
+  recorded_by_name?: string | null;
 }
 
 export interface PaymentSummary {

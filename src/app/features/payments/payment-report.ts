@@ -149,7 +149,7 @@ export class PaymentReport implements OnInit {
   });
 
   protected readonly fmt = (n: number) => this.money.transform(n);
-  protected readonly typeLabel: Record<string, string> = { deposit: 'Deposit', full: 'Full payment', refund: 'Refund' };
+  protected readonly typeLabel: Record<string, string> = { deposit: 'Deposit', balance: 'Balance payment', full: 'Full payment', refund: 'Refund' };
 
   ngOnInit(): void {
     this.load();

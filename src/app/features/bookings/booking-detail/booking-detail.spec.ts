@@ -48,6 +48,8 @@ describe('BookingDetail', () => {
   afterEach(() => {
     // the tenant's settings (currency, branding) load once a hotel user is signed in
     http.match('/api/hotel');
+    // front desk and finance also load the payments (tests that need them flush them first)
+    http.match('/api/bookings/5/payments');
     http.verify();
     localStorage.clear();
   });

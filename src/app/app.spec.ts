@@ -38,7 +38,7 @@ describe('App', () => {
     await fixture.whenStable();
 
     const links = [...(fixture.nativeElement as HTMLElement).querySelectorAll('.sidebar nav a')].map((a) => a.textContent?.trim());
-    expect(links).toEqual(['Dashboard', 'Bookings', 'Payments']);
+    expect(links).toEqual(['Dashboard', 'Bookings', 'Payments', 'Outstanding balances']);
     localStorage.clear();
   });
 });
