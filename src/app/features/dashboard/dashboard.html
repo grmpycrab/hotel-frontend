@@ -89,8 +89,7 @@
     <div class="columns">
       <section class="panel rise" style="--i: 6">
         <header class="section-head">
-          <h2>Arrivals to check in</h2>
-          <span class="count">{{ arrivals().length }}</span>
+          <h2>Arrivals to check in@if (arrivals().length) {<span class="count"> · {{ arrivals().length }}</span>}</h2>
         </header>
         @if (loading()) {
           <app-skeleton variant="rows" [count]="2" />
@@ -113,8 +112,7 @@
 
       <section class="panel rise" style="--i: 7">
         <header class="section-head">
-          <h2>Departures to check out</h2>
-          <span class="count">{{ departures().length }}</span>
+          <h2>Departures to check out@if (departures().length) {<span class="count"> · {{ departures().length }}</span>}</h2>
         </header>
         @if (loading()) {
           <app-skeleton variant="rows" [count]="2" />

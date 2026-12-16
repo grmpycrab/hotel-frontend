@@ -62,7 +62,6 @@ import { ReviewPrompt } from './review-prompt';
     }
     h2 {
       margin: 0 0 var(--space-4);
-      font-size: var(--text-lg);
     }
     .mine {
       display: grid;

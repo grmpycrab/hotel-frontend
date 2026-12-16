@@ -42,25 +42,30 @@ a.card:focus-visible {
 }
 
 .label {
-  font-size: var(--text-sm);
+  font: var(--type-meta);
   color: var(--text-secondary);
 }
 
+/* decorative: muted so it never competes with the number */
 .icon {
   display: grid;
   place-items: center;
   width: 2rem;
   height: 2rem;
   border-radius: var(--radius-control);
-  background: var(--primary-soft);
-  color: var(--primary-text);
+  background: var(--surface-muted);
+  color: var(--text-muted);
 }
 
+/* the key number role: the strongest thing on the card */
 .value {
-  font-size: var(--text-xl);
-  font-weight: var(--weight-strong);
-  line-height: 1.2;
+  font: var(--type-key);
   font-variant-numeric: tabular-nums;
+}
+
+/* nothing to count: present, never at full weight */
+.value.zero {
+  color: var(--text-muted);
 }
 
 /* shrinks beside a long value (revenue) instead of running past the card edge */
@@ -82,7 +87,7 @@ a.card:focus-visible {
 
 .trend,
 .detail {
-  font-size: var(--text-sm);
+  font: var(--type-meta);
   color: var(--text-secondary);
 }
 

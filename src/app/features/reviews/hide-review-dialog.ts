@@ -36,7 +36,6 @@ import { Button, Control, Field } from '../../shared/ui';
       margin: 0;
     }
     h2 {
-      font-size: var(--text-lg);
     }
     p {
       color: var(--text-secondary);

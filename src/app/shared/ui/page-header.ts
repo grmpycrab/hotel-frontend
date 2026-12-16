@@ -50,16 +50,17 @@ export interface Crumb {
       gap: var(--space-4);
       margin-bottom: var(--space-5);
     }
+    /* page title role; the subtitle is body text in the secondary colour,
+       4px under the title */
     h1 {
       margin: 0;
-      font-size: var(--text-xl);
-      font-weight: var(--weight-strong);
+      font: var(--type-page-title);
     }
     p,
     :host ::ng-deep [subtitle] {
       margin: var(--space-1) 0 0;
       color: var(--text-secondary);
-      font-size: var(--text-sm);
+      font: var(--type-body);
     }
     ol {
       display: flex;
@@ -85,8 +86,7 @@ export interface Crumb {
       display: none;
       margin: 0;
       color: var(--text-muted);
-      font-size: var(--text-xs);
-      font-weight: var(--weight-strong);
+      font: var(--type-label);
     }
     @media (max-width: 767px) {
       .hotel { display: block; }

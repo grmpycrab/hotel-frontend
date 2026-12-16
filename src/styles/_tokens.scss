@@ -124,9 +124,25 @@
   --text-xl: 1.5rem; /* 24px */
   /* only for the sign-in wordmark and error codes */
   --text-display: clamp(2rem, 5vw, 3rem);
+  --text-meta: 0.8125rem; /* 13px */
+  --text-item: 0.9375rem; /* 15px */
+  --text-key: 1.875rem; /* 30px */
   --weight-regular: 400;
+  --weight-medium: 500;
   --weight-strong: 600;
   --leading: 1.45;
+
+  /* ---------- Type roles: the only text styles (font shorthand) ----------
+     page title 24/600 · section 16/600 · item 15/600 · body 14/400 ·
+     meta 13/400 secondary · label 12/500 muted · key number 30/600 tabular.
+     Colour goes with the role: see the .t-* classes in styles.scss. */
+  --type-page-title: var(--weight-strong) var(--text-xl) / 1.2 var(--font-sans);
+  --type-section: var(--weight-strong) var(--text-md) / 1.3 var(--font-sans);
+  --type-item: var(--weight-strong) var(--text-item) / 1.35 var(--font-sans);
+  --type-body: var(--weight-regular) var(--text-sm) / var(--leading) var(--font-sans);
+  --type-meta: var(--weight-regular) var(--text-meta) / 1.4 var(--font-sans);
+  --type-label: var(--weight-medium) var(--text-xs) / 1.4 var(--font-sans);
+  --type-key: var(--weight-strong) var(--text-key) / 1.1 var(--font-sans);
 
   /* ---------- Spacing (4, 8, 12, 16, 24, 32) ---------- */
   --space-1: 0.25rem;

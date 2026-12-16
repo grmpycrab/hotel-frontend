@@ -265,7 +265,10 @@ export class Dashboard implements OnInit {
         alert: tasks.length > 0,
       });
     }
-    return kpis;
+    // urgency order: needs action (only while something does) → today's
+    // operations → trends; quiet "Needs action" goes last
+    const rank = (k: Kpi) => (k.label === 'Needs action' ? (k.alert ? 0 : 9) : (KPI_ORDER[k.label] ?? 5));
+    return kpis.sort((a, b) => rank(a) - rank(b));
   });
 
   /** What needs staff, in order, only the parts that aren't zero. */
@@ -432,6 +435,9 @@ function stateLabel(state: RoomTile['state']): string {
 
 /** Days before today that need activity before a % trend means anything. */
 const MIN_BASELINE_DAYS = 3;
+
+/** today's operations before trends (see kpis) */
+const KPI_ORDER: Record<string, number> = { 'Arrivals today': 1, 'Departures today': 2, 'Occupancy tonight': 3, 'Revenue today': 4 };
 
 /**
  * Last value against the average of the ones before it. Null when the

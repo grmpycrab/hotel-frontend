@@ -89,7 +89,7 @@ import { Button, Control, Dialogs, ErrorState, Field, PageHeader, Skeleton, Toas
   `,
   styles: `
     :host { display: grid; gap: var(--space-4); }
-    h2 { margin: 0 0 var(--space-2); font-size: var(--text-lg); }
+    h2 { margin: 0 0 var(--space-2); }
     form { display: grid; gap: var(--space-3); max-width: 28rem; }
     form button { justify-self: start; }
     .muted { margin: 0 0 var(--space-3); color: var(--text-secondary); font-size: var(--text-sm); }
