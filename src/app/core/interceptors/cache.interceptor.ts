@@ -2,7 +2,7 @@ import { HttpEvent, HttpEventType, HttpInterceptorFn, HttpResponse } from '@angu
 import { inject } from '@angular/core';
 import { concat, of, tap } from 'rxjs';
 
-import { ApiCache, cachePolicy } from '../cache/api-cache';
+import { ApiCache, cachePolicy, keepsCache } from '../cache/api-cache';
 import { API_BASE_URL } from '../config/api.config';
 
 /**
@@ -21,7 +21,9 @@ export const cacheInterceptor: HttpInterceptorFn = (req, next) => {
 
   const cache = inject(ApiCache);
 
+  const path = req.url.slice(apiUrl.length).split('?')[0];
   if (req.method !== 'GET') {
+    if (keepsCache(path)) return next(req);
     return next(req).pipe(
       tap((event) => {
         if (event.type === HttpEventType.Response && event.ok) cache.clear();
@@ -29,7 +31,7 @@ export const cacheInterceptor: HttpInterceptorFn = (req, next) => {
     );
   }
 
-  const policy = cachePolicy(req.url.slice(apiUrl.length).split('?')[0]);
+  const policy = cachePolicy(path);
   if (!policy || req.responseType !== 'json') return next(req);
 
   const key = req.urlWithParams;

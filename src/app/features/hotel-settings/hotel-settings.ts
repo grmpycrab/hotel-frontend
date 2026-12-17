@@ -4,7 +4,7 @@ import { HotelSettings } from '../../core/models/api.models';
 import { HotelSettingsService } from '../../core/services/hotel-settings.service';
 import { TenantService } from '../../core/services/tenant.service';
 import { AuthService } from '../../core/services/auth.service';
-import { Button, ErrorState, friendlyError, PageHeader, PREVIEW_LOCK_REASON, PreviewLock, Skeleton, ToastService } from '../../shared/ui';
+import { Button, Control, ErrorState, friendlyError, PageHeader, PREVIEW_LOCK_REASON, PreviewLock, Skeleton, ToastService } from '../../shared/ui';
 
 /**
  * Operational settings for the hotel admin's own hotel. One switch so far:
@@ -13,7 +13,7 @@ import { Button, ErrorState, friendlyError, PageHeader, PREVIEW_LOCK_REASON, Pre
  */
 @Component({
   selector: 'app-hotel-settings',
-  imports: [FormsModule, PageHeader, ErrorState, Skeleton, Button, PreviewLock],
+  imports: [FormsModule, PageHeader, ErrorState, Skeleton, Button, PreviewLock, Control],
   template: `
     <app-page-header title="Hotel settings" subtitle="How your team works at the front desk" />
 
@@ -41,6 +41,22 @@ import { Button, ErrorState, friendlyError, PageHeader, PREVIEW_LOCK_REASON, Pre
             </small>
           </span>
         </label>
+
+        <h2 class="section-title arrivals">Arrivals</h2>
+        <label class="time">
+          <strong>Arrival is overdue after</strong>
+          <input
+            appControl
+            type="time"
+            name="overdue_arrival_time"
+            required
+            [ngModel]="s.overdue_arrival_time"
+            [disabled]="saving() || previewing"
+            [attr.aria-description]="previewing ? lockReason : null"
+            (change)="saveTime($any($event.target).value)"
+          />
+          <small>Front desk and hotel admins are notified about guests not checked in by this time (hotel's time zone).</small>
+        </label>
         @if (previewing) {
           <p class="muted">{{ lockReason }}</p>
         }
@@ -58,6 +74,9 @@ import { Button, ErrorState, friendlyError, PageHeader, PREVIEW_LOCK_REASON, Pre
     .switch span { display: grid; gap: var(--space-1); }
     small { color: var(--text-secondary); font-size: var(--text-sm); }
     .error { margin: var(--space-3) 0; color: var(--danger-text); }
+    .arrivals { margin-top: var(--space-5); }
+    .time { display: grid; gap: var(--space-1); max-width: 20rem; }
+    .time input { max-width: 10rem; }
   `,
 })
 export class HotelSettingsPage implements OnInit {
@@ -91,6 +110,10 @@ export class HotelSettingsPage implements OnInit {
         this.loading.set(false);
       },
     });
+  }
+
+  protected saveTime(value: string): void {
+    if (/^\d{2}:\d{2}$/.test(value) && value !== this.settings()?.overdue_arrival_time) this.save({ overdue_arrival_time: value });
   }
 
   protected save(changes: Partial<HotelSettings>): void {

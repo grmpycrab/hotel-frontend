@@ -72,6 +72,9 @@
           @if (user()?.can_preview) {
             <app-role-switcher />
           }
+          @if (isHotelStaff()) {
+            <app-notification-bell />
+          }
           <button
             type="button"
             class="icon-btn"
@@ -102,6 +105,11 @@
                     <span>{{ u.username ?? u.email }}</span>
                     <span class="role-pill">{{ roleLabel() }}</span>
                   </div>
+                  @if (isHotelStaff()) {
+                    <a routerLink="/profile" role="menuitem" (click)="menuOpen.set(false)">
+                      <app-icon name="users" /> Your profile
+                    </a>
+                  }
                   <a routerLink="/change-password" role="menuitem" (click)="menuOpen.set(false)">
                     <app-icon name="key" /> Change password
                   </a>

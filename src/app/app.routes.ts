@@ -89,6 +89,13 @@ export const routes: Routes = [
     loadComponent: () => import('./features/outstanding/outstanding-list').then((m) => m.OutstandingList),
   },
   {
+    path: 'profile',
+    title: 'Your profile',
+    canActivate: [authGuard],
+    data: { roles: ['hotel_admin', 'front_desk', 'accounting'] },
+    loadComponent: () => import('./features/profile/staff-profile').then((m) => m.StaffProfilePage),
+  },
+  {
     path: 'settings',
     title: 'Hotel settings',
     canActivate: [authGuard],

@@ -17,9 +17,17 @@ export const CACHE_TTL_MS = new InjectionToken<number>('CACHE_TTL_MS', {
 export type CachePolicy = 'swr' | 'ttl';
 
 const POLICIES: [RegExp, CachePolicy][] = [
-  [/^\/(dashboard|bookings|bookings\/calendar|guests|reviews|rooms)$/, 'swr'],
+  [/^\/(dashboard|bookings|bookings\/calendar|guests|reviews|rooms|notifications)$/, 'swr'],
   [/^\/(room-types|room-types\/\d+\/rate-plans|hotel|hotel\/public-page|staff)$/, 'ttl'],
 ];
+
+/**
+ * Writes that change nothing other pages cached (a notification marked read,
+ * notification preferences): they don't empty the cache.
+ */
+export function keepsCache(path: string): boolean {
+  return /^\/notifications(\/|$)/.test(path);
+}
 
 export function cachePolicy(path: string): CachePolicy | null {
   return POLICIES.find(([re]) => re.test(path))?.[1] ?? null;
