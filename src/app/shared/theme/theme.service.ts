@@ -23,13 +23,23 @@ export class ThemeService {
    */
   private readonly pageAccent = signal<string | null>(null);
 
+  /** A platform page (the directory) is open: HotelDesk's own colours, no hotel's. */
+  private readonly platformPage = signal(false);
+
   constructor() {
-    effect(() => this.applyToDom(this.mode(), this.pageAccent() ?? this.tenant.hotel()?.theme_color));
+    effect(() =>
+      this.applyToDom(this.mode(), this.platformPage() ? null : (this.pageAccent() ?? this.tenant.hotel()?.theme_color)),
+    );
   }
 
   /** Brand the app with a public page's accent colour; null restores the tenant's. */
   setPageAccent(accent: string | null): void {
     this.pageAccent.set(accent);
+  }
+
+  /** While on, HotelDesk's brand tokens apply whatever hotel the user belongs to. */
+  setPlatformPage(on: boolean): void {
+    this.platformPage.set(on);
   }
 
   toggle(): void {

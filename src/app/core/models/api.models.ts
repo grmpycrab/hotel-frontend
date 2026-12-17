@@ -247,6 +247,37 @@ export interface HotelListing {
   currency: string;
 }
 
+/** A card in the public directory (GET /api/directory/hotels). */
+export interface DirectoryHotel extends HotelListing {
+  rating_avg: number | null;
+  rating_count: number;
+  /** Lowest base rate of a room type that has a bookable room; null when none. */
+  from_rate: number | null;
+  cover: { url: string; thumb_url: string | null; caption: string | null } | null;
+  /** Only when the search sent a location and the hotel has coordinates. */
+  distance_km: number | null;
+  /** Up to 3 names, standard amenities first. */
+  amenities: string[];
+}
+
+export type DirectorySort = 'nearest' | 'rating' | 'price';
+
+export interface DirectorySearch {
+  q?: string;
+  sort?: DirectorySort;
+  amenities?: string[];
+  /** The visitor's position, rounded to about 1 km; sent with this request only. */
+  near?: { lat: number; lng: number } | null;
+  page?: number;
+}
+
+export interface DirectoryResult {
+  items: DirectoryHotel[];
+  pagination: { page: number; per_page: number; total: number };
+  /** Filter options: standard hotel amenities that listed hotels have. */
+  amenities: { code: string; name: string }[];
+}
+
 export interface RoomType {
   id: number;
   hotel_id: number;

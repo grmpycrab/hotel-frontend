@@ -1,131 +1,425 @@
-.directory {
-  max-width: 52rem;
-  margin: 0 auto;
-}
+// The platform's front page: HotelDesk brand (ThemeService.setPlatformPage),
+// public type roles for headings, mobile first. Cards: photo on top on
+// phones, side by side from 640px.
 
-h2 {
-  margin: 0 0 var(--space-4);
-}
-
-.search {
+:host {
   display: flex;
-  gap: var(--space-2);
-  margin-bottom: var(--space-3);
-}
-
-.search input {
-  flex: 1;
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-card);
-  border: 1px solid color-mix(in srgb, var(--text) 25%, transparent);
+  flex-direction: column;
+  min-height: 100vh;
   background: var(--bg);
   color: var(--text);
-  font: inherit;
 }
 
-.search button,
-.visit {
-  padding: var(--space-3) var(--space-4);
-  border: 0;
-  border-radius: var(--radius-pill);
+.skip {
+  position: absolute;
+  left: var(--space-3);
+  top: -4rem;
+  z-index: var(--z-skip-link);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-control);
   background: var(--primary);
   color: var(--on-primary);
-  font: inherit;
   font-weight: var(--weight-strong);
-  text-decoration: none;
-  cursor: pointer;
+
+  &:focus {
+    top: var(--space-3);
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
 }
 
-.search button:disabled {
-  opacity: 0.6;
-  cursor: progress;
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-topbar);
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  backdrop-filter: blur(8px);
 }
 
-:is(.search input, .search button, .visit):focus-visible {
-  outline: 3px solid var(--primary);
-  outline-offset: 2px;
+.bar,
+main,
+.site-footer p {
+  width: 100%;
+  max-width: 64rem;
+  margin: 0 auto;
+  padding-inline: var(--space-4);
+
+  @media (min-width: 640px) {
+    padding-inline: var(--space-5);
+  }
 }
 
-.hint {
-  color: var(--text-secondary);
-}
-
-.error {
-  color: var(--danger-text);
-  font-weight: var(--weight-strong);
-}
-
-.results {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: var(--space-3);
-}
-
-.hotel {
-  --brand: var(--primary);
+.bar {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: var(--space-4);
-  padding: var(--space-4);
-  border-radius: var(--radius-card);
-  border-left: 6px solid var(--brand);
-  background: color-mix(in srgb, var(--border-strong) 30%, var(--bg));
+  padding-block: var(--space-3);
 }
 
-.hotel img,
-.monogram {
-  flex: none;
-  width: 56px;
-  height: 56px;
-  border-radius: var(--radius-card);
-  object-fit: cover;
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  border-radius: var(--radius-control);
+  color: var(--primary-text);
+  font: var(--type-section);
+  text-decoration: none;
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
 }
 
-.monogram {
-  display: grid;
-  place-items: center;
-  background: var(--brand);
-  color: var(--on-brand);
-  font-size: var(--text-xl);
-  font-weight: var(--weight-strong);
-}
-
-.info {
+main {
   flex: 1;
-  min-width: 0;
+  padding-block: var(--space-5) var(--space-6);
+  outline: none;
 }
 
-.info h3 {
-  margin: 0 0 var(--space-1);
-}
+.intro {
+  margin-bottom: var(--space-4);
 
-.info p {
-  margin: 0;
-  color: var(--text-secondary);
-}
-
-.empty {
-  color: var(--text-secondary);
-}
-
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-@media (max-width: 560px) {
-  .hotel {
-    flex-wrap: wrap;
+  h1 {
+    margin: 0;
+    font: var(--type-display);
   }
 
-  .visit {
+  p {
+    margin: var(--space-1) 0 0;
+    color: var(--text-secondary);
+    font-size: var(--text-md);
+  }
+}
+
+// ---- search ----------------------------------------------------------------
+
+.search {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+
+  .box {
+    grid-column: 1 / -1;
+  }
+
+  @media (min-width: 640px) {
+    grid-template-columns: 1fr auto auto;
+
+    .box {
+      grid-column: auto;
+    }
+  }
+}
+
+.box {
+  position: relative;
+  display: flex;
+  align-items: center;
+
+  app-icon {
+    position: absolute;
+    left: var(--space-3);
+    color: var(--text-secondary);
+    pointer-events: none;
+  }
+
+  input {
     width: 100%;
-    text-align: center;
+    min-height: 2.75rem;
+    padding: 0 var(--space-3) 0 2.5rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-control);
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-size: var(--text-md);
+
+    &::placeholder {
+      color: var(--text-secondary);
+    }
+
+    &:focus-visible {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: var(--focus-ring);
+    }
+  }
+}
+
+.search button {
+  min-height: 2.75rem;
+}
+
+.near app-icon {
+  margin-right: var(--space-1);
+}
+
+.locate-note {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-control);
+  background: var(--surface-muted);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+
+  app-icon {
+    flex: none;
+    margin-top: 0.1em;
+  }
+}
+
+// one row; on phones it scrolls sideways (each chip group already does)
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+
+  @media (max-width: 767px) {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 4px 2px;
+    margin-inline: -2px;
+
+    app-filter-chips {
+      flex: none;
+      overflow: visible;
+    }
+  }
+
+  app-filter-chips + app-filter-chips {
+    padding-left: var(--space-2);
+    border-left: 1px solid var(--border);
+  }
+}
+
+// ---- results ---------------------------------------------------------------
+
+.results {
+  margin-top: var(--space-4);
+}
+
+.count {
+  margin: 0 0 var(--space-3);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.list {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  transition: opacity var(--dur-base) var(--ease-out);
+
+  // a new search keeps the old cards in place, dimmed, until it answers
+  &.stale {
+    opacity: 0.6;
+  }
+}
+
+.card {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  transition: border-color var(--dur-fast) var(--ease-in-out);
+
+  @media (min-width: 640px) {
+    grid-template-columns: 15rem 1fr;
+  }
+
+  &:not(.skeleton):hover {
+    border-color: var(--border-strong);
+  }
+
+  // the whole card opens the hotel (the "View hotel" link covers it)
+  &:focus-within {
+    box-shadow: var(--focus-ring);
+  }
+}
+
+.photo {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 3 / 2;
+  background: var(--tile, var(--primary));
+  color: #fff;
+
+  @media (min-width: 640px) {
+    aspect-ratio: auto;
+    min-height: 11rem;
+  }
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  img.logo {
+    width: 4rem;
+    height: 4rem;
+    border-radius: var(--radius-control);
+    background: #fff;
+    object-fit: contain;
+  }
+
+  app-icon {
+    transform: scale(1.6);
+  }
+
+  .app-bone {
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+  }
+}
+
+.skeleton .photo {
+  background: none;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-4);
+
+  .app-bone.title {
+    height: 1.5rem;
+  }
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+
+  h2 {
+    margin: 0;
+    min-width: 0;
+    font: var(--type-public-section);
+    overflow-wrap: anywhere;
+  }
+}
+
+.place {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.amenities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    padding: 0.125rem var(--space-2);
+    border-radius: var(--radius-pill);
+    background: var(--surface-muted);
+    color: var(--text-secondary);
+    font: var(--type-meta);
+  }
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  margin-top: auto;
+  padding-top: var(--space-1);
+}
+
+.price {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+
+  strong {
+    color: var(--text);
+    font-size: var(--text-md);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.visit {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-left: auto;
+  color: var(--primary-text);
+  font-weight: var(--weight-strong);
+  text-decoration: none;
+
+  // stretched over the card: the whole card is one link
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  &:focus-visible {
+    outline: none;
+  }
+
+  app-icon {
+    transition: transform var(--dur-fast) var(--ease-in-out);
+  }
+}
+
+.card:hover .visit app-icon {
+  transform: translateX(2px);
+}
+
+app-empty-state,
+app-error-state {
+  margin-top: var(--space-2);
+}
+
+.more {
+  display: flex;
+  margin: var(--space-4) auto 0;
+}
+
+.site-footer {
+  border-top: 1px solid var(--border);
+
+  p {
+    margin-block: 0;
+    padding-block: var(--space-4);
+    color: var(--text-secondary);
+    font: var(--type-meta);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .list,
+  .card,
+  .visit app-icon {
+    transition: none;
   }
 }

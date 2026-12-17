@@ -28,9 +28,14 @@ describe('New booking, stay and room', () => {
       }),
     );
   });
-  afterEach(() => localStorage.clear());
+  afterEach(() => {
+    vi.useRealTimers();
+    localStorage.clear();
+  });
 
-  async function render() {
+  function render() {
+    // availability is debounced: drive the debounce with fake time, never a real wait
+    vi.useFakeTimers();
     TestBed.configureTestingModule({
       imports: [BookingNew],
       providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
@@ -38,8 +43,7 @@ describe('New booking, stay and room', () => {
     const fixture = TestBed.createComponent(BookingNew);
     http = TestBed.inject(HttpTestingController);
     fixture.detectChanges();
-    // availability is debounced
-    await new Promise((r) => setTimeout(r, 350));
+    vi.advanceTimersByTime(300);
     const req = http.expectOne((r) => r.url === '/api/rooms/available');
     expect(req.request.params.get('check_out')).not.toBe(req.request.params.get('check_in'));
     req.flush({
@@ -52,8 +56,8 @@ describe('New booking, stay and room', () => {
     return fixture.componentInstance as any;
   }
 
-  it('groups free rooms by type, cheapest first, and starts tonight', async () => {
-    const c = await render();
+  it('groups free rooms by type, cheapest first, and starts tonight', () => {
+    const c = render();
     expect(c.offers().map((o: { name: string; rooms: unknown[] }) => [o.name, o.rooms.length])).toEqual([
       ['Standard', 2],
       ['Deluxe', 1],
@@ -62,8 +66,8 @@ describe('New booking, stay and room', () => {
     expect(c.checkIn()).toBe(c.today);
   });
 
-  it('keeps Continue disabled with a reason until the rooms sleep everyone', async () => {
-    const c = await render();
+  it('keeps Continue disabled with a reason until the rooms sleep everyone', () => {
+    const c = render();
     expect(c.stayBlocked()).toBe('Add at least one room.');
 
     c.adults.set(3);

@@ -15,3 +15,16 @@ Angular 21, standalone components, zoneless, Vitest.
   `{{ nights(b) }}`). Use a pure pipe, a `computed()`, or a field
   precomputed when the data arrives. Template calls run on every check
   for every row.
+
+## Unit tests
+
+- Specs that depend on time (debounce, polling, toasts, delays) use
+  `vi.useFakeTimers()` and `vi.advanceTimersByTime(...)`, and restore with
+  `vi.useRealTimers()` in `afterEach`. Never wait with a real
+  `setTimeout` promise: it adds wall time to every run and, under CPU
+  load, pushes slow specs past the 5 s timeout.
+- `ng test` runs Vitest with `isolate: false`, so spec files in one worker
+  share globals. `src/test-setup.ts` clears storage after each test; don't
+  rely on state left by another file.
+- The worker count is capped in `vitest.config.ts` (4). Don't raise it or
+  the test timeout to fix a slow spec: make the spec cheaper.
