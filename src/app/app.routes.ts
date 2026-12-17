@@ -2,6 +2,7 @@ import { inject } from '@angular/core';
 import { Routes, UrlSegment } from '@angular/router';
 
 import { authGuard, guestOnlyGuard } from './core/guards/auth.guard';
+import { guestToAccountGuard } from './core/guards/guest-redirect.guard';
 import { AuthService } from './core/services/auth.service';
 import { PublicSiteService } from './core/services/public-site.service';
 import { confirmDiscardChanges } from './shared/ui/unsaved-changes';
@@ -24,7 +25,10 @@ export const routes: Routes = [
     // Each role lands on its main screen; super_admin has no hotel bookings.
     path: '',
     pathMatch: 'full',
-    redirectTo: () => (inject(AuthService).hasRole('super_admin') ? 'admin/hotels' : 'dashboard'),
+    redirectTo: () => {
+      const auth = inject(AuthService);
+      return auth.hasRole('super_admin') ? 'admin/hotels' : auth.hasRole('guest') ? 'account' : 'dashboard';
+    },
   },
   {
     path: 'login',
@@ -55,7 +59,8 @@ export const routes: Routes = [
   {
     path: 'dashboard',
     title: 'Dashboard',
-    canActivate: [authGuard],
+    // guests (still allowed by roles, so old links work) go to /account
+    canActivate: [authGuard, guestToAccountGuard],
     data: { roles: ['guest', 'front_desk', 'hotel_admin', 'accounting'] },
     loadComponent: () => import('./features/dashboard/dashboard').then((m) => m.Dashboard),
   },
