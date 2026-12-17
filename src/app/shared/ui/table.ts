@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { booleanAttribute, Component, computed, contentChild, contentChildren, Directive, effect, inject, input, model, output, signal, TemplateRef } from '@angular/core';
+import { booleanAttribute, Component, computed, contentChild, contentChildren, DestroyRef, Directive, effect, ElementRef, inject, input, model, output, signal, TemplateRef } from '@angular/core';
 
 import { IconComponent } from '../components/icon/icon.component';
 
@@ -47,6 +47,10 @@ export class TableRowActions {
 export class TableCard {
   readonly template = inject(TemplateRef);
 }
+
+/** Table widths at which rows become cards; table.scss uses the same values in its container queries. */
+export const CARD_WIDTH = 640;
+export const CARD_WIDTH_EARLY = 900;
 
 /**
  * Data table: sortable headers, row hover, row actions, pagination.
@@ -96,6 +100,25 @@ export class Table<T extends Record<string, any>> {
   private readonly cells = contentChildren(TableCell);
   protected readonly actions = contentChild(TableRowActions);
   protected readonly card = contentChild(TableCard);
+
+  /**
+   * Which layout the container queries show: true = cards, false = table
+   * cells, null = not measured yet (render both, as the CSS expects). With
+   * an appCard template each row then renders only the visible half; the
+   * CSS still does all the styling.
+   */
+  readonly cardMode = signal<boolean | null>(null);
+
+  constructor() {
+    const host: HTMLElement = inject(ElementRef).nativeElement;
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(([entry]) => {
+      const early = host.classList.contains('has-actions') || host.classList.contains('cards-early');
+      this.cardMode.set(entry.contentRect.width <= (early ? CARD_WIDTH_EARLY : CARD_WIDTH));
+    });
+    observer.observe(host);
+    inject(DestroyRef).onDestroy(() => observer.disconnect());
+  }
 
   protected readonly cellTemplates = computed(() => new Map(this.cells().map((c) => [c.appCell(), c.template])));
   protected readonly skeletonRows = computed(() => Array.from({ length: this.loadingRows() }, (_, i) => i));

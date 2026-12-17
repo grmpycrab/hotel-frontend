@@ -231,7 +231,8 @@ tbody tr:is(:hover, :focus-within) .row-actions {
 }
 
 /* Rows become cards when the table itself is narrow: under 640px, or under
-   900px for tables with row actions or the `cards-early` class. With an
+   900px for tables with row actions or the `cards-early` class (keep in step
+   with CARD_WIDTH / CARD_WIDTH_EARLY in table.ts). With an
    appCard template the row is that card; otherwise each cell shows its
    column label (label: value). */
 @mixin cards {
