@@ -99,9 +99,19 @@
     @if (visiblePast().length) {
       <section class="past" aria-labelledby="past-title">
         <h2 id="past-title" class="section-title">Past and cancelled</h2>
-        <ng-container
-          *ngTemplateOutlet="bookingTable; context: { $implicit: visiblePast(), caption: 'Past and cancelled bookings', page: pastPage(), total: pastTotal(), past: true, loading: !pastReady(), loadingRows: visiblePast().length }"
-        />
+        <!-- below the fold: rows render when the section scrolls into view; until
+             then the table's own skeleton keeps the same height (no layout shift) -->
+        @defer (on viewport) {
+          <ng-container
+            *ngTemplateOutlet="bookingTable; context: { $implicit: visiblePast(), caption: 'Past and cancelled bookings', page: pastPage(), total: pastTotal(), past: true }"
+          />
+        } @placeholder {
+          <div>
+            <ng-container
+              *ngTemplateOutlet="bookingTable; context: { $implicit: [], caption: 'Past and cancelled bookings', page: pastPage(), total: pastTotal(), past: true, loading: true, loadingRows: visiblePast().length }"
+            />
+          </div>
+        }
       </section>
     }
   }
@@ -143,14 +153,14 @@
     </ng-template>
     <ng-template appCell="status" let-b>
       <app-status-pill [status]="b.status" />
-      @if (owes(b); as due) { <app-status-pill status="unpaid" [label]="'Balance due ' + (due | money)" /> }
+      @if (owes(b); as due) { <app-status-pill status="unpaid" [label]="'Balance due ' + (due | money: currency())" /> }
     </ng-template>
     <ng-template appCell="total" let-b>
       @if (b.status === 'cancelled') {
         <!-- not revenue: muted and struck through -->
-        <s class="void" [attr.aria-label]="(b.total_price | money) + ', cancelled'">{{ b.total_price | money }}</s>
+        <s class="void" [attr.aria-label]="(b.total_price | money: currency()) + ', cancelled'">{{ b.total_price | money: currency() }}</s>
       } @else {
-        {{ b.total_price | money }}
+        {{ b.total_price | money: currency() }}
       }
     </ng-template>
     <!-- narrow: avatar, guest, #id, status / dates and nights / rooms, total, next step, ⋯ -->
@@ -166,7 +176,7 @@
           }
           <span class="lc-meta">#{{ b.id }}</span>
           <app-status-pill class="lc-end" [status]="b.status" />
-          @if (owes(b); as due) { <app-status-pill status="unpaid" [label]="'Balance due ' + (due | money)" /> }
+          @if (owes(b); as due) { <app-status-pill status="unpaid" [label]="'Balance due ' + (due | money: currency())" /> }
         </div>
         <div class="lc-line">
           @if (!isGuest) { {{ b.check_in | date: 'MMM d' }} – {{ b.check_out | date: 'MMM d, y' }} · }
@@ -175,9 +185,9 @@
         <div class="lc-foot">
           <span class="lc-meta rooms" [title]="roomNumbers(b)">{{ roomsShort(b) }}</span>
           @if (b.status === 'cancelled') {
-            <s class="lc-amount void" [attr.aria-label]="(b.total_price | money) + ', cancelled'">{{ b.total_price | money }}</s>
+            <s class="lc-amount void" [attr.aria-label]="(b.total_price | money: currency()) + ', cancelled'">{{ b.total_price | money: currency() }}</s>
           } @else {
-            <span class="lc-amount">{{ b.total_price | money }}</span>
+            <span class="lc-amount">{{ b.total_price | money: currency() }}</span>
           }
           <span class="lc-actions" (click)="$event.stopPropagation()" (keydown)="$event.stopPropagation()">
             @if (nextStep(b); as a) {
