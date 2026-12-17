@@ -1,4 +1,4 @@
-import { CartLine } from '../../core/models/public.models';
+import { CartLine, TimeFormat } from '../../core/models/public.models';
 
 const cents = (amount: string): number => Math.round(Number(amount) * 100);
 
@@ -47,11 +47,28 @@ export function longDate(date: string): string {
   });
 }
 
+/** 'HH:MM' in the hotel's time format: '14:00' -> '2:00 PM' (12h, the default) or '14:00' (24h). */
+export function hotelTime(time: string | null | undefined, format: TimeFormat | null | undefined = '12h'): string {
+  const m = /^(\d{1,2}):(\d{2})/.exec(time ?? '');
+  if (!m) return time ?? '';
+  const h = Number(m[1]);
+  if (format === '24h') return `${String(h).padStart(2, '0')}:${m[2]}`;
+  return `${h % 12 || 12}:${m[2]} ${h < 12 ? 'AM' : 'PM'}`;
+}
+
 export const PAYMENT_LABEL: Record<string, string> = {
   cash: 'Cash at the hotel',
   gcash: 'GCash',
   card: 'Credit / debit card',
   bank_transfer: 'Bank transfer',
+};
+
+/** The confirmed line when a hotel takes one method only (no choice to make). */
+export const PAYMENT_CONFIRMED: Record<string, string> = {
+  cash: 'You’ll pay at the hotel · Cash',
+  gcash: 'You’ll pay by GCash before you arrive',
+  card: 'You’ll pay at the hotel · Credit or debit card',
+  bank_transfer: 'You’ll pay by bank transfer before you arrive',
 };
 
 export const PAYMENT_HELP: Record<string, string> = {

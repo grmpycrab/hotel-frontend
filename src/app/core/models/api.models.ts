@@ -51,6 +51,8 @@ export interface TenantHotel {
   city?: string | null;
   /** front desk may check out a guest who still owes money */
   allow_frontdesk_checkout_with_balance?: boolean;
+  /** no payment method saved for the public page (guests are offered cash); hotel admin is warned */
+  payment_methods_missing?: boolean;
   /** number of rooms (sizes the room board's loading skeleton) */
   room_count?: number;
   logo_url: string | null;

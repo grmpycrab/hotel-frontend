@@ -10,6 +10,7 @@ import {
   SettingsPhoto,
   SettingsRoomType,
 } from '../../core/services/public-page-settings.service';
+import { TenantService } from '../../core/services/tenant.service';
 import { PublicSiteService } from '../../core/services/public-site.service';
 import { apiFieldErrors } from '../../core/utils/api-error';
 import { IconComponent, iconOrDefault } from '../../shared/components/icon/icon.component';
@@ -34,6 +35,7 @@ interface ProfileForm {
   longitude: string;
   check_in_time: string;
   check_out_time: string;
+  time_format: '12h' | '24h';
   cancellation_policy: string;
   payment_methods: string[];
   contact_phone: string;
@@ -51,7 +53,7 @@ interface RoomTypeForm {
 
 const PROFILE_FIELDS = [
   'theme_color', 'description', 'address', 'city', 'province', 'country', 'latitude', 'longitude',
-  'check_in_time', 'check_out_time', 'cancellation_policy', 'payment_methods', 'contact_phone',
+  'check_in_time', 'check_out_time', 'time_format', 'cancellation_policy', 'payment_methods', 'contact_phone',
   'contact_email', 'facebook_url', 'is_public', 'amenity_ids',
 ] as const;
 
@@ -71,6 +73,7 @@ function profileForm(s: PublicPageSettings): ProfileForm {
     longitude: h.longitude ?? '',
     check_in_time: h.check_in_time,
     check_out_time: h.check_out_time,
+    time_format: h.time_format ?? '12h',
     cancellation_policy: h.cancellation_policy ?? '',
     payment_methods: [...h.payment_methods],
     contact_phone: h.contact_phone ?? '',
@@ -105,6 +108,7 @@ const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 })
 export class PublicPageSettingsPage implements HasUnsavedChanges {
   private readonly api = inject(PublicPageSettingsService);
+  private readonly tenant = inject(TenantService);
   private readonly site = inject(PublicSiteService);
   private readonly toast = inject(ToastService);
   private readonly dialogs = inject(Dialogs);
@@ -193,6 +197,7 @@ export class PublicPageSettingsPage implements HasUnsavedChanges {
     if (on && i < 0) l.push(value);
     if (!on && i >= 0) l.splice(i, 1);
     if (typeof value === 'number') (l as number[]).sort((a, b) => a - b);
+    if (on && this.errors()['payment_methods']) this.errors.update(({ payment_methods: _, ...rest }) => rest);
     this.touched();
   }
 
@@ -206,6 +211,11 @@ export class PublicPageSettingsPage implements HasUnsavedChanges {
       }
     }
     if (!Object.keys(changes).length) return;
+    // guests must always have a way to pay (the API checks this too)
+    if (!this.form.payment_methods.length) {
+      this.errors.set({ payment_methods: 'Choose at least one payment method.' });
+      return;
+    }
     // coordinates travel together (the API takes both or neither)
     if ('latitude' in changes || 'longitude' in changes) {
       changes['latitude'] = this.form.latitude.trim();
@@ -343,6 +353,8 @@ export class PublicPageSettingsPage implements HasUnsavedChanges {
   private apply(s: PublicPageSettings, resetProfile: boolean, resetType?: number): void {
     const keepProfile = !resetProfile && this.profileDirty() ? this.form : null;
     this.settings.set(s);
+    // the dashboard's "no payment methods" warning follows what is saved
+    this.tenant.hotel.update((h) => h && { ...h, payment_methods_missing: !s.hotel.payment_methods.length });
     this.saved = profileForm(s);
     this.form = keepProfile ?? profileForm(s);
     for (const t of s.room_types) {

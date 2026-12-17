@@ -168,6 +168,10 @@ export class Dashboard implements OnInit {
   private readonly rating = signal<{ avg: number | null; count: number } | null | undefined>(undefined);
   private readonly awaitingReply = signal(0);
   protected readonly reviewsOn = this.tenant.reviewsEnabled;
+  /** hotel admin: the public page has no payment method saved */
+  protected readonly noPaymentMethods = computed(
+    () => this.auth.hasRole('hotel_admin') && !!this.tenant.hotel()?.payment_methods_missing,
+  );
   /** sizes the room board's skeleton */
   protected readonly roomCount = computed(() => this.tenant.hotel()?.room_count);
   /** the 7-day timeline renders a frame after the data, so its arrival isn't one long frame */

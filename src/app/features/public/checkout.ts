@@ -9,7 +9,7 @@ import { apiErrorMessage } from '../../core/utils/api-error';
 import { IconComponent } from '../../shared/components/icon/icon.component';
 import { PricePipe } from '../../shared/pipes/price.pipe';
 import { Button, Control, Field } from '../../shared/ui';
-import { cartCapacity, cartRooms, cartTotal, lineTotal, longDate, nightsBetween, PAYMENT_HELP, PAYMENT_LABEL } from './cart';
+import { cartCapacity, cartRooms, cartTotal, hotelTime, lineTotal, longDate, nightsBetween, PAYMENT_CONFIRMED, PAYMENT_HELP, PAYMENT_LABEL } from './cart';
 import { GuestAuth } from './guest-auth';
 import { PublicHotelStore } from './public-hotel.store';
 import { rememberBooking } from './confirmation';
@@ -64,8 +64,14 @@ export class Checkout {
   protected readonly rooms = computed(() => cartRooms(this.lines()));
   protected readonly lineTotal = lineTotal;
   protected readonly longDate = longDate;
+  protected readonly hotelTime = hotelTime;
   protected readonly paymentLabel = (m: string) => PAYMENT_LABEL[m] ?? m;
   protected readonly paymentHelp = (m: string) => PAYMENT_HELP[m] ?? '';
+  protected readonly paymentConfirmed = (m: string) => PAYMENT_CONFIRMED[m] ?? `You’ll pay by ${PAYMENT_LABEL[m] ?? m}`;
+  /** what the hotel accepts (the API always sends at least one) */
+  protected readonly methods = computed(() => this.hotel()?.payment_methods ?? []);
+  /** Continue was pressed on the rooms step: only then is the capacity problem an error */
+  protected readonly roomsTried = signal(false);
 
   /** The signed-in guest, only when the account belongs to this hotel. */
   protected readonly guest = computed(() => {
@@ -89,10 +95,14 @@ export class Checkout {
       this.step();
       queueMicrotask(() => this.heading()?.nativeElement.focus());
     });
+    // one method: it is chosen for the guest (shown as a confirmed line, not a choice);
+    // a method the hotel no longer takes is dropped
     effect(() => {
-      const methods = this.hotel()?.payment_methods ?? [];
-      if (!this.paymentMethod && methods.length === 1) {
+      const methods = this.methods();
+      if (methods.length === 1) {
         this.paymentMethod = methods[0];
+      } else if (this.paymentMethod && !methods.includes(this.paymentMethod)) {
+        this.paymentMethod = '';
       }
     });
   }
@@ -104,6 +114,7 @@ export class Checkout {
   }
 
   protected next(): void {
+    if (this.step() === 'rooms') this.roomsTried.set(true);
     if (this.step() === 'rooms' && !this.short() && this.lines().length) {
       this.step.set('guest');
     } else if (this.step() === 'guest' && this.guest()) {

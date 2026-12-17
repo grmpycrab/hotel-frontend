@@ -214,7 +214,7 @@
         <dl class="know">
           <div>
             <dt><app-icon name="clock" /> Check-in / check-out</dt>
-            <dd>Check-in from {{ h.check_in_time }} · Check-out until {{ h.check_out_time }}</dd>
+            <dd>Check-in from {{ hotelTime(h.check_in_time, h.time_format) }} · Check-out until {{ hotelTime(h.check_out_time, h.time_format) }}</dd>
           </div>
           @if (h.cancellation_policy) {
             <div>

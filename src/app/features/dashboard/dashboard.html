@@ -24,6 +24,15 @@
   }
 </app-page-header>
 
+@if (noPaymentMethods()) {
+  <!-- hotel admin: the public page has no payment method; guests are offered cash -->
+  <div class="setup-warning" role="status">
+    <app-icon name="wallet" />
+    <p>No payment methods are set for your public page, so guests are offered cash at the hotel.</p>
+    <a appButton variant="secondary" size="sm" routerLink="/public-page">Choose payment methods</a>
+  </div>
+}
+
 @if (error() && !loading()) {
   <app-error-state title="Couldn't load the dashboard" [error]="error()" (retry)="load()" />
 } @else {
