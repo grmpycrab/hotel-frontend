@@ -21,7 +21,7 @@
         <div class="body">
           <h2>{{ t.name }}</h2>
           <p class="facts">
-            <span><app-icon name="users" /> Sleeps {{ t.capacity }}</span>
+            <span><app-icon name="users" edge="start" /> Sleeps {{ t.capacity }}</span>
             <span><app-icon name="bed" /> {{ roomCount().get(t.id) ?? 0 }} room{{ roomCount().get(t.id) === 1 ? '' : 's' }}</span>
           </p>
           <p class="rate"><strong>{{ t.base_rate | money: currency() }}</strong> <span class="muted">/ night base</span></p>

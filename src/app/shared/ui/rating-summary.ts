@@ -23,7 +23,7 @@ export const CATEGORY_LABEL: Record<ReviewCategory, string> = {
     @if (!s) {
       <div class="rating-summary" aria-busy="true" aria-label="Loading the rating summary">
         <div class="headline">
-          <p class="big"><span class="app-bone" style="--w: 2.5ch"></span><span class="out-of"> / 5</span></p>
+          <p class="big t-optical-start"><span class="app-bone" style="--w: 2.5ch"></span><span class="out-of"> / 5</span></p>
           <p class="meta"><span class="app-bone" style="--w: 9rem"></span></p>
           <span class="toggle" aria-hidden="true"><span class="app-bone" style="--w: 7rem"></span></span>
         </div>
@@ -43,7 +43,7 @@ export const CATEGORY_LABEL: Record<ReviewCategory, string> = {
       <!-- the average once: big number, stars, count (no second "★ 3.0") -->
       <div class="headline">
         @if (s.rating_count > 0) {
-          <p class="big">{{ average() }}<span class="out-of"> / 5</span></p>
+          <p class="big t-optical-start">{{ average() }}<span class="out-of"> / 5</span></p>
           <p class="meta">
             <app-stars [value]="+average()" />
             <span>{{ s.rating_count }} review{{ s.rating_count === 1 ? '' : 's' }}</span>

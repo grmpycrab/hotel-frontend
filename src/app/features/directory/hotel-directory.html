@@ -13,7 +13,7 @@
 
 <main id="main" tabindex="-1">
   <div class="intro">
-    <h1>Find a place to stay</h1>
+    <h1 class="t-optical-start">Find a place to stay</h1>
     <p>Book directly with local hotels</p>
   </div>
 
@@ -88,7 +88,7 @@
                   <app-star-display [average]="hotel.rating_avg" [count]="hotel.rating_count" emptyLabel="New · no reviews yet" />
                 </div>
                 @if (hotel.place) {
-                  <p class="place"><app-icon name="mapPin" />{{ hotel.place }}</p>
+                  <p class="place"><app-icon name="mapPin" edge="start" />{{ hotel.place }}</p>
                 }
                 @if (hotel.amenities.length) {
                   <ul class="amenities" aria-label="Amenities">
@@ -102,9 +102,9 @@
                     <p class="price">from <strong>{{ hotel.from_rate | money: hotel.currency : '1.0-0' }}</strong>/night</p>
                   }
                   @if (hotel.internal) {
-                    <a class="visit" [routerLink]="hotel.url">View hotel<span class="visually-hidden">: {{ hotel.name }}</span><app-icon name="arrowRight" /></a>
+                    <a class="visit" [routerLink]="hotel.url">View hotel<span class="visually-hidden">: {{ hotel.name }}</span><app-icon name="arrowRight" edge="end" /></a>
                   } @else {
-                    <a class="visit" [href]="hotel.url" (click)="visit($event, hotel)">View hotel<span class="visually-hidden">: {{ hotel.name }}</span><app-icon name="arrowRight" /></a>
+                    <a class="visit" [href]="hotel.url" (click)="visit($event, hotel)">View hotel<span class="visually-hidden">: {{ hotel.name }}</span><app-icon name="arrowRight" edge="end" /></a>
                   }
                 </div>
               </div>

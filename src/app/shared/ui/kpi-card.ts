@@ -34,7 +34,7 @@ export interface KpiTrend {
           @if (icon()) { <span class="icon" aria-hidden="true"></span> }
         </span>
         <span class="value-row">
-          <strong class="value"><span class="app-bone" style="--w: 4ch"></span></strong>
+          <strong class="value t-optical-start"><span class="app-bone" style="--w: 4ch"></span></strong>
           @if (sparkline() !== null) { <span class="spark"></span> }
         </span>
         @if (hasTrendLine()) { <span class="trend"><span class="app-bone" style="--w: 75%"></span></span> }
@@ -52,7 +52,7 @@ export interface KpiTrend {
         @if (icon()) { <span class="icon" aria-hidden="true"><app-icon [name]="icon()!" /></span> }
       </span>
       <span class="value-row">
-        <strong class="value" [class.zero]="value() === 0 && !alert()" [appCountUp]="value()" [countUpFormat]="format()" [countUpAnimate]="animate()"></strong>
+        <strong class="value t-optical-start" [class.zero]="value() === 0 && !alert()" [appCountUp]="value()" [countUpFormat]="format()" [countUpAnimate]="animate()"></strong>
         <!-- the chart's slot is kept even before there are two points to draw -->
         @if (sparkline() !== null) {
           <svg class="spark" viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true">

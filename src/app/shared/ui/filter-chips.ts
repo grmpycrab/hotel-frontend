@@ -121,11 +121,12 @@ export interface FilterChip {
       font-weight: var(--weight-strong);
     }
     .chip:focus-visible { outline: none; box-shadow: var(--focus-ring); }
-    /* selected: accent tint and a full accent border, clearly unlike the rest */
+    /* selected: accent fill and colour only. The border keeps its 1px width
+       in every state, so a selected chip is no larger than the rest and its
+       visible edge stays on the content edge. */
     .chip[aria-pressed='true'] {
       border-color: var(--primary);
-      background: color-mix(in srgb, var(--primary) 14%, var(--surface));
-      box-shadow: inset 0 0 0 1px var(--primary);
+      background: color-mix(in srgb, var(--primary) 18%, var(--surface));
       color: var(--primary-text);
       font-weight: var(--weight-strong);
     }
