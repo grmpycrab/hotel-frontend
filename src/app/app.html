@@ -18,6 +18,15 @@
             <span>{{ h.city || h.code }}</span>
           </span>
         </div>
+      } @else if (hotelPending()) {
+        <!-- the chip's place is kept while the hotel loads, so the nav doesn't move -->
+        <div class="hotel-chip" aria-hidden="true">
+          <span class="hotel-logo"></span>
+          <span class="hotel-name">
+            <strong><span class="app-bone" style="--w: 7rem"></span></strong>
+            <span><span class="app-bone" style="--w: 4rem"></span></span>
+          </span>
+        </div>
       }
 
       <p class="nav-label">Navigation</p>

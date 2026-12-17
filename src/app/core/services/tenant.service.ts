@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { computed, effect, inject, Injectable, signal } from '@angular/core';
+import { computed, effect, inject, Injectable, signal, untracked } from '@angular/core';
 
 import { API_BASE_URL } from '../config/api.config';
 import { ApiResponse, TenantHotel } from '../models/api.models';
@@ -20,6 +20,8 @@ export class TenantService {
   private readonly auth = inject(AuthService);
 
   readonly hotel = signal<TenantHotel | null>(null);
+  /** true while GET /api/hotel is on its way (the sidebar keeps the chip's place) */
+  readonly pending = signal(false);
   readonly currency = computed(() => this.hotel()?.currency || DEFAULT_CURRENCY);
   /** IANA zone; undefined means the browser's own */
   readonly timeZone = computed(() => this.hotel()?.time_zone || undefined);
@@ -38,11 +40,18 @@ export class TenantService {
         this.hotel.set(null);
         return;
       }
-      if (this.hotel()?.id === hotelId) return;
+      if (untracked(this.hotel)?.id === hotelId) return;
+      this.pending.set(true);
       this.http.get<ApiResponse<TenantHotel>>(`${this.apiUrl}/hotel`).subscribe({
-        next: (res) => this.hotel.set(res.data),
+        next: (res) => {
+          this.hotel.set(res.data);
+          this.pending.set(false);
+        },
         // Branding is optional: keep the default look if it can't be loaded.
-        error: () => this.hotel.set(null),
+        error: () => {
+          this.hotel.set(null);
+          this.pending.set(false);
+        },
       });
     });
   }

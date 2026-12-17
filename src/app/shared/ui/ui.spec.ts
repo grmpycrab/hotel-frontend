@@ -18,6 +18,7 @@ import {
   KpiCard,
   LiveDot,
   PageHeader,
+  RatingSummary,
   Skeleton,
   sparkPath,
   StatusPill,
@@ -185,6 +186,75 @@ describe('KpiCard', () => {
     expect($(f, '.trend').classList).toContain('bad');
     expect($(f, '[role=progressbar]').getAttribute('aria-valuenow')).toBe('78');
     expect($(f, '.spark path')).not.toBeNull();
+  });
+});
+
+describe('Loading states (skeleton inside the component, same layout)', () => {
+  @Component({
+    imports: [KpiCard],
+    template: `<app-kpi-card label="Occupancy" icon="bed" [loading]="loading()" [value]="78" detail="39 of 50 rooms" [sparkline]="[3, 5]" />`,
+  })
+  class KpiHost {
+    loading = signal(true);
+  }
+
+  it('KPI card: same lines while loading, then the content fades in', () => {
+    const f = render(KpiHost);
+    expect($(f, '.card').getAttribute('aria-busy')).toBe('true');
+    expect($$(f, '.card > *').map((e) => e.className)).toEqual(['head', 'value-row', 'trend', 'detail']);
+    expect($(f, '.icon')).not.toBeNull();
+    f.componentInstance.loading.set(false);
+    f.detectChanges();
+    expect($(f, '.card').classList).toContain('reveal');
+    expect($(f, '.value').textContent).toBe('78');
+    // no trend yet, but the card keeps its trend line (charts always have one)
+    expect($$(f, '.card > *').map((e) => e.className.split(' ')[0])).toEqual(['head', 'value-row', 'trend', 'detail']);
+  });
+
+  @Component({
+    imports: [Table],
+    template: `<app-table caption="Guests" [rows]="[]" [columns]="columns" [loading]="true" [loadingRows]="3" />`,
+  })
+  class TableHost {
+    columns: TableColumn[] = [{ key: 'guest', label: 'Guest', skeleton: 'person' }, { key: 'total', label: 'Total', align: 'end' }];
+  }
+
+  it('Table: real header and skeleton rows', () => {
+    const f = render(TableHost);
+    expect($$(f, 'thead th').map((th) => th.textContent?.trim())).toEqual(['Guest', 'Total']);
+    expect($$(f, 'tbody tr.skeleton').length).toBe(3);
+    expect($$(f, 'tbody tr:first-child td').length).toBe(2);
+    expect($(f, 'tbody .person-bone .avatar-bone')).not.toBeNull();
+  });
+
+  @Component({
+    imports: [FilterChips],
+    template: `<app-filter-chips [chips]="chips" allLabel="All" [allCount]="null" />`,
+  })
+  class ChipsHost {
+    chips: FilterChip[] = [{ value: 'a', label: 'Arriving', count: null }, { value: 'o', label: 'Overdue', count: 0, quiet: true }];
+  }
+
+  it('Filter chips: labels at once, count slots kept, quiet chip dimmed at 0', () => {
+    const f = render(ChipsHost);
+    expect($$(f, '.chip .label').map((l) => l.textContent?.trim())).toEqual(['All', 'Arriving', 'Overdue']);
+    expect($$(f, '.chip .count .app-bone').length).toBe(2);
+    const overdue = $$(f, '.chip')[2];
+    expect(overdue.classList).toContain('dim');
+    expect(overdue.getAttribute('tabindex')).toBe('-1');
+  });
+
+  @Component({
+    imports: [RatingSummary],
+    template: `<app-rating-summary [summary]="null" />`,
+  })
+  class SummaryHost {}
+
+  it('Rating summary: the layout with bones while loading', () => {
+    const f = render(SummaryHost);
+    expect($(f, '.rating-summary').getAttribute('aria-busy')).toBe('true');
+    expect($$(f, '.bars:not(.categories) li').length).toBe(5);
+    expect($$(f, '.categories li').length).toBe(4);
   });
 });
 

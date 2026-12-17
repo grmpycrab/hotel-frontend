@@ -15,21 +15,52 @@
   color: var(--text);
   text-decoration: none;
   transition:
-    transform var(--duration-fast) var(--ease-out),
-    border-color var(--duration-fast) var(--ease-out),
-    box-shadow var(--duration-fast) var(--ease-out);
+    transform var(--dur-fast) var(--ease-in-out),
+    border-color var(--dur-fast) var(--ease-in-out);
+}
+
+/* the raised shadow sits on a layer that fades in: opacity, not box-shadow, is animated */
+a.card {
+  position: relative;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    box-shadow: var(--shadow-raised);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--dur-fast) var(--ease-in-out);
+  }
 }
 
 a.card:hover,
 a.card:focus-visible {
   outline: none;
-  transform: translateY(-2px);
+  transform: translateY(var(--lift));
   border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
-  box-shadow: var(--shadow-raised);
+
+  &::after {
+    opacity: 1;
+  }
 }
 
 a.card:focus-visible {
   box-shadow: var(--focus-ring);
+}
+
+/* skeleton -> content: the lines crossfade, the card itself stays put */
+.reveal > * {
+  animation: app-fade-in var(--dur-fast) var(--ease-out) both;
+}
+
+/* skeleton: an empty chip and chart slot, same size as the real ones */
+.card[aria-busy] {
+  .icon,
+  .spark {
+    display: block;
+  }
 }
 
 .head,
@@ -91,6 +122,16 @@ a.card:focus-visible {
   color: var(--text-secondary);
 }
 
+/* the detail always takes two lines (longer text is cut, full text in the
+   title), so a long detail arriving with the data doesn't grow the row */
+.detail {
+  display: -webkit-box;
+  min-height: 2lh;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
 .trend.good {
   color: var(--success-text);
 }
@@ -112,7 +153,9 @@ a.card:focus-visible {
     height: 100%;
     border-radius: inherit;
     background: var(--primary);
-    transition: width var(--duration-slow) var(--ease-out);
+    /* fills by scaling, not by animating width */
+    transform-origin: left;
+    transition: transform var(--dur-slow) var(--ease-in-out);
   }
 }
 

@@ -1,4 +1,4 @@
-<div class="timeline" role="region" [attr.aria-label]="caption()" tabindex="0" [style.--days]="days()">
+<div class="timeline" role="region" [attr.aria-label]="caption()" [attr.aria-busy]="loading() || null" tabindex="0" [style.--days]="days()">
   <div class="row header" aria-hidden="true">
     <div class="room-cell">Room</div>
     @for (d of dates(); track d) {
@@ -12,8 +12,13 @@
   @for (lane of lanes(); track lane.id) {
     <div class="row">
       <div class="room-cell">
-        <strong>{{ lane.number }}</strong>
-        <span class="muted">{{ lane.type }}</span>
+        @if (loading()) {
+          <strong><span class="app-bone" style="--w: 2.5rem"></span></strong>
+          <span class="muted"><span class="app-bone" style="--w: 4rem"></span></span>
+        } @else {
+          <strong>{{ lane.number }}</strong>
+          <span class="muted">{{ lane.type }}</span>
+        }
       </div>
       <div class="lane">
         @for (d of dates(); track d) {

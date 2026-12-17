@@ -35,8 +35,11 @@ export interface Crumb {
         </nav>
       }
       <h1>{{ title() }}</h1>
-      @if (hotelName()) { <p class="hotel">{{ hotelName() }}</p> }
-      @if (subtitle()) { <p>{{ subtitle() }}</p> }
+      <!-- the hotel's line is kept for its staff while the hotel loads -->
+      @if (isStaff()) { <p class="hotel">{{ hotelName() ?? '\u00a0' }}</p> }
+      <!-- a bound subtitle keeps its line while it is null (loading), so the
+           header doesn't grow when it arrives -->
+      @if (subtitle() !== undefined) { <p>{{ subtitle() ?? '\u00a0' }}</p> }
       <ng-content select="[subtitle]" />
     </div>
     <div class="actions"><ng-content /></div>
@@ -97,13 +100,13 @@ export interface Crumb {
 })
 export class PageHeader {
   readonly title = input.required<string>();
-  readonly subtitle = input<string | null>(null);
+  /** undefined: no subtitle; null: still loading (its line is kept) */
+  readonly subtitle = input<string | null | undefined>(undefined);
   readonly crumbs = input<Crumb[]>([]);
 
   private readonly tenant = inject(TenantService);
   private readonly auth = inject(AuthService);
   /** staff of one hotel (guests see the hotel elsewhere; super admin has none) */
-  protected readonly hotelName = computed(() =>
-    this.auth.hasRole('hotel_admin', 'front_desk', 'accounting') ? (this.tenant.hotel()?.name ?? null) : null,
-  );
+  protected readonly isStaff = computed(() => this.auth.hasRole('hotel_admin', 'front_desk', 'accounting'));
+  protected readonly hotelName = computed(() => (this.isStaff() ? (this.tenant.hotel()?.name ?? null) : null));
 }

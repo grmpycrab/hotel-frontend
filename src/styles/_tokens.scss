@@ -167,14 +167,26 @@
   --radius-card: 12px;
   --radius-pill: 999px;
 
-  /* ---------- Motion ---------- */
-  --duration-fast: 150ms;
-  --duration-base: 250ms;
-  /* progress bars and count-up only */
-  --duration-slow: 600ms;
+  /* ---------- Motion ----------
+     Only transform and opacity are animated. Entrances (cards, drawers,
+     toasts, dialogs) use --ease-out; things that move between two states
+     (hover lift, FAB collapse, chip selection, sidebar slide) use
+     --ease-in-out. */
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+  --dur-slow: 300ms;
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
-  /* entrance stagger between cards; loop length of skeleton shimmer */
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  /* entrance stagger between cards, capped so the last one starts by 250ms */
   --stagger-step: 50ms;
+  --stagger-max: 250ms;
+  /* how far things travel; all 0 for reduced motion (fades stay) */
+  --enter-y: 8px;
+  --enter-x: 1rem;
+  --enter-scale: 0.98;
+  --slide-x: 100%;
+  --lift: -2px;
+  /* loop length of spinners and the skeleton pulse */
   --duration-loop: 1.2s;
 
   /* ---------- Status colour system (same meaning on every page) ---------- */
@@ -294,14 +306,20 @@
   color-scheme: dark;
 }
 
-/* Non-essential motion off for users who ask for it. */
+/* Reduced motion: no stagger, count-up, slides or lifts. Entrances become
+   plain fades (the distances above go to 0); state changes
+   are instant. */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+  :root {
+    --stagger-step: 0ms;
+    --stagger-max: 0ms;
+    --enter-y: 0px;
+    --enter-x: 0px;
+    --enter-scale: 1;
+    --slide-x: 0px;
+    --lift: 0px;
+  }
+  html {
     scroll-behavior: auto !important;
   }
 }

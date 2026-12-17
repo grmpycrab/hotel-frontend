@@ -19,6 +19,8 @@ const PAD_BOTTOM = 18;
  * Small net-revenue bar chart, one bar per day. One series, so no legend;
  * hover or focus a bar for its value; a visually hidden table carries the
  * same numbers for screen readers.
+ * `loading` keeps the chart's box and axis line (with bones for the dates),
+ * so the bars arrive without moving anything.
  */
 @Component({
   selector: 'app-revenue-chart',
@@ -33,8 +35,13 @@ const PAD_BOTTOM = 18;
         }
       </svg>
       <div class="axis" aria-hidden="true">
-        <span>{{ days()[0]?.date | date: 'MMM d' }}</span>
-        <span>{{ days()[days().length - 1]?.date | date: 'MMM d' }}</span>
+        @if (loading()) {
+          <span><span class="app-bone" style="--w: 3rem"></span></span>
+          <span><span class="app-bone" style="--w: 3rem"></span></span>
+        } @else {
+          <span>{{ days()[0]?.date | date: 'MMM d' }}</span>
+          <span>{{ days()[days().length - 1]?.date | date: 'MMM d' }}</span>
+        }
       </div>
       @if (active() !== null && bars()[active()!]; as b) {
         <div class="tip" role="presentation" [style.left.%]="((b.x + b.width / 2) / w) * 100">
@@ -57,7 +64,7 @@ const PAD_BOTTOM = 18;
     figure { position: relative; margin: 0; }
     svg { display: block; width: 100%; height: 9rem; overflow: visible; }
     .base { stroke: var(--border-strong); stroke-width: 1; vector-effect: non-scaling-stroke; }
-    .bar { fill: var(--primary); transition: opacity var(--duration-fast) var(--ease-out); }
+    .bar { fill: var(--primary); transition: opacity var(--dur-fast) var(--ease-in-out); }
     .bar.neg { fill: var(--danger-text); }
     svg:has(.on) .bar:not(.on) { opacity: 0.45; }
     .hit { fill: transparent; }
@@ -75,6 +82,7 @@ const PAD_BOTTOM = 18;
 })
 export class RevenueChart {
   readonly days = input.required<DayTotal[]>();
+  readonly loading = input(false);
   readonly caption = input('Net received per day');
 
   protected readonly w = W;

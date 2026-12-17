@@ -75,9 +75,11 @@ import { IconComponent, IconName } from '../components/icon/icon.component';
       text-decoration: none;
       white-space: nowrap;
       cursor: pointer;
+      /* the one size animation kept: a 56px fixed button, out of the page flow,
+         so it lays out nothing else; the label fades (opacity) */
       transition:
-        padding var(--duration-fast) var(--ease-out),
-        background-color var(--duration-fast) var(--ease-out);
+        padding var(--dur-base) var(--ease-in-out),
+        background-color var(--dur-fast) var(--ease-in-out);
     }
     .fab:hover {
       background: var(--primary-hover);
@@ -93,8 +95,8 @@ import { IconComponent, IconName } from '../components/icon/icon.component';
       overflow: hidden;
       max-width: 14rem;
       transition:
-        max-width var(--duration-fast) var(--ease-out),
-        opacity var(--duration-fast) var(--ease-out);
+        max-width var(--dur-base) var(--ease-in-out),
+        opacity var(--dur-fast) var(--ease-in-out);
     }
     .fab.mini {
       gap: 0;

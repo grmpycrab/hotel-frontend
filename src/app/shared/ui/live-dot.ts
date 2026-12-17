@@ -30,6 +30,9 @@ import { Component, input } from '@angular/core';
     @keyframes pulse {
       to { transform: scale(2.6); opacity: 0; }
     }
+    @media (prefers-reduced-motion: reduce) {
+      .dot::after { animation: none; }
+    }
   `,
 })
 export class LiveDot {

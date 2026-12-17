@@ -100,6 +100,9 @@ describe('BookingList', () => {
     http.expectOne(past).flush({ message: 'OK', data: { items: [row(2, 'cancelled', '2026-11-02')], pagination: { page: 1, per_page: 20, total: 1 } } });
 
     await fixture.whenStable();
+    // the past table renders a frame after the upcoming one
+    await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
+    await fixture.whenStable();
     const el = fixture.nativeElement as HTMLElement;
     const pastSection = el.querySelector('section.past');
     expect(pastSection?.querySelector('h2')?.textContent).toContain('Past and cancelled');
@@ -110,12 +113,22 @@ describe('BookingList', () => {
 
   it('shows an All chip and a count on each filter chip', async () => {
     fixture.detectChanges();
-    http.expectOne('/api/bookings/counts').flush({ message: 'OK', data: { all: 12, today: 5, arriving: 2, in_house: 3, departing: 1, pending: 4 } });
+    const el = fixture.nativeElement as HTMLElement;
+    const text = () => [...el.querySelectorAll('app-filter-chips .chip')].map((c) => c.textContent?.replace(/\s+/g, ' ').trim());
+    // the row is there before the counts, with the same chips (no insertions later)
+    expect(text()).toEqual(['All', 'Today', 'Arriving', 'In-house', 'Departing', 'Pending', 'Overdue']);
+
+    http
+      .expectOne('/api/bookings/counts')
+      .flush({ message: 'OK', data: { all: 12, today: 5, arriving: 2, in_house: 3, departing: 1, pending: 4, overdue: 0 } });
     http.expectOne(upcoming).flush(EMPTY);
     http.expectOne(past).flush(EMPTY);
     await fixture.whenStable();
 
-    const chips = [...(fixture.nativeElement as HTMLElement).querySelectorAll('app-filter-chips .chip')].map((c) => c.textContent?.replace(/\s+/g, ' ').trim());
-    expect(chips).toEqual(['All 12', 'Today 5', 'Arriving 2', 'In-house 3', 'Departing 1', 'Pending 4']);
+    expect(text()).toEqual(['All 12', 'Today 5', 'Arriving 2', 'In-house 3', 'Departing 1', 'Pending 4', 'Overdue 0']);
+    // nothing overdue: the chip stays (no shift) but is dimmed and out of the tab order
+    const overdue = [...el.querySelectorAll<HTMLElement>('app-filter-chips .chip')].at(-1)!;
+    expect(overdue.classList).toContain('dim');
+    expect(overdue.getAttribute('tabindex')).toBe('-1');
   });
 });

@@ -1,4 +1,4 @@
-import { Component, computed, input, output } from '@angular/core';
+import { Component, computed, effect, input, output } from '@angular/core';
 
 import { Room, Stay } from '../../core/models/api.models';
 import { IconComponent, IconName } from '../../shared/components/icon/icon.component';
@@ -23,10 +23,16 @@ const LEGEND: { state: RoomState; label: string; icon: IconName }[] = [
 ];
 const ICON = Object.fromEntries(LEGEND.map((l) => [l.state, l.icon])) as Record<RoomState, IconName>;
 
+/** tiles the skeleton shows without `skeletonCount`: the last board's size this session, or a guess */
+let lastRoomCount = 12;
+
 /**
  * Whole property at a glance: one tile per room, coloured by what is
  * happening in it today. Built from the rooms list and today's bookings.
  * Clicking a tile emits it (the page opens the room drawer).
+ * `loading` shows the board's own skeleton: the real legend with its counts
+ * blank, and empty tiles of the real size (as many as the last board had).
+ * `animate` pops the tiles in once (the page's first load only).
  */
 @Component({
   selector: 'app-room-board',
@@ -34,10 +40,20 @@ const ICON = Object.fromEntries(LEGEND.map((l) => [l.state, l.icon])) as Record<
   template: `
     <ul class="legend" aria-label="Legend">
       @for (l of legend; track l.state) {
-        <li><span class="swatch" [attr.data-state]="l.state"><app-icon [name]="l.icon" /></span>{{ l.label }} <b [class.t-zero]="!counts()[l.state]">{{ counts()[l.state] }}</b></li>
+        <li>
+          <span class="swatch" [attr.data-state]="l.state"><app-icon [name]="l.icon" /></span>{{ l.label }}
+          <b class="count" [class.t-zero]="!loading() && !counts()[l.state]">{{ loading() ? '' : counts()[l.state] }}</b>
+        </li>
       }
     </ul>
-    <ul class="board">
+    @if (loading()) {
+      <ul class="board" aria-busy="true" aria-label="Loading rooms">
+        @for (i of skeleton(); track i) {
+          <li><span class="tile app-bone"></span></li>
+        }
+      </ul>
+    } @else {
+    <ul class="board" [class.enter]="animate()" [class.app-fade-in]="!animate()">
       @for (t of tiles(); track t.room.id; let i = $index) {
         <li [style.--i]="i">
           <button
@@ -56,6 +72,7 @@ const ICON = Object.fromEntries(LEGEND.map((l) => [l.state, l.icon])) as Record<
         <li class="none">No rooms yet. Add them on the Rooms screen.</li>
       }
     </ul>
+    }
   `,
   styleUrl: './room-board.scss',
 })
@@ -64,11 +81,16 @@ export class RoomBoard {
   /** active bookings whose stay touches today */
   readonly bookings = input.required<Stay[]>();
   readonly today = input.required<string>();
+  readonly loading = input(false);
+  readonly animate = input(false);
+  /** tiles while loading (the hotel's room count, when known) */
+  readonly skeletonCount = input<number | null | undefined>(null);
 
   readonly open = output<RoomTile>();
 
   protected readonly legend = LEGEND;
   protected readonly icon = ICON;
+  protected readonly skeleton = computed(() => Array.from({ length: this.skeletonCount() || lastRoomCount }, (_, i) => i));
 
   protected readonly tiles = computed<RoomTile[]>(() => {
     const today = this.today();
@@ -101,6 +123,10 @@ export class RoomBoard {
         const what = blocked && !booking ? room.status.replace(/_/g, ' ') : LEGEND.find((l) => l.state === state)!.label.toLowerCase();
         return { room, state, booking, label: `Room ${room.room_number} (${room.room_type_name}): ${what}${who}` };
       });
+  });
+
+  private readonly remember = effect(() => {
+    if (!this.loading() && this.rooms().length) lastRoomCount = this.rooms().length;
   });
 
   protected readonly counts = computed(() => {

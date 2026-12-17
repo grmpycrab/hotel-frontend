@@ -11,7 +11,8 @@
   display: grid;
   grid-template-columns: var(--sidebar-width) 1fr;
   min-height: 100vh;
-  transition: grid-template-columns var(--duration-fast) var(--ease-out);
+  /* no transition: animating the column width would re-lay out the whole
+     page every frame; the collapse is an instant state change */
 }
 
 .shell.collapsed {
@@ -432,7 +433,7 @@ nav {
     left: 0;
     width: 260px;
     transform: translateX(-100%);
-    transition: transform var(--duration-fast) var(--ease-out);
+    transition: transform var(--dur-base) var(--ease-in-out);
   }
 
   .shell.drawer-open .sidebar {

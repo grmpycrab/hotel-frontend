@@ -10,6 +10,7 @@ import { Booking, Room, Stay } from '../../../core/models/api.models';
 import { AuthService } from '../../../core/services/auth.service';
 import { BookingAction, BookingCounts, BookingQuery, BookingsService } from '../../../core/services/bookings.service';
 import { RoomsService } from '../../../core/services/rooms.service';
+import { afterFirstPaint } from '../../../shared/motion';
 import { TenantService } from '../../../core/services/tenant.service';
 import { ReviewsService } from '../../../core/services/reviews.service';
 import { addDaysIso, daysBetween } from '../../../core/utils/dates';
@@ -27,7 +28,6 @@ import {
   OverflowMenu,
   PageHeader,
   PreviewLock,
-  Skeleton,
   StatusPill,
   Table,
   TableCard,
@@ -72,7 +72,6 @@ const CALENDAR_DAYS = 14;
     EmptyState,
     ErrorState,
     FilterChips,
-    Skeleton,
     StatusPill,
     Table,
     TableCell,
@@ -93,6 +92,10 @@ export class BookingList implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly reviews = inject(ReviewsService);
   private readonly tenantService = inject(TenantService);
+  /** sizes the calendar's loading skeleton */
+  protected readonly roomCount = computed(() => this.tenantService.hotel()?.room_count);
+  /** the past table (below the fold) renders a frame after the upcoming one */
+  protected readonly pastReady = afterFirstPaint(() => !this.loading());
   /** guests: stays waiting for a review (0 hides the prompt) */
   protected readonly toRate = signal(0);
   // the hotel (and its reviews switch) may load after this page
@@ -126,7 +129,8 @@ export class BookingList implements OnInit {
   });
   protected readonly chips = computed<FilterChip[]>(() => {
     const c = this.counts();
-    const chip = (value: keyof BookingCounts, label: string): FilterChip => ({ value, label, count: c?.[value] });
+    // counts are null until they load: the chips show at once, their count slots kept
+    const chip = (value: keyof BookingCounts, label: string): FilterChip => ({ value, label, count: c ? c[value] : null });
     return this.isGuest
       ? [chip('pending', 'Pending')]
       : [
@@ -135,14 +139,15 @@ export class BookingList implements OnInit {
           chip('in_house', 'In-house'),
           chip('departing', 'Departing'),
           chip('pending', 'Pending'),
-          // only while there is something overdue (or it is the filter in use)
-          ...(c?.overdue || this.chip() === 'overdue' ? [chip('overdue', 'Overdue')] : []),
+          // always there, last, so nothing shifts when counts arrive; dimmed and
+          // out of the tab order while nothing is overdue
+          { ...chip('overdue', 'Overdue'), quiet: true },
         ];
   });
 
   protected readonly columns: TableColumn<Booking>[] = [
     { key: 'id', label: 'Booking', sortable: true, value: (b) => b.id },
-    { key: 'guest', label: 'Guest', sortable: true, value: (b) => b.guest_name },
+    { key: 'guest', label: 'Guest', sortable: true, value: (b) => b.guest_name, skeleton: 'person' },
     { key: 'stay', label: 'Stay', sortable: true, value: (b) => b.check_in },
     { key: 'rooms', label: 'Rooms', value: (b) => roomNumbers(b) },
     { key: 'status', label: 'Status', sortable: true, value: (b) => b.status },

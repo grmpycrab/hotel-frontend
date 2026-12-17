@@ -51,6 +51,8 @@ export interface TenantHotel {
   city?: string | null;
   /** front desk may check out a guest who still owes money */
   allow_frontdesk_checkout_with_balance?: boolean;
+  /** number of rooms (sizes the room board's loading skeleton) */
+  room_count?: number;
   logo_url: string | null;
   theme_color: string | null;
   currency: string;

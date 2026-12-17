@@ -131,7 +131,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   cursor: pointer;
-  transition: box-shadow var(--duration-fast) var(--ease-out);
+  transition: box-shadow var(--dur-fast) var(--ease-in-out);
 
   &:hover {
     box-shadow: var(--shadow-card);

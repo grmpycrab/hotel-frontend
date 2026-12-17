@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { booleanAttribute, Component, computed, contentChild, contentChildren, Directive, inject, input, model, output, TemplateRef } from '@angular/core';
+import { booleanAttribute, Component, computed, contentChild, contentChildren, Directive, effect, inject, input, model, output, signal, TemplateRef } from '@angular/core';
 
 import { IconComponent } from '../components/icon/icon.component';
 
@@ -13,6 +13,8 @@ export interface TableColumn<T = any> {
   value?: (row: T) => string | number | null | undefined;
   /** supporting detail (email, nights, …): hidden first when the table gets narrow */
   secondary?: boolean;
+  /** loading skeleton for a custom cell: 'person' = avatar + name + muted line */
+  skeleton?: 'person';
 }
 
 export interface TableSort {
@@ -54,6 +56,10 @@ export class TableCard {
  *  - in between, the table scrolls sideways and the actions column stays
  *    pinned to the right edge.
  * Sorting is done here unless `serverSort` is set (then listen to sortChange).
+ * `loading` keeps the real header and draws `loadingRows` skeleton rows of the
+ * real row height (with a button-sized bone where the row actions go); in the
+ * card layout each is a skeleton card with the .lc lines (head, line, foot).
+ * The rows then fade in.
  */
 @Component({
   selector: 'app-table',
@@ -78,6 +84,11 @@ export class Table<T extends Record<string, any>> {
   readonly total = input<number | null>(null);
   /** rows open something on click/Enter (e.g. a drawer) */
   readonly clickable = input(false, { transform: booleanAttribute });
+  readonly loading = input(false);
+  readonly loadingRows = input(6);
+  /** whether the skeleton card has the .lc-line row (match the appCard template) */
+  readonly skeletonLine = input(true);
+  protected readonly skeletonAvatar = computed(() => this.columns().some((c) => c.skeleton === 'person'));
 
   readonly rowClick = output<T>();
   readonly pageChange = output<number>();
@@ -87,6 +98,13 @@ export class Table<T extends Record<string, any>> {
   protected readonly card = contentChild(TableCard);
 
   protected readonly cellTemplates = computed(() => new Map(this.cells().map((c) => [c.appCell(), c.template])));
+  protected readonly skeletonRows = computed(() => Array.from({ length: this.loadingRows() }, (_, i) => i));
+  /** true once the table showed skeleton rows: the real rows then fade in */
+  private readonly wasLoading = signal(false);
+  private readonly noteLoading = effect(() => {
+    if (this.loading()) this.wasLoading.set(true);
+  });
+  protected readonly reveal = computed(() => !this.loading() && this.wasLoading());
   protected readonly pages = computed(() => Math.max(1, Math.ceil((this.total() ?? 0) / this.pageSize())));
 
   protected readonly sortedRows = computed(() => {

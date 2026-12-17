@@ -10,13 +10,36 @@ export const CATEGORY_LABEL: Record<ReviewCategory, string> = {
   value_for_money: 'Value for money',
 };
 
-/** Big average, count, 5→1 distribution bars and the four category averages. */
+/**
+ * Big average, count, 5→1 distribution bars and the four category averages.
+ * `summary` null = loading: the same layout with bones for the numbers, the
+ * real labels and empty bar tracks, so the data arrives without a jump.
+ */
 @Component({
   selector: 'app-rating-summary',
   imports: [StarDisplay, Stars],
   template: `
     @let s = summary();
-    <div class="rating-summary" [class.open]="open()">
+    @if (!s) {
+      <div class="rating-summary" aria-busy="true" aria-label="Loading the rating summary">
+        <div class="headline">
+          <p class="big"><span class="app-bone" style="--w: 2.5ch"></span><span class="out-of"> / 5</span></p>
+          <p class="meta"><span class="app-bone" style="--w: 9rem"></span></p>
+          <span class="toggle" aria-hidden="true"><span class="app-bone" style="--w: 7rem"></span></span>
+        </div>
+        <ul class="bars" aria-hidden="true">
+          @for (n of [5, 4, 3, 2, 1]; track n) {
+            <li><span class="key">{{ n }}★</span><span class="track"></span><span class="n"><span class="app-bone" style="--w: 1.5ch"></span></span></li>
+          }
+        </ul>
+        <ul class="bars categories" aria-hidden="true">
+          @for (c of categoryLabels; track c) {
+            <li><span class="key">{{ c }}</span><span class="track"></span><span class="n"><span class="app-bone" style="--w: 2.5ch"></span></span></li>
+          }
+        </ul>
+      </div>
+    } @else {
+    <div class="rating-summary app-fade-in" [class.open]="open()">
       <!-- the average once: big number, stars, count (no second "★ 3.0") -->
       <div class="headline">
         @if (s.rating_count > 0) {
@@ -39,7 +62,7 @@ export const CATEGORY_LABEL: Record<ReviewCategory, string> = {
           @for (row of distribution(); track row.stars) {
             <li>
               <span class="key">{{ row.stars }}★</span>
-              <span class="track" aria-hidden="true"><span class="fill" [style.width.%]="row.percent"></span></span>
+              <span class="track" aria-hidden="true"><span class="fill" [style.transform]="'scaleX(' + row.percent / 100 + ')'"></span></span>
               <span class="n">{{ row.count }}<span class="sr-only"> {{ row.count === 1 ? 'review' : 'reviews' }} with {{ row.stars }} stars</span></span>
             </li>
           }
@@ -49,13 +72,14 @@ export const CATEGORY_LABEL: Record<ReviewCategory, string> = {
           @for (c of categories(); track c.key) {
             <li>
               <span class="key">{{ c.label }}</span>
-              <span class="track" aria-hidden="true"><span class="fill" [style.width.%]="c.percent"></span></span>
+              <span class="track" aria-hidden="true"><span class="fill" [style.transform]="'scaleX(' + c.percent / 100 + ')'"></span></span>
               <span class="n">{{ c.value ?? '—' }}</span>
             </li>
           }
         </ul>
       }
     </div>
+    }
   `,
   styles: `
     .rating-summary {
@@ -94,7 +118,8 @@ export const CATEGORY_LABEL: Record<ReviewCategory, string> = {
         display: inline;
         margin-left: auto;
       }
-      .rating-summary:not(.open) .bars {
+      .rating-summary:not(.open) .bars,
+      .rating-summary[aria-busy] .bars {
         display: none;
       }
     }
@@ -157,6 +182,7 @@ export const CATEGORY_LABEL: Record<ReviewCategory, string> = {
     .fill {
       display: block;
       height: 100%;
+      transform-origin: left;
       border-radius: inherit;
       background: var(--rating);
     }
@@ -174,14 +200,17 @@ export const CATEGORY_LABEL: Record<ReviewCategory, string> = {
   `,
 })
 export class RatingSummary {
-  readonly summary = input.required<Summary>();
+  /** null while loading */
+  readonly summary = input.required<Summary | null>();
+  protected readonly categoryLabels = Object.values(CATEGORY_LABEL);
   /** phones: breakdown bars shown */
   protected readonly open = signal(false);
 
-  protected readonly average = computed(() => Number(this.summary().rating_avg ?? 0).toFixed(1));
+  protected readonly average = computed(() => Number(this.summary()?.rating_avg ?? 0).toFixed(1));
 
   protected readonly distribution = computed(() => {
     const s = this.summary();
+    if (!s) return [];
     return [5, 4, 3, 2, 1].map((stars) => {
       const count = Number(s.distribution[String(stars)] ?? 0);
       return { stars, count, percent: s.rating_count ? (count / s.rating_count) * 100 : 0 };
@@ -190,7 +219,7 @@ export class RatingSummary {
 
   protected readonly categories = computed(() =>
     (Object.keys(CATEGORY_LABEL) as ReviewCategory[]).map((key) => {
-      const raw = this.summary().categories[key];
+      const raw = this.summary()?.categories[key];
       const value = raw === null || raw === undefined ? null : Number(raw).toFixed(1);
       return { key, label: CATEGORY_LABEL[key], value, percent: value === null ? 0 : (Number(value) / 5) * 100 };
     }),

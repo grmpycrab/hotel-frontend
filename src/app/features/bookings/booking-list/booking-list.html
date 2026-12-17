@@ -54,12 +54,15 @@
     }
   </div>
 
-  @if (loading() && !(view() === 'calendar' ? stays().length : bookings().length)) {
-    <app-skeleton [variant]="view() === 'list' ? 'rows' : 'text'" [count]="6" />
-  } @else if (error()) {
+  <!-- first load: the table and calendar show their own skeletons; a reload
+       keeps the rows on screen and updates them in place -->
+  @let firstLoad = loading() && !(view() === 'calendar' ? stays().length : bookings().length);
+  @if (error()) {
     <app-error-state title="Couldn't load bookings" [error]="error()" (retry)="load()" />
   } @else if (view() === 'calendar') {
     <app-booking-timeline
+      [loading]="firstLoad"
+      [skeletonLanes]="roomCount()"
       [rooms]="rooms()"
       [bookings]="stays()"
       [start]="calendarStart()"
@@ -67,6 +70,10 @@
       [today]="today"
       caption="Bookings calendar"
       (open)="open($event)"
+    />
+  } @else if (firstLoad) {
+    <ng-container
+      *ngTemplateOutlet="bookingTable; context: { $implicit: [], caption: 'Upcoming bookings', page: 1, total: null, past: false, loading: true }"
     />
   } @else if (!visible().length && !visiblePast().length) {
     @if (search().trim()) {
@@ -93,7 +100,7 @@
       <section class="past" aria-labelledby="past-title">
         <h2 id="past-title" class="section-title">Past and cancelled</h2>
         <ng-container
-          *ngTemplateOutlet="bookingTable; context: { $implicit: visiblePast(), caption: 'Past and cancelled bookings', page: pastPage(), total: pastTotal(), past: true }"
+          *ngTemplateOutlet="bookingTable; context: { $implicit: visiblePast(), caption: 'Past and cancelled bookings', page: pastPage(), total: pastTotal(), past: true, loading: !pastReady(), loadingRows: visiblePast().length }"
         />
       </section>
     }
@@ -101,8 +108,10 @@
 </section>
 
 <!-- one table layout for both sections -->
-<ng-template #bookingTable let-rows let-caption="caption" let-tablePage="page" let-tableTotal="total" let-isPast="past">
+<ng-template #bookingTable let-rows let-caption="caption" let-tablePage="page" let-tableTotal="total" let-isPast="past" let-tableLoading="loading" let-tableLoadingRows="loadingRows">
   <app-table
+    [loading]="!!tableLoading"
+    [loadingRows]="tableLoadingRows ?? 6"
     [caption]="caption"
     [rows]="rows"
     [columns]="columns"

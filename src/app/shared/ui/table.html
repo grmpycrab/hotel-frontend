@@ -20,7 +20,47 @@
         @if (actions()) { <th scope="col" class="actions-col"><span class="sr-only">Actions</span></th> }
       </tr>
     </thead>
-    <tbody>
+    @if (loading()) {
+      <tbody aria-busy="true">
+        @for (i of skeletonRows(); track i) {
+          <tr class="skeleton" aria-hidden="true">
+            @for (c of columns(); track c.key; let ci = $index) {
+              <td [class.end]="c.align === 'end'" [class.secondary]="c.secondary" [attr.data-label]="c.label">
+                @if (c.skeleton === 'person') {
+                  <span class="person-bone">
+                    <span class="app-bone avatar-bone"></span>
+                    <span>
+                      <strong><span class="app-bone" style="--w: 7rem"></span></strong>
+                      <span class="muted"><span class="app-bone" style="--w: 9rem"></span></span>
+                    </span>
+                  </span>
+                } @else {
+                  <span class="app-bone" [style.--w.%]="c.align === 'end' ? 50 : 85 - ((i + ci) % 3) * 15"></span>
+                }
+              </td>
+            }
+            @if (actions()) { <td class="row-actions"><span class="app-bone btn-bone"></span></td> }
+            @if (card()) {
+              <td class="card-cell">
+                <div class="lc">
+                  <div class="lc-head">
+                    @if (skeletonAvatar()) { <span class="app-bone avatar-bone"></span> }
+                    <span class="lc-title"><span class="app-bone" style="--w: 8rem"></span></span>
+                    <span class="lc-end app-bone pill-bone"></span>
+                  </div>
+                  @if (skeletonLine()) { <div class="lc-line"><span class="app-bone" style="--w: 11rem"></span></div> }
+                  <div class="lc-foot">
+                    <span class="lc-meta"><span class="app-bone" style="--w: 5rem"></span></span>
+                    @if (actions()) { <span class="lc-actions app-bone btn-bone"></span> }
+                  </div>
+                </div>
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    } @else {
+    <tbody [class.app-fade-in]="reveal()">
       @for (row of sortedRows(); track rowId()(row)) {
         <tr
           [class.clickable]="clickable()"
@@ -53,6 +93,7 @@
         </tr>
       }
     </tbody>
+    }
   </table>
 </div>
 

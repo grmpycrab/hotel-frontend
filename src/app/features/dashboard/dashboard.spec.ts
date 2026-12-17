@@ -65,7 +65,8 @@ describe('Dashboard by role', () => {
       stays: [{ id: 1, check_in: '2026-12-15', check_out: '2026-12-17', status: 'checked_in', guest_name: 'A', rooms: [] }],
     });
     const shown = [...labels].map((l) => l.textContent?.trim());
-    expect(shown.slice(0, 3)).toEqual(['Arrivals today', 'Departures today', 'In house']);
+    // fixed order (no reordering when the data arrives): Needs action first, then today
+    expect(shown.slice(0, 4)).toEqual(['Needs action', 'Arrivals today', 'Departures today', 'In house']);
     expect(shown).not.toContain('Revenue today');
     expect(shown).not.toContain('Occupancy tonight');
   });
