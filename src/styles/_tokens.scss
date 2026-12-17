@@ -325,6 +325,19 @@
   color-scheme: dark;
 }
 
+/* Platform screens (directory, super admin, sign-in; set by ThemeService)
+   keep HotelDesk's indigo in dark mode instead of the default coral: a
+   lighter indigo fill with dark text. Checked against every dark surface:
+   button text 5.98:1 (7.18:1 on hover), --primary-text >= 7.59:1 on
+   surface, bg, sidebar, surface-muted and --primary-soft, fill >= 5:1. */
+[data-theme='dark'][data-brand='platform'] {
+  --primary: #818cf8;
+  --primary-hover: #949df9;
+  --primary-soft: #1e2147;
+  --primary-text: #a5b4fc;
+  --on-primary: #0f172a;
+}
+
 /* Reduced motion: no stagger, count-up, slides or lifts. Entrances become
    plain fades (the distances above go to 0); state changes
    are instant. */
