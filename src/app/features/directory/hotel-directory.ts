@@ -122,7 +122,7 @@ export class HotelDirectory {
     const q = this.searched();
     if (q) return `${hotels} match “${q}”`;
     if (this.near() && this.sortSelected()[0] === 'nearest') return `${hotels} near you`;
-    return n === 1 ? '1 hotel takes bookings here' : `${hotels} take bookings here`;
+    return hotels;
   });
 
   private request?: Subscription;

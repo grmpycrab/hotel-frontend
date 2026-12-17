@@ -315,6 +315,9 @@ main {
     min-width: 0;
     font: var(--type-public-section);
     overflow-wrap: anywhere;
+    // the line's leading above the capitals read as extra top padding;
+    // trimmed, the card's top and bottom space look equal
+    text-box: trim-start cap alphabetic;
   }
 }
 
@@ -330,17 +333,20 @@ main {
 .amenities {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-1);
   margin: 0;
   padding: 0;
   list-style: none;
 
+  // text only: a pill's faint fill made its text sit indented from the
+  // name and place above it
   li {
-    padding: 0.125rem var(--space-2);
-    border-radius: var(--radius-pill);
-    background: var(--surface-muted);
     color: var(--text-secondary);
     font: var(--type-meta);
+  }
+
+  li:not(:last-child)::after {
+    content: '·' / '';
+    margin-inline: 0.4em;
   }
 }
 
@@ -352,6 +358,13 @@ main {
   gap: var(--space-2) var(--space-3);
   margin-top: auto;
   padding-top: var(--space-1);
+}
+
+// the foot line ends on its baseline (as the title starts on its
+// capitals), so the card's bottom space matches its top
+.price,
+.visit {
+  text-box: trim-end cap alphabetic;
 }
 
 .price {
@@ -367,9 +380,8 @@ main {
 }
 
 .visit {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
+  // a block container, so text-box can trim it (a flex box can't)
+  display: inline-block;
   margin-left: auto;
   color: var(--primary-text);
   font-weight: var(--weight-strong);
@@ -387,6 +399,8 @@ main {
   }
 
   app-icon {
+    margin-left: var(--space-1);
+    vertical-align: -0.2em;
     transition: transform var(--dur-fast) var(--ease-in-out);
   }
 }

@@ -58,10 +58,10 @@
           <h2>Contact {{ h.name }}</h2>
           <p>
             @if (h.contact.phone) {
-              <a [href]="'tel:' + h.contact.phone"><app-icon name="phone" /> {{ h.contact.phone }}</a>
+              <a [href]="'tel:' + h.contact.phone"><app-icon name="phone" edge="start" /> {{ h.contact.phone }}</a>
             }
             @if (h.contact.email) {
-              <a [href]="'mailto:' + h.contact.email"><app-icon name="mail" /> {{ h.contact.email }}</a>
+              <a [href]="'mailto:' + h.contact.email"><app-icon name="mail" edge="start" /> {{ h.contact.email }}</a>
             }
           </p>
           @if (address()) {

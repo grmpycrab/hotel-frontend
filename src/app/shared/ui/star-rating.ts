@@ -128,13 +128,16 @@ export class StarInput {
     }
   `,
   styles: `
+    /* baseline, not centre: next to a name or heading, the number sits on
+       the heading's baseline; only the star centres on the text */
     .rating {
       display: inline-flex;
-      align-items: center;
+      align-items: baseline;
       gap: 0.25em;
       white-space: nowrap;
     }
     .star {
+      align-self: center;
       color: var(--rating);
     }
     .star ::ng-deep svg {

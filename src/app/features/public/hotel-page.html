@@ -6,10 +6,10 @@
     <div class="content">
       <!-- 3. identity -->
       <section class="identity">
-        <h1>{{ h.name }}</h1>
+        <h1 class="t-optical-start">{{ h.name }}</h1>
         <p class="where">
           @if (place()) {
-            <span><app-icon name="mapPin" /> {{ place() }}</span>
+            <span><app-icon name="mapPin" edge="start" /> {{ place() }}</span>
           }
           @if (h.reviews_enabled && h.rating.rating_count > 0) {
             <a class="rating" href="#reviews">
@@ -107,7 +107,7 @@
                   <div class="room-body">
                     <h3><button type="button" class="link title" (click)="openRoom(c)">{{ c.type.name }}</button></h3>
                     <ul class="facts">
-                      <li><app-icon name="users" /> Sleeps {{ c.type.capacity }}</li>
+                      <li><app-icon name="users" edge="start" /> Sleeps {{ c.type.capacity }}</li>
                       @if (c.type.bed_type) {
                         <li><app-icon name="bed" /> {{ c.type.bed_type }}</li>
                       }
@@ -213,12 +213,12 @@
         <h2 id="know-title">Good to know</h2>
         <dl class="know">
           <div>
-            <dt><app-icon name="clock" /> Check-in / check-out</dt>
+            <dt><app-icon name="clock" edge="start" /> Check-in / check-out</dt>
             <dd>Check-in from {{ hotelTime(h.check_in_time, h.time_format) }} · Check-out until {{ hotelTime(h.check_out_time, h.time_format) }}</dd>
           </div>
           @if (h.cancellation_policy) {
             <div>
-              <dt><app-icon name="calendar" /> Cancellation</dt>
+              <dt><app-icon name="calendar" edge="start" /> Cancellation</dt>
               <dd class="pre">{{ h.cancellation_policy }}</dd>
             </div>
           }
@@ -230,7 +230,7 @@
           }
           @if (h.contact.phone || h.contact.email) {
             <div>
-              <dt><app-icon name="phone" /> Contact</dt>
+              <dt><app-icon name="phone" edge="start" /> Contact</dt>
               <dd>
                 @if (h.contact.phone) {
                   <a [href]="'tel:' + h.contact.phone">{{ h.contact.phone }}</a>
@@ -249,7 +249,7 @@
       <section id="location" class="section" aria-labelledby="location-title">
         <h2 id="location-title">Location</h2>
         @if (addressLine()) {
-          <p class="address"><app-icon name="mapPin" /> {{ addressLine() }}</p>
+          <p class="address"><app-icon name="mapPin" edge="start" /> {{ addressLine() }}</p>
         }
         @if (mapUrl(); as url) {
           <iframe class="map" [src]="url" [title]="'Map showing ' + h.name" loading="lazy" referrerpolicy="no-referrer"></iframe>

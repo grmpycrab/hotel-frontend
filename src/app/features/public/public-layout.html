@@ -73,13 +73,13 @@
         <h2>Contact</h2>
         <ul>
           @if (h.contact.phone) {
-            <li><app-icon name="phone" /> <a [href]="'tel:' + h.contact.phone">{{ h.contact.phone }}</a></li>
+            <li><app-icon name="phone" edge="start" /> <a [href]="'tel:' + h.contact.phone">{{ h.contact.phone }}</a></li>
           }
           @if (h.contact.email) {
-            <li><app-icon name="mail" /> <a [href]="'mailto:' + h.contact.email">{{ h.contact.email }}</a></li>
+            <li><app-icon name="mail" edge="start" /> <a [href]="'mailto:' + h.contact.email">{{ h.contact.email }}</a></li>
           }
           @if (h.contact.facebook_url) {
-            <li><app-icon name="globe" /> <a [href]="h.contact.facebook_url" target="_blank" rel="noopener noreferrer">Facebook</a></li>
+            <li><app-icon name="globe" edge="start" /> <a [href]="h.contact.facebook_url" target="_blank" rel="noopener noreferrer">Facebook</a></li>
           }
         </ul>
       </div>

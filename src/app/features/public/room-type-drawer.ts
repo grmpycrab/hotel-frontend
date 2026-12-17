@@ -36,7 +36,7 @@ export interface RoomTypeDrawerData {
       }
 
       <ul class="facts">
-        <li><app-icon name="users" /> Sleeps {{ t.capacity }}</li>
+        <li><app-icon name="users" edge="start" /> Sleeps {{ t.capacity }}</li>
         @if (t.bed_type) {
           <li><app-icon name="bed" /> {{ t.bed_type }}</li>
         }

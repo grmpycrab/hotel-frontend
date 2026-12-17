@@ -1,9 +1,18 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { afterNextRender, ChangeDetectionStrategy, Component, computed, ElementRef, inject, input, signal } from '@angular/core';
 
 /**
  * Small inline stroke-icon set (24x24, currentColor), so the UI needs no
  * icon font or extra dependency. Decorative by default (aria-hidden);
  * give the surrounding control its own accessible name.
+ *
+ * Optical alignment: each glyph sits inside empty side space, so an icon
+ * that starts (or ends) a line looks indented against the text above it.
+ * `edge="start"` shifts the icon left by its own measured side space, so
+ * its visible edge lines up with the text; `edge="end"` shifts right (a
+ * trailing arrow under right-aligned text). The shift is visual only
+ * (translate), so the layout around it doesn't move.
+ *
+ *   <p class="place"><app-icon name="mapPin" edge="start" />Cebu</p>
  */
 const PATHS = {
   dashboard: 'M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 9h8V3h-8z',
@@ -80,6 +89,7 @@ export function iconOrDefault(name: string | null | undefined): IconName {
 @Component({
   selector: 'app-icon',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '[style.translate]': 'shift()' },
   template: `
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
          stroke-linejoin="round" aria-hidden="true" focusable="false">
@@ -93,5 +103,37 @@ export function iconOrDefault(name: string | null | undefined): IconName {
 })
 export class IconComponent {
   readonly name = input.required<IconName>();
+  /** Pull the glyph's visible edge onto the text edge; see the class comment. */
+  readonly edge = input<'start' | 'end' | null>(null);
   protected readonly d = computed(() => PATHS[this.name()]);
+
+  /** Measured glyph bounds, in viewBox units (0-24), per icon name. */
+  private readonly bounds = signal<{ left: number; right: number } | null>(null);
+
+  protected readonly shift = computed(() => {
+    const edge = this.edge();
+    const b = this.bounds() ?? (edge ? measured.get(this.name()) : undefined);
+    if (!edge || !b) return null;
+    // the box is 24 units wide, so a % of the icon's own width is size-agnostic
+    const units = edge === 'start' ? -b.left : 24 - b.right;
+    return units ? `${((units / 24) * 100).toFixed(2)}% 0` : null;
+  });
+
+  constructor() {
+    const host = inject(ElementRef<HTMLElement>);
+    afterNextRender(() => {
+      if (!this.edge() || measured.has(this.name())) return;
+      const path = (host.nativeElement as HTMLElement).querySelector('path');
+      if (!path || typeof path.getBBox !== 'function') return;
+      const box = path.getBBox();
+      if (!box.width) return;
+      // the stroke (2 units, round caps) paints 1 unit past the geometry
+      const b = { left: Math.max(0, box.x - 1), right: Math.min(24, box.x + box.width + 1) };
+      measured.set(this.name(), b);
+      this.bounds.set(b);
+    });
+  }
 }
+
+/** Glyph bounds are fixed per icon: measure each name once per page. */
+const measured = new Map<IconName, { left: number; right: number }>();

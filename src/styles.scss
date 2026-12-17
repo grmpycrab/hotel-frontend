@@ -111,6 +111,15 @@ a.meta-link {
   font: var(--type-meta);
 }
 
+/* optical alignment for display-size text (directory and hotel-page titles,
+   KPI and rating numbers): at large sizes the first glyph's side bearing
+   shows as an indent, so pull it back to sit on the content edge.
+   translate, not margin: components reset their headings' margins, and
+   the shift stays visual (nothing around it moves). */
+.t-optical-start {
+  translate: -0.04em 0;
+}
+
 /* money and counts */
 .num {
   font-variant-numeric: tabular-nums;
