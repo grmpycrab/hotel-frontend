@@ -69,6 +69,8 @@
           (click)="onRowClick(row)"
           (keydown)="onRowKey($event, row)"
         >
+          <!-- with a card template, render only the half the container query shows (cardMode null: both) -->
+          @if (!card() || cardMode() !== true) {
           @for (c of columns(); track c.key) {
             <td [class.end]="c.align === 'end'" [class.secondary]="c.secondary" [attr.data-label]="c.label">
               @if (cellTemplates().get(c.key); as tpl) {
@@ -84,7 +86,8 @@
               <ng-container *ngTemplateOutlet="a.template; context: { $implicit: row }" />
             </td>
           }
-          @if (card(); as k) {
+          }
+          @if (cardMode() !== false && card(); as k) {
             <!-- shown instead of the cells in the narrow (card) layout -->
             <td class="card-cell">
               <ng-container *ngTemplateOutlet="k.template; context: { $implicit: row, actions: actions()?.template ?? null }" />

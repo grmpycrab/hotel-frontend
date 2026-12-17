@@ -45,3 +45,7 @@ Thumbs.db
 
 # UI screenshots per refinement phase (local review only)
 /tests/screenshots/
+
+# design-tool metadata (taste-skill), local only
+.taste-skill/
+public/.taste-skill/
