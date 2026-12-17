@@ -1,4 +1,5 @@
 import { MoneyPipe } from '../../shared/pipes/money.pipe';
+import { afterFirstPaint, Entrance } from '../../shared/motion';
 import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import { Component, computed, DestroyRef, effect, inject, OnInit, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -14,7 +15,7 @@ import { TenantService } from '../../core/services/tenant.service';
 import { localStamp, relativeStamp } from '../../core/utils/dates';
 import { IconComponent, IconName } from '../../shared/components/icon/icon.component';
 import { RecordPaymentPicker } from '../payments/record-payment-picker';
-import { Avatar, Button, Dialogs, EmptyState, ErrorState, Fab, KpiCard, PageHeader, PreviewLock, KpiTrend, LiveDot, Skeleton, StarDisplay, StatusPill, statusLabel } from '../../shared/ui';
+import { Avatar, Button, Dialogs, EmptyState, ErrorState, Fab, KpiCard, PageHeader, PreviewLock, KpiTrend, LiveDot, StarDisplay, StatusPill, statusLabel } from '../../shared/ui';
 import { displayName } from '../../shared/pipes/display-name.pipe';
 import { plural } from '../../core/utils/plural';
 import { BookingTimeline } from '../bookings/booking-timeline/booking-timeline';
@@ -90,7 +91,6 @@ const POLL_MS = 30_000;
     KpiCard,
     LiveDot,
     ReviewPrompt,
-    Skeleton,
     StatusPill,
     BookingTimeline,
     DetailLink,
@@ -98,8 +98,11 @@ const POLL_MS = 30_000;
   ],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.scss',
+  host: { '[class.entering]': 'entrance' },
 })
 export class Dashboard implements OnInit {
+  /** first visit this session: cards fade up and numbers count up (once) */
+  protected readonly entrance = inject(Entrance).first('dashboard');
   private readonly auth = inject(AuthService);
   private readonly bookings = inject(BookingsService);
   private readonly dashboardApi = inject(DashboardService);
@@ -165,6 +168,10 @@ export class Dashboard implements OnInit {
   private readonly rating = signal<{ avg: number | null; count: number } | null | undefined>(undefined);
   private readonly awaitingReply = signal(0);
   protected readonly reviewsOn = this.tenant.reviewsEnabled;
+  /** sizes the room board's skeleton */
+  protected readonly roomCount = computed(() => this.tenant.hotel()?.room_count);
+  /** the 7-day timeline renders a frame after the data, so its arrival isn't one long frame */
+  protected readonly timelineReady = afterFirstPaint(() => !this.loading());
   private readonly pendingTotal = computed(() => this.counts()?.pending_total ?? 0);
   private readonly overdue = computed(() => this.counts()?.overdue ?? 0);
   /** checked out while still owing (hotel admin, accounting: from the money block) */
@@ -248,7 +255,9 @@ export class Dashboard implements OnInit {
         },
       );
     }
-    if (this.isFinance && this.data()?.revenue) {
+    // the API always sends revenue and money to finance roles, so the cards are
+    // known before the data arrives and their skeletons stand in their places
+    if (this.isFinance) {
       const history = this.revenueHistory();
       const n = this.paymentsToday();
       kpis.push({
@@ -263,8 +272,8 @@ export class Dashboard implements OnInit {
       });
     }
     // accounting: the money picture (hotel admin sees the overview instead)
-    const m = this.data()?.money;
-    if (this.isAccounting && m) {
+    const m = this.data()?.money ?? NO_MONEY;
+    if (this.isAccounting) {
       const refunded = Number(m.week.refunded);
       kpis.push(
         {
@@ -293,7 +302,7 @@ export class Dashboard implements OnInit {
         },
       );
     }
-    if (this.isStaff && !(this.isFinance && this.data()?.revenue)) {
+    if (this.isStaff && !this.isFinance) {
       // front desk has no access to payments: show departures instead
       const departed = this.counts()?.departures_done ?? 0;
       const total = (this.counts()?.departures_pending ?? 0) + departed;
@@ -323,9 +332,10 @@ export class Dashboard implements OnInit {
         alert: tasks.length > 0,
       });
     }
-    // urgency order: needs action (only while something does) → today's
-    // operations → trends; quiet "Needs action" goes last
-    const rank = (k: Kpi) => (k.label === 'Needs action' ? (k.alert ? 0 : 9) : (KPI_ORDER[k.label] ?? 5));
+    // urgency order: needs action → today's operations → trends. Fixed, so the
+    // skeleton cards are already in place: a card that moved when the data
+    // arrived would shift the row ("All caught up" stays first, unhighlighted)
+    const rank = (k: Kpi) => (k.label === 'Needs action' ? 0 : (KPI_ORDER[k.label] ?? 5));
     return kpis.sort((a, b) => rank(a) - rank(b));
   });
 
@@ -516,6 +526,13 @@ const KPI_ORDER: Record<string, number> = {
  * baseline is too thin (fewer than MIN_BASELINE_DAYS days with any value):
  * one small day would otherwise turn into "+7,100%".
  */
+/** zeros for the accounting cards' skeletons, before the data arrives */
+const NO_MONEY: NonNullable<DashboardData['money']> = {
+  week: { from: '', received: '0', refunded: '0', net: '0', payments: 0 },
+  outstanding: { bookings: 0, amount: '0' },
+  unpaid_checkouts: { bookings: 0, amount: '0' },
+};
+
 /**
  * Today's revenue against the average of the days before it. Every trend
  * names its baseline: "Below the 6-day average of ₱40,717".

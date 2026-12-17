@@ -5,15 +5,20 @@
   </button>
 </app-page-header>
 
-@if (loading() && !summary()) {
-  <app-skeleton variant="cards" [count]="3" />
-} @else if (week()) {
+<!-- the cards show their own skeletons until the first load is in -->
+@let cardsLoading = !week();
+@if (!error() || week()) {
   <div class="kpis">
-    <app-kpi-card label="Today" [value]="todayNet()" [format]="fmt" [detail]="todayCount() + ' payment' + (todayCount() === 1 ? '' : 's')" icon="wallet" />
-    <app-kpi-card label="This week" [value]="weekNet()" [format]="fmt" detail="Monday to today, net of refunds" icon="calendar" />
-    @if (summary(); as r) {
-      <app-kpi-card label="Selected period" [value]="+r.totals.net" [format]="fmt" [detail]="(r.totals.received | money) + ' in · ' + (r.totals.refunded | money) + ' refunded'" icon="tag" />
-    }
+    <app-kpi-card label="Today" [loading]="cardsLoading" [value]="todayNet()" [format]="fmt" [detail]="todayCount() + ' payment' + (todayCount() === 1 ? '' : 's')" icon="wallet" />
+    <app-kpi-card label="This week" [loading]="cardsLoading" [value]="weekNet()" [format]="fmt" detail="Monday to today, net of refunds" icon="calendar" />
+    <app-kpi-card
+      label="Selected period"
+      [loading]="!summary()"
+      [value]="+(summary()?.totals?.net ?? 0)"
+      [format]="fmt"
+      [detail]="summary() ? (summary()!.totals.received | money) + ' in · ' + (summary()!.totals.refunded | money) + ' refunded' : ''"
+      icon="tag"
+    />
   </div>
 }
 
@@ -38,7 +43,12 @@
   }
 
   @if (loading() && !rows()) {
-    <app-skeleton variant="rows" [count]="6" />
+    <!-- first load: the chart and the table keep their places with their own skeletons -->
+    <h2 class="chart-title">Net received per day</h2>
+    <app-revenue-chart [loading]="true" [days]="[]" caption="Loading" />
+    <app-table caption="Payments in the selected period" [rows]="[]" [columns]="columns" [loading]="true">
+      <ng-template appCard><div></div></ng-template>
+    </app-table>
   } @else if (error()) {
     <app-error-state title="Couldn't load payments" [error]="error()" (retry)="load()" />
   } @else if (rows(); as items) {

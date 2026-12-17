@@ -46,6 +46,7 @@ export class App {
   private readonly publicSite = inject(PublicSiteService);
   /** current hotel (name, logo) for the sidebar; null for super_admin */
   protected readonly hotel = this.tenant.hotel;
+  protected readonly hotelPending = this.tenant.pending;
 
   protected readonly user = this.auth.user;
   protected readonly mode = this.theme.mode;

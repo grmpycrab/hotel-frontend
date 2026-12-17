@@ -40,10 +40,24 @@
   padding: 0;
   list-style: none;
 
-  li {
-    animation: tile-in var(--duration-base) var(--ease-out) both;
-    animation-delay: calc(var(--i, 0) * var(--stagger-step) * 0.3);
+  /* first load only; the whole board is in by --stagger-max */
+  &.enter li {
+    animation: tile-in var(--dur-base) var(--ease-out) both;
+    animation-delay: min(calc(var(--i, 0) * var(--stagger-step) * 0.3), var(--stagger-max));
   }
+}
+
+/* legend counts keep their width while loading and when they change */
+.count {
+  display: inline-block;
+  min-width: 2ch;
+  font-variant-numeric: tabular-nums;
+}
+
+/* skeleton tile: the real tile's box */
+span.tile {
+  display: block;
+  cursor: default;
 }
 
 .tile {
@@ -59,16 +73,31 @@
   font-weight: var(--weight-strong);
   font-variant-numeric: tabular-nums;
   text-decoration: none;
-  transition: transform var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out);
+  transition: transform var(--dur-fast) var(--ease-in-out);
+
+  /* raised shadow on a layer that fades in (opacity, not box-shadow, animates) */
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: var(--shadow-raised);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--dur-fast) var(--ease-in-out);
+  }
 
   &:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-raised);
+    transform: translateY(var(--lift));
+
+    &::after {
+      opacity: 1;
+    }
   }
 
   &:focus-visible {
     outline: none;
-    transform: translateY(-2px);
+    transform: translateY(var(--lift));
     box-shadow: var(--focus-ring);
   }
 }
@@ -122,16 +151,6 @@
 @keyframes tile-in {
   from {
     opacity: 0;
-    transform: scale(0.92);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .board li {
-    animation: none;
-  }
-
-  .tile {
-    transition: none;
+    transform: scale(var(--enter-scale));
   }
 }

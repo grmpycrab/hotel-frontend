@@ -1,6 +1,9 @@
 <app-page-header [title]="greeting + (firstName() ? ', ' + firstName() : '')">
-  @if (summary()) {
-    <p subtitle>
+  <!-- the line is there from the start (blank while loading), so nothing below moves -->
+  @if (!summary()) {
+    <p subtitle>&nbsp;</p>
+  } @else {
+    <p subtitle class="app-fade-in">
       {{ summary() }}
       @if (isStaff) {
         ·
@@ -25,19 +28,14 @@
   <app-error-state title="Couldn't load the dashboard" [error]="error()" (retry)="load()" />
 } @else {
   @if (isStaff || isFinance) {
-    @if (loading()) {
-      <app-skeleton variant="cards" [count]="4" />
-      @if (isStaff && reviewsOn()) {
-        <div class="rating-row" aria-hidden="true">
-          <span class="label">Guest rating</span>
-          <span class="rating-placeholder"></span>
-        </div>
-      }
-    } @else {
-      <div class="kpis">
+    <!-- the cards are known before the data: each shows its own skeleton until then -->
+    <div class="kpis">
         @for (k of kpis(); track k.label; let i = $index) {
           <app-kpi-card
+            class="rise"
             [style.--i]="i"
+            [loading]="loading()"
+            [animate]="entrance"
             [label]="k.label"
             [value]="k.value"
             [format]="k.format ?? plain"
@@ -51,20 +49,19 @@
             [progress]="k.progress ?? null"
           />
         }
-      </div>
-      @if (isStaff && reviewsOn() && guestRating() !== null) {
-        <!-- a compact row, not a fifth card alone on the last grid row; its place is
-             kept while the rating loads, so the page below doesn't jump -->
-        <a class="rating-row rise" routerLink="/reviews" style="--i: 4" [attr.aria-busy]="guestRating() === undefined">
-          <span class="label">Guest rating</span>
-          @if (guestRating(); as r) {
-            <app-star-display [average]="r.avg" [count]="r.count" />
-          } @else {
-            <span class="rating-placeholder" aria-hidden="true"></span>
-          }
-          <app-icon class="chevron" name="chevronRight" />
-        </a>
-      }
+    </div>
+    @if (isStaff && reviewsOn() && guestRating() !== null) {
+      <!-- a compact row, not a fifth card alone on the last grid row; its place is
+           kept while the rating loads, so the page below doesn't jump -->
+      <a class="rating-row rise" routerLink="/reviews" style="--i: 4" [attr.aria-busy]="guestRating() === undefined">
+        <span class="label">Guest rating</span>
+        @if (guestRating(); as r) {
+          <app-star-display class="app-fade-in" [average]="r.avg" [count]="r.count" />
+        } @else {
+          <span class="rating-placeholder app-bone" aria-hidden="true"></span>
+        }
+        <app-icon class="chevron" name="chevronRight" />
+      </a>
     }
   }
 
@@ -75,10 +72,8 @@
           <h2>Room status</h2>
           <a appButton variant="ghost" size="sm" routerLink="/rooms">All rooms</a>
         </header>
-        @if (loading()) {
-          <app-skeleton variant="cards" [count]="2" />
-        } @else if (rooms().length) {
-          <app-room-board [rooms]="rooms()" [bookings]="todays()" [today]="today" (open)="openRoom($event)" />
+        @if (loading() || rooms().length) {
+          <app-room-board [loading]="loading()" [skeletonCount]="roomCount()" [animate]="entrance" [rooms]="rooms()" [bookings]="todays()" [today]="today" (open)="openRoom($event)" />
         } @else {
           <app-empty-state icon="bed" title="No rooms yet" message="Add rooms to see them here." />
         }
@@ -90,7 +85,7 @@
           <app-live-dot label="Live" />
         </header>
         @if (loading()) {
-          <app-skeleton variant="rows" [count]="4" />
+          <ng-container *ngTemplateOutlet="feedSkeleton" />
         } @else {
           <ng-container *ngTemplateOutlet="feed" />
         }
@@ -103,9 +98,9 @@
           <h2>Arrivals to check in@if (arrivals().length) {<span class="count"> · {{ arrivals().length }}</span>}</h2>
         </header>
         @if (loading()) {
-          <app-skeleton variant="rows" [count]="2" />
+          <ng-container *ngTemplateOutlet="peopleSkeleton" />
         } @else if (arrivals().length) {
-          <ul class="people">
+          <ul class="people app-fade-in">
             @for (b of arrivals(); track b.id) {
               <ng-container *ngTemplateOutlet="person; context: { $implicit: b }" />
             }
@@ -129,9 +124,9 @@
           }
         </header>
         @if (loading()) {
-          <app-skeleton variant="rows" [count]="2" />
+          <ng-container *ngTemplateOutlet="peopleSkeleton" />
         } @else if (departures().length) {
-          <ul class="people">
+          <ul class="people app-fade-in">
             @for (b of departures(); track b.id) {
               <ng-container *ngTemplateOutlet="person; context: { $implicit: b }" />
             }
@@ -153,10 +148,11 @@
         <h2>Next {{ aheadDays }} days</h2>
         <a appButton variant="ghost" size="sm" routerLink="/bookings">All bookings</a>
       </header>
-      @if (loading()) {
-        <app-skeleton variant="rows" [count]="4" />
-      } @else if (rooms().length) {
+      @if (loading() || rooms().length) {
+        <!-- below the fold: drawn a frame after the rest (see timelineReady) -->
         <app-booking-timeline
+          [loading]="loading() || !timelineReady()"
+          [skeletonLanes]="roomCount()"
           caption="Bookings for the next 7 days, by room"
           [rooms]="rooms()"
           [bookings]="ahead()"
@@ -174,7 +170,7 @@
         <app-live-dot label="Live" />
       </header>
       @if (loading()) {
-        <app-skeleton variant="rows" [count]="4" />
+        <ng-container *ngTemplateOutlet="feedSkeleton" />
       } @else {
         <ng-container *ngTemplateOutlet="feed" />
       }
@@ -186,9 +182,9 @@
     <section class="panel rise">
       <header class="section-head"><h2>My upcoming stays</h2></header>
       @if (loading()) {
-        <app-skeleton variant="rows" [count]="2" />
+        <ng-container *ngTemplateOutlet="peopleSkeleton" />
       } @else if (upcoming().length) {
-        <ul class="people">
+        <ul class="people app-fade-in">
           @for (b of upcoming(); track b.id) {
             <ng-container *ngTemplateOutlet="person; context: { $implicit: b }" />
           }
@@ -202,9 +198,40 @@
   }
 }
 
+<!-- skeletons: the real list markup with bones for the text, so the rows
+     have the same height and the swap to content changes no size -->
+<ng-template #feedSkeleton>
+  <ol class="activity" aria-busy="true" aria-label="Loading">
+    @for (i of [0, 1, 2, 3]; track i) {
+      <li>
+        <span class="activity-icon" aria-hidden="true"></span>
+        <span class="app-bone" [style.--w.%]="80 - i * 12"></span>
+        <time class="muted"><span class="app-bone" style="--w: 3rem"></span></time>
+      </li>
+    }
+  </ol>
+</ng-template>
+
+<ng-template #peopleSkeleton>
+  <ul class="people" aria-busy="true" aria-label="Loading">
+    @for (i of [0, 1]; track i) {
+      <li>
+        <span class="row">
+          @if (!isGuest) { <span class="avatar-bone app-bone"></span> }
+          <span class="who">
+            <strong><span class="app-bone" style="--w: 9rem"></span></strong>
+            <span class="muted"><span class="app-bone" style="--w: 12rem"></span></span>
+          </span>
+          <span class="pill-bone app-bone"></span>
+        </span>
+      </li>
+    }
+  </ul>
+</ng-template>
+
 <ng-template #feed>
   @if (activity().length) {
-    <ol class="activity">
+    <ol class="activity app-fade-in">
       @for (a of activity(); track a.key) {
         <li>
           <span class="activity-icon" aria-hidden="true"><app-icon [name]="a.icon" /></span>

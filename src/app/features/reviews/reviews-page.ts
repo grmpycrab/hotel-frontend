@@ -19,7 +19,6 @@ import {
   PageHeader,
   PreviewLock,
   RatingSummary,
-  Skeleton,
   Stars,
   ToastService,
 } from '../../shared/ui';
@@ -34,22 +33,20 @@ const PER_PAGE = 10;
  */
 @Component({
   selector: 'app-reviews-page',
-  imports: [DatePipe, IconComponent, Button, DetailLink, EmptyState, ErrorState, FilterChips, PageHeader, PreviewLock, RatingSummary, Skeleton, Stars],
+  imports: [DatePipe, IconComponent, Button, DetailLink, EmptyState, ErrorState, FilterChips, PageHeader, PreviewLock, RatingSummary, Stars],
   template: `
     <app-page-header title="Reviews" [subtitle]="subtitle()" />
 
-    @if (!tenant.hotel()) {
-      <section class="panel"><app-skeleton variant="text" [count]="3" /></section>
-    } @else if (!tenant.reviewsEnabled()) {
+    <!-- until the hotel loads, assume reviews are on (the nav only offers this
+         page when they are): the summary and list show their skeletons -->
+    @if (tenant.hotel() && !tenant.reviewsEnabled()) {
       <section class="panel"><app-empty-state icon="star" title="Reviews are turned off" message="Guest reviews aren't enabled for this hotel." /></section>
     } @else {
       <section class="panel">
-        @if (summary(); as s) {
-          <app-rating-summary [summary]="s" />
-        } @else if (summaryError()) {
+        @if (summaryError()) {
           <app-error-state title="Couldn't load the rating summary" [error]="summaryError()" (retry)="loadSummary()" />
         } @else {
-          <app-skeleton variant="text" [count]="3" />
+          <app-rating-summary [summary]="summary()" />
         }
       </section>
 
@@ -67,8 +64,21 @@ const PER_PAGE = 10;
           </label>
         </div>
 
-        @if (loading()) {
-          <app-skeleton variant="rows" [count]="4" />
+        @if (loading() && !reviews().length) {
+          <!-- the review card's own lines, as bones -->
+          <ul class="reviews" aria-busy="true" aria-label="Loading reviews">
+            @for (i of [0, 1, 2]; track i) {
+              <li class="review">
+                <div class="head">
+                  <span class="app-bone" style="--w: 5.5rem"></span>
+                  <span class="app-bone" style="--w: 8rem"></span>
+                  <span class="muted"><span class="app-bone" style="--w: 5rem"></span></span>
+                </div>
+                <p class="stay muted"><span class="app-bone" style="--w: 14rem"></span></p>
+                <p class="comment"><span class="app-bone" style="--w: 90%"></span></p>
+              </li>
+            }
+          </ul>
         } @else if (error()) {
           <app-error-state title="Couldn't load reviews" [error]="error()" (retry)="load()" />
         } @else if (!reviews().length) {
@@ -80,7 +90,7 @@ const PER_PAGE = 10;
             <app-empty-state icon="star" title="No reviews yet" message="Guests can review a stay for 30 days after they check out." />
           }
         } @else {
-          <ul class="reviews">
+          <ul class="reviews app-fade-in">
             @for (r of reviews(); track r.id) {
               <li class="review">
                 <div class="head">

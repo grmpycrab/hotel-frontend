@@ -26,17 +26,15 @@
     </div>
   </div>
 
-  @if (loading()) {
-    <app-skeleton [variant]="view() === 'grid' ? 'cards' : 'rows'" [count]="view() === 'grid' ? 3 : 6" />
-  } @else if (error()) {
+  @if (error()) {
     <app-error-state title="Couldn't load rooms" [error]="error()" (retry)="load()" />
-  } @else if (rooms().length === 0) {
+  } @else if (!loading() && rooms().length === 0) {
     <app-empty-state icon="bed" title="No rooms yet" message="Add your rooms to start taking bookings.">
       @if (canEdit) {
         <button appButton appPreviewLock type="button" (click)="openForm(null)">Add room</button>
       }
     </app-empty-state>
-  } @else if (shown().length === 0) {
+  } @else if (!loading() && shown().length === 0) {
     @if (view() === 'maintenance') {
       <app-empty-state icon="bed" title="Every room is in service" message="Rooms set to maintenance or out of order show up here." />
     } @else {
@@ -45,10 +43,14 @@
       </app-empty-state>
     }
   } @else if (view() === 'grid') {
-    <app-room-board [rooms]="shown()" [bookings]="todays()" [today]="today" (open)="openTile($event)" />
+    <!-- the board and the table show their own skeletons while loading -->
+    <app-room-board [loading]="loading()" [skeletonCount]="roomCount()" [rooms]="shown()" [bookings]="todays()" [today]="today" (open)="openTile($event)" />
   } @else {
     <app-table
       caption="Rooms"
+      [loading]="loading()"
+      [loadingRows]="roomCount() || 6"
+      [skeletonLine]="false"
       [rows]="shown()"
       [columns]="columns"
       [highlight]="highlight()"

@@ -83,7 +83,7 @@ export class ToastService {
       box-shadow: var(--shadow-raised);
       color: var(--text);
       font-size: var(--text-sm);
-      animation: slide-in var(--duration-base) var(--ease-out);
+      animation: slide-in var(--dur-base) var(--ease-out);
     }
     .toast[data-kind='success'] { border-left-color: var(--success); }
     .toast[data-kind='error'] { border-left-color: var(--danger); }
@@ -109,7 +109,7 @@ export class ToastService {
       color: var(--text-muted);
     }
     @keyframes slide-in {
-      from { opacity: 0; transform: translateX(1rem); }
+      from { opacity: 0; transform: translateX(var(--enter-x)); }
     }
   `,
 })

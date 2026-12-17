@@ -27,6 +27,9 @@ interface Lane {
 /** Statuses that hold a room; cancelled and no-show stays are not drawn. */
 const HOLDS_ROOM = ['pending', 'confirmed', 'checked_in', 'checked_out'];
 
+/** lanes the skeleton shows: the last timeline's room count this session, or a guess */
+let lastLaneCount = 8;
+
 /** Each drawn status also gets an icon, so bars never rely on colour alone. */
 const STATUS_ICON: Record<string, IconName> = {
   pending: 'clock',
@@ -39,6 +42,8 @@ const STATUS_ICON: Record<string, IconName> = {
  * Rooms down the side, days across the top, a bar per stay colored by
  * booking status. Bars run from the check-in day up to (not including)
  * the check-out day, like the nights booked.
+ * `loading` keeps the real day header and draws empty lanes (as many as the
+ * last timeline had), so the swap to the real rooms changes no size.
  */
 @Component({
   selector: 'app-booking-timeline',
@@ -55,6 +60,9 @@ export class BookingTimeline {
   /** highlighted column, usually the hotel's today */
   readonly today = input<string | null>(null);
   readonly caption = input('Bookings by room');
+  readonly loading = input(false);
+  /** lanes while loading (the hotel's room count, when known) */
+  readonly skeletonLanes = input<number | null | undefined>(null);
 
   readonly open = output<Stay>();
 
@@ -64,6 +72,10 @@ export class BookingTimeline {
   protected readonly dates = computed(() => Array.from({ length: this.days() }, (_, i) => addDaysIso(this.start(), i)));
 
   protected readonly lanes = computed<Lane[]>(() => {
+    if (this.loading()) {
+      return Array.from({ length: this.skeletonLanes() || lastLaneCount }, (_, i) => ({ id: -1 - i, number: '', type: '', bars: [] }));
+    }
+    if (this.rooms().length) lastLaneCount = this.rooms().length;
     const days = this.days();
     const start = this.start();
     const lanes = new Map<number, Lane>(

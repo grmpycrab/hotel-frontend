@@ -28,9 +28,9 @@
   display: block;
   height: 0.75rem;
   border-radius: var(--radius-control);
-  background: linear-gradient(90deg, var(--surface-muted) 25%, var(--border) 50%, var(--surface-muted) 75%);
-  background-size: 200% 100%;
-  animation: shimmer var(--duration-loop) linear infinite;
+  background: var(--border);
+  /* opacity pulse, not a background-position shimmer (styles.scss) */
+  animation: app-pulse var(--duration-loop) var(--ease-in-out) infinite alternate;
 
   &.w15 { width: 15%; }
   &.w25 { width: 25%; }
@@ -44,8 +44,9 @@
   flex: 1;
 }
 
-@keyframes shimmer {
-  to {
-    background-position: -200% 0;
+@media (prefers-reduced-motion: reduce) {
+  .bone {
+    animation: none;
+    opacity: 0.6;
   }
 }

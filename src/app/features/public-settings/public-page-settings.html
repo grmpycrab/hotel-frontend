@@ -211,7 +211,7 @@
         <span role="status">{{ profileDirty() ? 'You have unsaved changes.' : 'All changes saved.' }}</span>
         <button appButton variant="ghost" type="button" [disabled]="!profileDirty() || busy() === 'profile'" (click)="resetProfile()">Discard</button>
         <button appButton type="submit" [disabled]="!profileDirty() || busy() === 'profile'">
-          {{ busy() === 'profile' ? 'Saving…' : 'Save changes' }}
+          <span class="stable-label"><span [class.off]="busy() === 'profile'">Save changes</span><span [class.off]="!(busy() === 'profile')">Saving…</span></span>
         </button>
       </div>
     </form>

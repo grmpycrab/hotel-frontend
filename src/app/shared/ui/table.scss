@@ -53,7 +53,7 @@ th {
   /* unsorted: arrow appears only as a hover / focus hint, so it never reads as "ascending" */
   app-icon {
     opacity: 0;
-    transition: opacity var(--duration-fast) var(--ease-out);
+    transition: opacity var(--dur-fast) var(--ease-in-out);
   }
 
   &:is(:hover, :focus-visible) app-icon {
@@ -72,8 +72,48 @@ th {
   }
 }
 
+/* skeleton: a button-sized bone where the row actions go (an sm button's
+   height), an avatar circle and a pill in the card head */
+.btn-bone {
+  width: 4.5rem;
+  height: 2rem;
+}
+
+.avatar-bone {
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: var(--radius-pill);
+}
+
+.pill-bone {
+  width: 4.5rem;
+  height: calc(var(--text-xs) * var(--leading) + 2 * var(--space-1));
+  border-radius: var(--radius-pill);
+}
+
+tbody tr.skeleton {
+  pointer-events: none;
+}
+
+/* a person cell: avatar (2.25rem in a table row) beside two lines */
+.person-bone {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+
+  > span:last-child {
+    display: flex;
+    flex-direction: column;
+  }
+
+  > .avatar-bone {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+}
+
 tbody tr {
-  transition: background-color var(--duration-fast) var(--ease-out);
+  transition: background-color var(--dur-fast) var(--ease-in-out);
 
   &:hover,
   &:focus-within {

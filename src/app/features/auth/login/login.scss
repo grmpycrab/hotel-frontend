@@ -150,21 +150,28 @@ form {
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 25%, transparent);
   }
 
+  /* The label floats up by transform only (no top / font-size animation):
+     it sits at the floated spot, and while resting is moved down to the
+     input's middle at full size. --label-drop = half the input's height
+     (padding + one line + border) minus the floated centre. */
+  --label-drop: calc((var(--space-5) + var(--space-2) + var(--leading) * var(--text-md) + 2px) / 2 - 0.85rem);
+
   label {
     position: absolute;
     left: 1rem;
-    top: 50%;
-    transform: translateY(-50%);
+    top: 0.85rem;
+    font-size: var(--text-md);
+    transform-origin: left center;
+    transform: translateY(-50%) translateY(var(--label-drop));
     color: var(--text-muted);
     pointer-events: none;
-    transition: top var(--duration-fast) var(--ease-out), font-size var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
+    transition: transform var(--dur-fast) var(--ease-in-out), color var(--dur-fast) var(--ease-in-out);
   }
 
   input:focus + label,
   input:not(:placeholder-shown) + label,
   select + label {
-    top: 0.85rem;
-    font-size: var(--text-xs);
+    transform: translateY(-50%) scale(0.75);
     font-weight: var(--weight-strong);
     color: var(--primary);
   }

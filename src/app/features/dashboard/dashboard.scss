@@ -1,15 +1,9 @@
-/* Staggered entrance: children set --i (0, 1, 2…) for a 50ms step. */
-app-kpi-card,
-.rise {
-  animation: rise var(--duration-base) var(--ease-out) both;
-  animation-delay: calc(var(--i, 0) * var(--stagger-step));
-}
-
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
+/* Staggered entrance on the first load only (the host gets .entering):
+   children set --i (0, 1, 2…); --stagger-max caps the last delay at 250ms.
+   Coming back to the page, or a background refresh, shows the cards still. */
+:host(.entering) .rise {
+  animation: app-rise var(--dur-base) var(--ease-out) both;
+  animation-delay: min(calc(var(--i, 0) * var(--stagger-step)), var(--stagger-max));
 }
 
 /* ---------- KPI row ---------- */
@@ -51,7 +45,7 @@ app-kpi-card,
   box-shadow: var(--shadow-card);
   color: var(--text);
   text-decoration: none;
-  transition: border-color var(--duration-fast) var(--ease-out);
+  transition: border-color var(--dur-fast) var(--ease-out);
 
   &:hover {
     border-color: var(--border-strong);
@@ -66,9 +60,6 @@ app-kpi-card,
   .rating-placeholder {
     width: 7rem;
     height: 1.25rem;
-    border-radius: var(--radius-control);
-    background: var(--border);
-    opacity: 0.6;
   }
 
   .chevron {
@@ -140,7 +131,8 @@ app-kpi-card,
     border-top: 1px solid var(--border);
   }
 
-  a {
+  a,
+  .row {
     display: flex;
     align-items: center;
     gap: var(--space-3);
@@ -213,11 +205,18 @@ app-kpi-card,
   align-self: center;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  app-kpi-card,
-  .rise {
-    animation: none;
-  }
+/* skeleton rows: the avatar's circle and a pill's box (one line of
+   --text-xs plus the pill's padding) */
+.avatar-bone {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--radius-pill);
+}
+
+.pill-bone {
+  width: 5rem;
+  height: calc(var(--text-xs) * var(--leading) + 2 * var(--space-1));
+  border-radius: var(--radius-pill);
 }
 
 /* guest: "How was your stay?" cards above the upcoming stays */

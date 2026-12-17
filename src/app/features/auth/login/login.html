@@ -95,7 +95,7 @@
         }
 
         <button type="submit" class="submit" [disabled]="submitting()">
-          {{ submitting() ? 'Signing in…' : 'Sign in' }}
+          <span class="stable-label"><span [class.off]="submitting()">Sign in</span><span [class.off]="!(submitting())">Signing in…</span></span>
         </button>
       </form>
 

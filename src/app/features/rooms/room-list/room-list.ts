@@ -22,7 +22,6 @@ import {
   friendlyError,
   PageHeader,
   PreviewLock,
-  Skeleton,
   StatusPill,
   statusLabel,
   Table,
@@ -61,7 +60,6 @@ const HOLDS_ROOM = ['pending', 'confirmed', 'checked_in', 'checked_out'];
     FilterChips,
     PageHeader,
     PreviewLock,
-    Skeleton,
     StatusPill,
     Table,
     TableCell,
@@ -78,7 +76,10 @@ export class RoomList implements OnInit {
   private readonly toast = inject(ToastService);
 
   protected readonly canEdit = inject(AuthService).hasRole('hotel_admin');
-  protected readonly today = inject(TenantService).today();
+  private readonly tenant = inject(TenantService);
+  protected readonly today = this.tenant.today();
+  /** sizes the board's and the table's skeletons */
+  protected readonly roomCount = computed(() => this.tenant.hotel()?.room_count);
 
   protected readonly rooms = signal<Room[]>([]);
   protected readonly roomTypes = signal<RoomType[]>([]);
@@ -102,7 +103,7 @@ export class RoomList implements OnInit {
   protected readonly viewChips = computed<FilterChip[]>(() => [
     { value: 'grid', label: 'Grid' },
     { value: 'list', label: 'List' },
-    { value: 'maintenance', label: 'Maintenance', count: this.rooms().filter((r) => r.status !== 'available').length },
+    { value: 'maintenance', label: 'Maintenance', count: this.loading() ? null : this.rooms().filter((r) => r.status !== 'available').length },
   ]);
   protected viewSelection = ['grid'];
 

@@ -55,7 +55,7 @@ const STARS = [1, 2, 3, 4, 5] as const;
       color: var(--border-strong);
       font-size: var(--star-size, 1.5rem);
       cursor: pointer;
-      transition: color var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out);
+      transition: color var(--dur-fast) var(--ease-in-out), transform var(--dur-fast) var(--ease-in-out);
     }
     .star.on {
       color: var(--rating);

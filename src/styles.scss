@@ -433,26 +433,98 @@ legend {
 
   .cdk-dialog-container {
     border-radius: var(--radius-card);
-    animation: modal-in var(--duration-base) var(--ease-out);
+    animation: modal-in var(--dur-base) var(--ease-out);
   }
 }
 
 .app-drawer-panel .cdk-dialog-container {
   height: 100%;
   border-left: 1px solid var(--border);
-  animation: drawer-in var(--duration-base) var(--ease-out);
+  animation: drawer-in var(--dur-base) var(--ease-out);
 }
 
 @keyframes modal-in {
   from {
     opacity: 0;
-    transform: translateY(var(--space-2)) scale(0.98);
+    transform: translateY(var(--enter-y)) scale(var(--enter-scale));
   }
 }
 
+/* reduced motion: --slide-x is 0, so the drawer fades in instead */
 @keyframes drawer-in {
   from {
-    transform: translateX(100%);
+    opacity: 0;
+    transform: translateX(var(--slide-x));
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* ---------- Shared motion ----------
+   Global keyframes, usable from any component (component keyframes are
+   scoped to their component). */
+/* skeleton -> content crossfade, opacity only */
+@keyframes app-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* card entrance; stagger with --i on the element (first load only) */
+@keyframes app-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--enter-y));
+  }
+}
+
+.app-rise {
+  animation: app-rise var(--dur-base) var(--ease-out) both;
+  animation-delay: min(calc(var(--i, 0) * var(--stagger-step)), var(--stagger-max));
+}
+
+.app-fade-in {
+  animation: app-fade-in var(--dur-fast) var(--ease-out) both;
+}
+
+/* A button whose label changes (Save -> Saving…): both labels share one
+   grid cell, so the button is as wide as the longer one and never resizes.
+   The hidden one is out of the accessibility tree (visibility).
+   <span class="stable-label"><span [class.off]="busy">Save</span><span [class.off]="!busy">Saving…</span></span> */
+.stable-label {
+  display: inline-grid;
+
+  > * {
+    grid-area: 1 / 1;
+  }
+
+  > .off {
+    visibility: hidden;
+  }
+}
+
+/* Skeleton bone: a placeholder for one line of text. Inline-block, so inside
+   an element with the real font it takes exactly that line's height.
+   Static on purpose: a page can hold hundreds of bones (room tiles, timeline
+   lanes), and one animation each cost ~30ms of style work per frame at 4x
+   CPU throttling. The few-bone <app-skeleton> pulses instead (app-pulse). */
+.app-bone {
+  display: inline-block;
+  vertical-align: middle;
+  width: var(--w, 60%);
+  height: 0.75em;
+  border-radius: var(--radius-control);
+  background: var(--border);
+  opacity: 0.7;
+}
+
+@keyframes app-pulse {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 0.9;
   }
 }
 
@@ -466,7 +538,7 @@ legend {
     background: var(--surface);
     color: var(--text);
     box-shadow: var(--shadow-raised);
-    animation: modal-in var(--duration-fast) var(--ease-out);
+    animation: modal-in var(--dur-fast) var(--ease-out);
   }
 }
 

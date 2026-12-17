@@ -39,7 +39,7 @@
   color: var(--text);
   font: inherit;
   font-size: var(--text-sm);
-  transition: border-color var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out);
+  transition: border-color var(--dur-fast) var(--ease-in-out), box-shadow var(--dur-fast) var(--ease-in-out);
 
   &:focus {
     outline: none;

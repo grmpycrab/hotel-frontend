@@ -79,7 +79,7 @@ export class StaffList implements OnInit {
   protected readonly tab = signal<'people' | 'permissions'>('people');
   protected tabSelection = ['people'];
   protected readonly tabs = computed<FilterChip[]>(() => [
-    { value: 'people', label: 'People', count: this.members().length },
+    { value: 'people', label: 'People', count: this.loading() ? null : this.members().length },
     { value: 'permissions', label: 'Permissions' },
   ]);
 
