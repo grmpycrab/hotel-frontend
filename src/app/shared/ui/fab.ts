@@ -1,5 +1,5 @@
 import { Dialog } from '@angular/cdk/dialog';
-import { Component, computed, DestroyRef, HostListener, inject, input, output, signal } from '@angular/core';
+import { Component, computed, DestroyRef, effect, HostListener, inject, Injectable, input, output, signal, Signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { merge } from 'rxjs';
@@ -18,8 +18,27 @@ import { IconComponent, IconName } from '../components/icon/icon.component';
  *
  * Extended at the top of the page, a round icon while scrolling down, extended
  * again on scroll up. Not rendered in a read-only role preview; hidden while a
- * drawer or modal is open (the mobile nav scrim already sits above it).
+ * CDK drawer or modal is open, and while anything registered with FabCover is
+ * open (notification panel, phone nav drawer).
  */
+@Injectable({ providedIn: 'root' })
+export class FabCover {
+  private readonly count = signal(0);
+  /** true while at least one registered panel is open */
+  readonly active = computed(() => this.count() > 0);
+
+  /** hide the FAB while open() is true; call in an injection context */
+  coverWhile(open: Signal<boolean>): void {
+    let covering = false;
+    const set = (on: boolean) => {
+      if (on !== covering) this.count.update((n) => n + (on ? 1 : -1));
+      covering = on;
+    };
+    effect(() => set(open()));
+    inject(DestroyRef).onDestroy(() => set(false));
+  }
+}
+
 @Component({
   selector: 'app-fab',
   imports: [RouterLink, IconComponent],
@@ -56,7 +75,7 @@ import { IconComponent, IconName } from '../components/icon/icon.component';
     }
     .fab {
       position: fixed;
-      z-index: 15; /* under the mobile nav scrim (20) and every overlay */
+      z-index: var(--z-fab); /* under page bars, the top bar's popups and every overlay */
       right: calc(var(--space-4) + env(safe-area-inset-right, 0px));
       bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
       display: inline-flex;
@@ -125,16 +144,18 @@ export class Fab {
 
   private readonly auth = inject(AuthService);
   private readonly dialog = inject(Dialog);
+  private readonly fabCover = inject(FabCover);
 
   protected readonly shown = computed(() => !this.auth.user()?.previewing);
   protected readonly collapsed = signal(false);
-  protected readonly covered = signal(this.dialog.openDialogs.length > 0);
+  private readonly dialogOpen = signal(this.dialog.openDialogs.length > 0);
+  protected readonly covered = computed(() => this.dialogOpen() || this.fabCover.active());
   private lastY = 0;
 
   constructor() {
     merge(this.dialog.afterOpened, this.dialog.afterAllClosed)
       .pipe(takeUntilDestroyed(inject(DestroyRef)))
-      .subscribe(() => this.covered.set(this.dialog.openDialogs.length > 0));
+      .subscribe(() => this.dialogOpen.set(this.dialog.openDialogs.length > 0));
   }
 
   @HostListener('window:scroll')

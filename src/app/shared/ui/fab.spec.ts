@@ -6,7 +6,7 @@ import { Subject } from 'rxjs';
 import { vi } from 'vitest';
 
 import { AuthService } from '../../core/services/auth.service';
-import { Fab } from './fab';
+import { Fab, FabCover } from './fab';
 
 @Component({
   imports: [Fab],
@@ -64,6 +64,18 @@ describe('Fab', () => {
     const { host } = setup(true);
     expect(host.classList).not.toContain('active');
     expect(host.querySelector('.fab')).toBeNull();
+  });
+
+  it('hides while a FabCover panel is open (notification panel, nav drawer)', () => {
+    const { fixture, host } = setup();
+    const open = signal(false);
+    TestBed.runInInjectionContext(() => TestBed.inject(FabCover).coverWhile(open));
+    open.set(true);
+    fixture.detectChanges();
+    expect(host.classList).toContain('covered');
+    open.set(false);
+    fixture.detectChanges();
+    expect(host.classList).not.toContain('covered');
   });
 
   it('hides while a drawer or modal is open', () => {
