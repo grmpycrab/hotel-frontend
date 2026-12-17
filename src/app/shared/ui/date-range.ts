@@ -58,7 +58,7 @@ import { Control, Field } from './field';
     .trigger app-icon { color: var(--text-muted); }
     .pop {
       position: absolute;
-      z-index: 30;
+      z-index: var(--z-popover);
       top: calc(100% - 1.25rem);
       left: 0;
       display: grid;

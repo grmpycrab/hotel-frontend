@@ -31,7 +31,7 @@
   grid-template-columns: var(--room-col) repeat(var(--days), var(--day-col));
   position: sticky;
   top: 0;
-  z-index: 3;
+  z-index: var(--z-sticky-top);
   background: var(--surface-muted);
   font-size: var(--text-xs);
   color: var(--text-secondary);
@@ -40,7 +40,7 @@
 .room-cell {
   position: sticky;
   left: 0;
-  z-index: 2;
+  z-index: var(--z-sticky);
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -114,7 +114,7 @@
   --pill-bg: var(--status-confirmed-bg);
   --pill-fg: var(--status-confirmed-fg);
   grid-row: 1;
-  z-index: 1;
+  z-index: var(--z-raised);
   min-width: 0;
   height: 1.75rem;
   margin: var(--space-1) 2px;

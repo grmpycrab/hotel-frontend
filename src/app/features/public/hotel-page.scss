@@ -99,7 +99,7 @@ p {
 .booking-bar {
   position: sticky; // desktop: stays at the top while scrolling the rooms
   top: calc(64px + var(--space-3));
-  z-index: 15;
+  z-index: var(--z-bar);
   display: grid;
   grid-template-columns: 1fr 1fr 90px 90px auto;
   gap: var(--space-3);
@@ -451,7 +451,7 @@ p {
   .mini-bar {
     position: fixed;
     inset: auto 0 0;
-    z-index: 30;
+    z-index: var(--z-bar);
     display: flex;
     align-items: center;
     justify-content: space-between;

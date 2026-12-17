@@ -167,6 +167,25 @@
   --radius-card: 12px;
   --radius-pill: 999px;
 
+  /* ---------- Stacking (z-index) ----------
+     Every z-index uses one of these. In-component layers (1-3) order things
+     inside one scroll area; the rest order whole layers of the page. The
+     top bar sits above the FAB and bottom bars, so its popups (bell panel,
+     user menu) cover them; the phone nav drawer, CDK modals and drawers,
+     and toasts sit above everything else. */
+  --z-raised: 1; /* a mark above its row (timeline bars) */
+  --z-sticky: 2; /* sticky column inside a scroll area */
+  --z-sticky-top: 3; /* sticky header row inside a scroll area */
+  --z-fab: 10; /* floating action button (phones) */
+  --z-bar: 12; /* sticky / fixed page bars: save bar, booking bar, cart, bottom summary */
+  --z-popover: 14; /* in-page popups: date range, preview-lock tip */
+  --z-topbar: 20; /* app top bar, public site header (and their popups) */
+  --z-drawer-scrim: 29; /* scrim behind the phone nav drawer */
+  --z-drawer: 30; /* phone nav drawer */
+  --z-modal: 1000; /* CDK overlay container: modals and side drawers */
+  --z-toast: 1100; /* toasts, above modals so a save message stays visible */
+  --z-skip-link: 1200; /* skip link, when focused */
+
   /* ---------- Motion ----------
      Only transform and opacity are animated. Entrances (cards, drawers,
      toasts, dialogs) use --ease-out; things that move between two states
