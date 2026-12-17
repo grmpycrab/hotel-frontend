@@ -4,7 +4,7 @@ import { HotelSettings } from '../../core/models/api.models';
 import { HotelSettingsService } from '../../core/services/hotel-settings.service';
 import { TenantService } from '../../core/services/tenant.service';
 import { AuthService } from '../../core/services/auth.service';
-import { Button, Control, ErrorState, friendlyError, PageHeader, PREVIEW_LOCK_REASON, PreviewLock, Skeleton, ToastService } from '../../shared/ui';
+import { Button, Control, ErrorState, Field, friendlyError, PageHeader, PREVIEW_LOCK_REASON, PreviewLock, Skeleton, ToastService } from '../../shared/ui';
 
 /**
  * Operational settings for the hotel admin's own hotel. One switch so far:
@@ -13,7 +13,7 @@ import { Button, Control, ErrorState, friendlyError, PageHeader, PREVIEW_LOCK_RE
  */
 @Component({
   selector: 'app-hotel-settings',
-  imports: [FormsModule, PageHeader, ErrorState, Skeleton, Button, PreviewLock, Control],
+  imports: [FormsModule, PageHeader, ErrorState, Skeleton, Button, PreviewLock, Field, Control],
   template: `
     <app-page-header title="Hotel settings" subtitle="How your team works at the front desk" />
 
@@ -43,8 +43,11 @@ import { Button, Control, ErrorState, friendlyError, PageHeader, PREVIEW_LOCK_RE
         </label>
 
         <h2 class="section-title arrivals">Arrivals</h2>
-        <label class="time">
-          <strong>Arrival is overdue after</strong>
+        <app-field
+          class="time"
+          label="Arrival is overdue after"
+          helper="Front desk and hotel admins are notified about guests not checked in by this time (hotel's time zone)."
+        >
           <input
             appControl
             type="time"
@@ -55,8 +58,7 @@ import { Button, Control, ErrorState, friendlyError, PageHeader, PREVIEW_LOCK_RE
             [attr.aria-description]="previewing ? lockReason : null"
             (change)="saveTime($any($event.target).value)"
           />
-          <small>Front desk and hotel admins are notified about guests not checked in by this time (hotel's time zone).</small>
-        </label>
+        </app-field>
         @if (previewing) {
           <p class="muted">{{ lockReason }}</p>
         }
@@ -75,7 +77,7 @@ import { Button, Control, ErrorState, friendlyError, PageHeader, PREVIEW_LOCK_RE
     small { color: var(--text-secondary); font-size: var(--text-sm); }
     .error { margin: var(--space-3) 0; color: var(--danger-text); }
     .arrivals { margin-top: var(--space-5); }
-    .time { display: grid; gap: var(--space-1); max-width: 20rem; }
+    .time { max-width: 20rem; }
     .time input { max-width: 10rem; }
   `,
 })
