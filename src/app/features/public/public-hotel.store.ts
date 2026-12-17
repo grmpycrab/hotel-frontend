@@ -54,7 +54,7 @@ export class PublicHotelStore {
     inject(DestroyRef).onDestroy(() => {
       this.subs.forEach((s) => s.unsubscribe());
       this.quote?.unsubscribe();
-      this.theme.setPageAccent(null);
+      this.theme.leaveHotelPage();
     });
   }
 
@@ -65,6 +65,8 @@ export class PublicHotelStore {
       return;
     }
     this.slug.set(slug);
+    // a hotel screen from the start: no platform indigo while it loads
+    this.theme.enterHotelPage(null);
     this.availability.set(null);
     this.restoreSearch();
     this.loadHotel();
@@ -77,7 +79,7 @@ export class PublicHotelStore {
       this.site.hotel(this.slug()).subscribe({
         next: (data) => {
           this.hotel.set({ state: 'ready', data });
-          this.theme.setPageAccent(data.accent_color);
+          this.theme.enterHotelPage(data.accent_color);
         },
         error: (error: unknown) => this.hotel.set({ state: 'error', error }),
       }),

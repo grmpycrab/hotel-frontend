@@ -58,7 +58,7 @@
       </ul>
     } @else if (error() && !hotels().length) {
       <h2 id="count" class="visually-hidden">Results</h2>
-      <app-error-state title="We couldn't load hotels" [error]="error()" (retry)="retry()" />
+      <app-error-state title="We couldn't load hotels" [error]="error()" [text]="errorText()" (retry)="retry()" />
     } @else {
       <!-- with no results the empty state says it; the line stays for aria-labelledby -->
       <p id="count" class="count" aria-live="polite" [class.visually-hidden]="!hotels().length">{{ countLine() }}</p>
@@ -112,7 +112,7 @@
           }
         </ul>
         @if (error()) {
-          <app-error-state title="We couldn't load more hotels" [error]="error()" (retry)="retry()" />
+          <app-error-state title="We couldn't load more hotels" [error]="error()" [text]="errorText()" (retry)="retry()" />
         } @else if (hasMore()) {
           <button appButton variant="secondary" type="button" class="more" [disabled]="loadingMore()" (click)="loadMore()">
             {{ loadingMore() ? 'Loading…' : 'Show more hotels' }}

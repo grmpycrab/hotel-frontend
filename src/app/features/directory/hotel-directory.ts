@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -86,6 +87,11 @@ export class HotelDirectory {
   protected readonly loading = signal(true);
   protected readonly loadingMore = signal(false);
   protected readonly error = signal<unknown>(null);
+  /** Rate limited (429): our own wording, whatever the response body says. */
+  protected readonly errorText = computed(() => {
+    const err = this.error();
+    return err instanceof HttpErrorResponse && err.status === 429 ? 'Too many searches, try again in a moment.' : null;
+  });
 
   protected readonly total = computed(() => this.result()?.pagination.total ?? 0);
   protected readonly hasMore = computed(() => this.hotels().length < this.total());
