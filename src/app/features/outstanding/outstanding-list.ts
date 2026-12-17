@@ -6,6 +6,7 @@ import { plural } from '../../core/utils/plural';
 import { MoneyPipe } from '../../shared/pipes/money.pipe';
 import { EmptyState, ErrorState, PageHeader, Skeleton, StatusPill, Table, TableCard, TableCell, TableColumn } from '../../shared/ui';
 import { DetailDrawers } from '../details/detail-link';
+import { TenantService } from '../../core/services/tenant.service';
 
 /**
  * Checked-out bookings that still owe money, or are owed a refund
@@ -39,9 +40,9 @@ import { DetailDrawers } from '../details/detail-link';
             <ng-template appCell="booking" let-r>#{{ r.id }} <span class="muted">{{ r.reference }}</span></ng-template>
             <ng-template appCell="balance" let-r>
               @if (+r.balance < 0) {
-                <app-status-pill status="refunded" [label]="'Refund due ' + (-r.balance | money)" />
+                <app-status-pill status="refunded" [label]="'Refund due ' + (-r.balance | money: currency())" />
               } @else {
-                <strong>{{ r.balance | money }}</strong>
+                <strong>{{ r.balance | money: currency() }}</strong>
               }
             </ng-template>
             <ng-template appCell="reason" let-r>
@@ -63,7 +64,7 @@ import { DetailDrawers } from '../details/detail-link';
                   <span class="lc-title">{{ r.guest_name }}</span>
                   <span class="lc-meta">#{{ r.id }}</span>
                   <span class="lc-amount lc-end">
-                    @if (+r.balance < 0) { Refund due {{ -r.balance | money }} } @else { {{ r.balance | money }} }
+                    @if (+r.balance < 0) { Refund due {{ -r.balance | money: currency() }} } @else { {{ r.balance | money: currency() }} }
                   </span>
                 </div>
                 <div class="lc-line lc-meta">
@@ -82,6 +83,8 @@ import { DetailDrawers } from '../details/detail-link';
   `,
 })
 export class OutstandingList implements OnInit {
+  /** the hotel's currency, passed to the pure money pipe */
+  protected readonly currency = inject(TenantService).currency;
   private readonly bookings = inject(BookingsService);
   private readonly drawers = inject(DetailDrawers);
   private readonly money = new MoneyPipe();
@@ -96,8 +99,8 @@ export class OutstandingList implements OnInit {
   protected readonly subtitle = computed(() => {
     const t = this.data()?.totals;
     if (!t) return null;
-    const parts = [`${this.money.transform(t.owed)} owed`];
-    if (+t.refunds_due > 0) parts.push(`${this.money.transform(t.refunds_due)} to refund`);
+    const parts = [`${this.money.transform(t.owed, this.currency())} owed`];
+    if (+t.refunds_due > 0) parts.push(`${this.money.transform(t.refunds_due, this.currency())} to refund`);
     return `${plural(t.bookings, 'booking')} · ${parts.join(' · ')}`;
   });
 

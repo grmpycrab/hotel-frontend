@@ -16,7 +16,7 @@
       [loading]="!summary()"
       [value]="+(summary()?.totals?.net ?? 0)"
       [format]="fmt"
-      [detail]="summary() ? (summary()!.totals.received | money) + ' in · ' + (summary()!.totals.refunded | money) + ' refunded' : ''"
+      [detail]="summary() ? (summary()!.totals.received | money: currency()) + ' in · ' + (summary()!.totals.refunded | money: currency()) + ' refunded' : ''"
       icon="tag"
     />
   </div>
@@ -80,7 +80,7 @@
             <div class="lc-head">
               <app-status-pill [status]="row.type === 'refund' ? 'refunded' : row.type === 'full' ? 'paid' : 'partial'" [label]="typeLabel[row.type]" />
               <span class="lc-meta">Booking #{{ row.booking_id }}</span>
-              <span class="lc-amount lc-end" [class.refund]="row.type === 'refund'">{{ row.type === 'refund' ? '−' : '' }}{{ row.amount | money }}</span>
+              <span class="lc-amount lc-end" [class.refund]="row.type === 'refund'">{{ row.type === 'refund' ? '−' : '' }}{{ row.amount | money: currency() }}</span>
             </div>
             <div class="lc-line lc-meta">
               {{ row.paid_at.replace(' ', 'T') | date: 'MMM d, h:mm a' }} · {{ method(row.method).label }}@if (row.reference_no) { · {{ row.reference_no }} }
@@ -88,7 +88,7 @@
           </div>
         </ng-template>
         <ng-template appCell="amount" let-row>
-          <span [class.refund]="row.type === 'refund'">{{ row.type === 'refund' ? '−' : '' }}{{ row.amount | money }}</span>
+          <span [class.refund]="row.type === 'refund'">{{ row.type === 'refund' ? '−' : '' }}{{ row.amount | money: currency() }}</span>
         </ng-template>
       </app-table>
     } @else {

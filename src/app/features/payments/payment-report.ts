@@ -73,6 +73,8 @@ const METHOD: Record<PaymentMethod, { label: string; icon: IconName }> = {
   styleUrl: './payment-report.scss',
 })
 export class PaymentReport implements OnInit {
+  /** the hotel's currency, passed to the pure money pipe */
+  protected readonly currency = inject(TenantService).currency;
   private readonly payments = inject(PaymentsService);
   private readonly drawers = inject(DetailDrawers);
   private readonly toast = inject(ToastService);
@@ -146,7 +148,7 @@ export class PaymentReport implements OnInit {
     });
   });
 
-  protected readonly fmt = (n: number) => this.money.transform(n);
+  protected readonly fmt = (n: number) => this.money.transform(n, this.currency());
   protected readonly typeLabel: Record<string, string> = { deposit: 'Deposit', balance: 'Balance payment', full: 'Full payment', refund: 'Refund' };
 
   ngOnInit(): void {

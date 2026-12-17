@@ -24,7 +24,7 @@
             <span><app-icon name="users" /> Sleeps {{ t.capacity }}</span>
             <span><app-icon name="bed" /> {{ roomCount().get(t.id) ?? 0 }} room{{ roomCount().get(t.id) === 1 ? '' : 's' }}</span>
           </p>
-          <p class="rate"><strong>{{ t.base_rate | money }}</strong> <span class="muted">/ night base</span></p>
+          <p class="rate"><strong>{{ t.base_rate | money: currency() }}</strong> <span class="muted">/ night base</span></p>
           @if (t.description) {
             <p class="desc muted">{{ t.description }}</p>
           }

@@ -30,9 +30,9 @@
           <app-status-pill [status]="paymentStatus(p)" />
         }
         @if (balance() < 0) {
-          <app-status-pill status="refunded" [label]="'Refund due ' + (-balance() | money)" />
+          <app-status-pill status="refunded" [label]="'Refund due ' + (-balance() | money: currency())" />
         } @else if (balance() > 0 && b.status === 'checked_out') {
-          <app-status-pill status="unpaid" [label]="'Balance due ' + (balance() | money)" />
+          <app-status-pill status="unpaid" [label]="'Balance due ' + (balance() | money: currency())" />
         }
       </div>
     </div>
@@ -46,7 +46,7 @@
           {{ b.adults }} adult{{ b.adults === 1 ? '' : 's' }}@if (b.children) {, {{ b.children }} child{{ b.children === 1 ? '' : 'ren' }}}
         </dd>
       </div>
-      <div><dt>Total</dt><dd>{{ b.total_price | money }}</dd></div>
+      <div><dt>Total</dt><dd>{{ b.total_price | money: currency() }}</dd></div>
     </dl>
 
     @if (b.notes) {
@@ -58,14 +58,14 @@
       @for (room of b.rooms; track room.room_id) {
         <li>
           <span><strong>Room {{ room.room_number }}</strong> · <span class="muted">{{ room.room_type_name }}</span></span>
-          <span>{{ room.price | money }}</span>
+          <span>{{ room.price | money: currency() }}</span>
         </li>
       }
     </ul>
 
     @if (b.checkout_exception; as x) {
       <p class="exception">
-        <strong>Checked out with {{ x.amount_outstanding | money }} owed</strong>
+        <strong>Checked out with {{ x.amount_outstanding | money: currency() }} owed</strong>
         <span class="muted">
           {{ reasonLabel[x.reason] }}@if (x.note) { · {{ x.note }}}
           @if (x.expected_payment_date) { · expected {{ x.expected_payment_date | date: 'MMM d, y' }}}
@@ -109,9 +109,9 @@
 
       @if (payments(); as p) {
         <dl class="summary">
-          <div><dt>Total</dt><dd>{{ p.total_price | money }}</dd></div>
-          <div><dt>Paid (net)</dt><dd>{{ p.net_paid | money }}</dd></div>
-          <div><dt>Balance due</dt><dd [class.due]="+p.balance_due > 0">{{ p.balance_due | money }}</dd></div>
+          <div><dt>Total</dt><dd>{{ p.total_price | money: currency() }}</dd></div>
+          <div><dt>Paid (net)</dt><dd>{{ p.net_paid | money: currency() }}</dd></div>
+          <div><dt>Balance due</dt><dd [class.due]="+p.balance_due > 0">{{ p.balance_due | money: currency() }}</dd></div>
         </dl>
 
         @if (p.items.length) {
@@ -123,7 +123,7 @@
                   <span class="muted">&nbsp;· {{ item.method.replace('_', ' ') }}@if (item.reference_no) { · {{ item.reference_no }}}</span>
                   <span class="muted when">{{ item.paid_at | date: 'MMM d, y, h:mm a' }}@if (item.recorded_by_name) { · by {{ item.recorded_by_name }}}</span>
                 </span>
-                <span [class.refund]="item.type === 'refund'">{{ item.type === 'refund' ? '−' : '' }}{{ item.amount | money }}</span>
+                <span [class.refund]="item.type === 'refund'">{{ item.type === 'refund' ? '−' : '' }}{{ item.amount | money: currency() }}</span>
               </li>
             }
           </ul>
