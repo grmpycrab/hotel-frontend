@@ -17,7 +17,7 @@ export interface NavLink {
  * Also the "Pages" group of the command palette.
  */
 export const NAV: NavLink[] = [
-  { path: '/dashboard', label: 'Dashboard', icon: 'dashboard', roles: ['guest', 'front_desk', 'hotel_admin', 'accounting'] },
+  { path: '/dashboard', label: 'Dashboard', icon: 'dashboard', roles: ['front_desk', 'hotel_admin', 'accounting'] },
   { path: '/bookings', label: 'Bookings', icon: 'calendar', roles: ['guest', 'front_desk', 'hotel_admin', 'accounting'], badge: 'pending' },
   { path: '/rooms', label: 'Rooms', icon: 'bed', roles: ['hotel_admin', 'front_desk'] },
   { path: '/room-types', label: 'Room types & rates', icon: 'tag', roles: ['hotel_admin'] },
