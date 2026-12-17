@@ -1,9 +1,9 @@
-import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
+import { HttpClient, HttpContext, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 
-import { errorInterceptor } from './error.interceptor';
+import { errorInterceptor, QUIET_ERRORS } from './error.interceptor';
 
 describe('errorInterceptor', () => {
   let http: HttpClient;
@@ -56,6 +56,12 @@ describe('errorInterceptor', () => {
   it('does not redirect for a 403 from login (form shows the message)', () => {
     http.post('/api/auth/login', {}).subscribe({ error: () => undefined });
     httpMock.expectOne('/api/auth/login').flush({ message: 'inactive' }, { status: 403, statusText: 'x' });
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it('leaves QUIET_ERRORS requests (background widgets) to the caller', () => {
+    http.get('/api/notifications/unread-count', { context: new HttpContext().set(QUIET_ERRORS, true) }).subscribe({ error: () => undefined });
+    httpMock.expectOne('/api/notifications/unread-count').flush({ message: 'x' }, { status: 500, statusText: 'x' });
     expect(navigate).not.toHaveBeenCalled();
   });
 
