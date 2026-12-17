@@ -157,10 +157,16 @@
             <input appControl type="time" name="check_out_time" required [(ngModel)]="f.check_out_time" />
           </app-field>
         </div>
+        <app-field label="Time format" helper="How check-in and check-out times are shown to guests." [error]="errors()['time_format']">
+          <select appControl name="time_format" [(ngModel)]="f.time_format">
+            <option value="12h">12-hour (2:00 PM)</option>
+            <option value="24h">24-hour (14:00)</option>
+          </select>
+        </app-field>
         <app-field label="Cancellation policy" optional [error]="errors()['cancellation_policy']">
           <textarea appControl name="cancellation_policy" rows="3" maxlength="5000" [(ngModel)]="f.cancellation_policy"></textarea>
         </app-field>
-        <fieldset class="checks">
+        <fieldset class="checks" [attr.aria-invalid]="!!errors()['payment_methods'] || null" [attr.aria-describedby]="errors()['payment_methods'] ? 'pm-error' : null">
           <legend>Payment methods guests can choose</legend>
           @for (m of s.payment_method_options; track m) {
             <label>
@@ -169,7 +175,7 @@
             </label>
           }
           @if (errors()['payment_methods']; as e) {
-            <p class="field-error" role="alert">{{ e }}</p>
+            <p id="pm-error" class="field-error" role="alert">{{ e }}</p>
           }
         </fieldset>
       </section>

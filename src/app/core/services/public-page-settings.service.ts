@@ -37,6 +37,8 @@ export interface PublicProfile {
   longitude: string | null;
   check_in_time: string;
   check_out_time: string;
+  /** '12h' (2:00 PM) or '24h' (14:00) */
+  time_format: '12h' | '24h';
   cancellation_policy: string | null;
   payment_methods: string[];
   contact_phone: string | null;

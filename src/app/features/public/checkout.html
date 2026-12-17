@@ -5,7 +5,7 @@
         @for (s of steps; track s.id; let i = $index) {
           <li [class.done]="i < stepIndex()" [class.current]="i === stepIndex()">
             @if (i < stepIndex()) {
-              <button type="button" (click)="go(s.id)">
+              <button type="button" class="link" (click)="go(s.id)">
                 <span class="dot"><app-icon name="check" /></span>{{ s.label }}
               </button>
             } @else {
@@ -45,14 +45,15 @@
                   </li>
                 }
               </ul>
-              @if (short()) {
+              <!-- shown once the guest tries to continue, like every checkout error -->
+              @if (short() && roomsTried()) {
                 <p class="warn" role="alert">
                   These rooms sleep {{ capacity() }}; you're {{ guests() }}. Add a room before continuing.
                 </p>
               }
               <div class="actions">
                 <button appButton variant="secondary" type="button" (click)="backToRooms()">Change rooms</button>
-                <button appButton type="button" [disabled]="short()" (click)="next()">Continue</button>
+                <button appButton type="button" (click)="next()">Continue</button>
               </div>
             }
 
@@ -82,10 +83,21 @@
 
             @case ('payment') {
               <h1 #stepHeading tabindex="-1">Payment</h1>
+              @if (methods().length === 1) {
+                <!-- one method: nothing to choose, it is confirmed for the guest -->
+                <p class="muted">You don't pay online.</p>
+                <div class="method on confirmed">
+                  <app-icon name="check" />
+                  <span>
+                    <strong>{{ paymentConfirmed(methods()[0]) }}</strong>
+                    <small>{{ paymentHelp(methods()[0]) }}</small>
+                  </span>
+                </div>
+              } @else {
               <p class="muted">You don't pay online. Choose how you'll pay the hotel.</p>
-              <fieldset class="methods" [attr.aria-invalid]="!!paymentError() || null" aria-describedby="pay-error">
+              <fieldset class="methods" [attr.aria-invalid]="!!paymentError() || null" [attr.aria-describedby]="paymentError() ? 'pay-error' : null">
                 <legend class="sr-only">Payment method</legend>
-                @for (m of h.payment_methods; track m) {
+                @for (m of methods(); track m) {
                   <label class="method" [class.on]="paymentMethod === m">
                     <input type="radio" name="payment_method" [value]="m" [(ngModel)]="paymentMethod" (ngModelChange)="paymentError.set(null)" />
                     <span>
@@ -97,6 +109,7 @@
               </fieldset>
               @if (paymentError(); as e) {
                 <p id="pay-error" class="field-error" role="alert">{{ e }}</p>
+              }
               }
 
               @if (failure(); as f) {
@@ -118,7 +131,7 @@
               <div class="actions">
                 <button appButton variant="secondary" type="button" [disabled]="submitting()" (click)="go('guest')">Back</button>
                 <button appButton type="button" [disabled]="submitting() || short() || !lines().length" (click)="submit()">
-                  {{ submitting() ? 'Booking…' : 'Book now · ' + (total() | price: h.currency) }}
+                  <span class="stable-label"><span [class.off]="submitting()">Book now · {{ total() | price: h.currency }}</span><span [class.off]="!submitting()">Booking…</span></span>
                 </button>
               </div>
             }
@@ -130,8 +143,8 @@
           <h2 id="summary-title">{{ h.name }}</h2>
           @if (search(); as s) {
             <dl>
-              <div><dt>Check-in</dt><dd>{{ longDate(s.checkin) }}, from {{ h.check_in_time }}</dd></div>
-              <div><dt>Check-out</dt><dd>{{ longDate(s.checkout) }}, until {{ h.check_out_time }}</dd></div>
+              <div><dt>Check-in</dt><dd>{{ longDate(s.checkin) }}, from {{ hotelTime(h.check_in_time, h.time_format) }}</dd></div>
+              <div><dt>Check-out</dt><dd>{{ longDate(s.checkout) }}, until {{ hotelTime(h.check_out_time, h.time_format) }}</dd></div>
               <div><dt>Stay</dt><dd>{{ nights() }} {{ nights() === 1 ? 'night' : 'nights' }} · {{ guests() }} {{ guests() === 1 ? 'guest' : 'guests' }}</dd></div>
             </dl>
           }

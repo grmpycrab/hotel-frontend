@@ -6,7 +6,7 @@ import { PublicSiteService } from '../../core/services/public-site.service';
 import { IconComponent } from '../../shared/components/icon/icon.component';
 import { PricePipe } from '../../shared/pipes/price.pipe';
 import { Button } from '../../shared/ui';
-import { longDate, PAYMENT_HELP, PAYMENT_LABEL } from './cart';
+import { hotelTime, longDate, PAYMENT_HELP, PAYMENT_LABEL } from './cart';
 import { PublicHotelStore } from './public-hotel.store';
 import { noIndexWhileShown } from './public-layout';
 
@@ -48,7 +48,7 @@ export function stayIcs(b: PublicBooking, hotelName: string, address: string): s
     `DTSTART;VALUE=DATE:${day(b.check_in)}`,
     `DTEND;VALUE=DATE:${day(b.check_out)}`,
     `SUMMARY:${esc(`Stay at ${hotelName}`)}`,
-    `DESCRIPTION:${esc(`Booking ${b.reference}. Check-in from ${b.hotel.check_in_time}, check-out until ${b.hotel.check_out_time}.`)}`,
+    `DESCRIPTION:${esc(`Booking ${b.reference}. Check-in from ${hotelTime(b.hotel.check_in_time, b.hotel.time_format)}, check-out until ${hotelTime(b.hotel.check_out_time, b.hotel.time_format)}.`)}`,
     ...(address ? [`LOCATION:${esc(address)}`] : []),
     'END:VEVENT',
     'END:VCALENDAR',
@@ -73,6 +73,7 @@ export class Confirmation {
   protected readonly hotel = this.store.hotelData;
   protected readonly booking = computed(() => recalledBooking(this.reference()));
   protected readonly longDate = longDate;
+  protected readonly hotelTime = hotelTime;
   protected readonly paymentLabel = (m: string | null) => (m ? (PAYMENT_LABEL[m] ?? m) : '');
   protected readonly paymentHelp = (m: string | null) => (m ? (PAYMENT_HELP[m] ?? '') : '');
   protected readonly home = computed(() => this.site.path(this.store.slug()));

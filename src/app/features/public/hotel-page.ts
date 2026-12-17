@@ -19,7 +19,7 @@ import { isoDate } from '../../core/utils/dates';
 import { IconComponent, iconOrDefault } from '../../shared/components/icon/icon.component';
 import { PricePipe } from '../../shared/pipes/price.pipe';
 import { Button, Dialogs, EmptyState, ErrorState, RatingSummary, Skeleton, StarDisplay, Stars } from '../../shared/ui';
-import { addDays, cartCapacity, cartRooms, cartTotal, longDate, nightsBetween, PAYMENT_LABEL } from './cart';
+import { addDays, cartCapacity, cartRooms, cartTotal, hotelTime, longDate, nightsBetween, PAYMENT_LABEL } from './cart';
 import { CartPanel } from './cart-panel';
 import { HotelGallery } from './hotel-gallery';
 import { PublicHotelStore } from './public-hotel.store';
@@ -54,6 +54,7 @@ export class HotelPage {
   protected readonly icon = iconOrDefault;
   protected readonly paymentLabel = (m: string) => PAYMENT_LABEL[m] ?? m;
   protected readonly longDate = longDate;
+  protected readonly hotelTime = hotelTime;
 
   // ---- search form ----------------------------------------------------------
   protected readonly today = computed(() => isoDate(new Date(), this.hotel()?.time_zone));

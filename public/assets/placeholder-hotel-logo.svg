@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Hotel logo placeholder">
+  <!-- Neutral stand-in logo for seeded demo hotels: a grey tile with a simple building outline. -->
+  <rect width="64" height="64" rx="12" fill="#E5E7EB"/>
+  <path d="M20 46V20a2 2 0 0 1 2-2h20a2 2 0 0 1 2 2v26M16 46h32M27 24h2M35 24h2M27 30h2M35 30h2M27 36h2M35 36h2M29 46v-5h6v5"
+        fill="none" stroke="#6B7280" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

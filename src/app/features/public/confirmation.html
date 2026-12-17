@@ -16,8 +16,8 @@
         </p>
 
         <dl class="facts">
-          <div><dt>Check-in</dt><dd>{{ longDate(b.check_in) }}, from {{ b.hotel.check_in_time }}</dd></div>
-          <div><dt>Check-out</dt><dd>{{ longDate(b.check_out) }}, until {{ b.hotel.check_out_time }}</dd></div>
+          <div><dt>Check-in</dt><dd>{{ longDate(b.check_in) }}, from {{ hotelTime(b.hotel.check_in_time, b.hotel.time_format) }}</dd></div>
+          <div><dt>Check-out</dt><dd>{{ longDate(b.check_out) }}, until {{ hotelTime(b.hotel.check_out_time, b.hotel.time_format) }}</dd></div>
           <div>
             <dt>Guests</dt>
             <dd>{{ b.adults }} {{ b.adults === 1 ? 'adult' : 'adults' }}@if (b.children) {, {{ b.children }} {{ b.children === 1 ? 'child' : 'children' }}}</dd>

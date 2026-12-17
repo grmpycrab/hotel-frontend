@@ -1,5 +1,7 @@
 /** Shapes of the public hotel page API (/api/public/hotels/{slug}). */
 
+export type TimeFormat = '12h' | '24h';
+
 export interface PublicPhoto {
   url: string;
   thumb_url: string;
@@ -31,6 +33,8 @@ export interface PublicHotel {
   currency: string;
   time_zone: string;
   check_in_time: string;
+  /** how the hotel shows times: '12h' (2:00 PM, default) or '24h' (14:00) */
+  time_format?: TimeFormat;
   check_out_time: string;
   cancellation_policy: string | null;
   payment_methods: string[];
@@ -122,5 +126,5 @@ export interface PublicBooking {
   currency: string;
   payment_method: string;
   special_requests: string | null;
-  hotel: { name: string; check_in_time: string; check_out_time: string; cancellation_policy: string | null };
+  hotel: { name: string; check_in_time: string; check_out_time: string; time_format?: TimeFormat; cancellation_policy: string | null };
 }

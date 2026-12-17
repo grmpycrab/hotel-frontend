@@ -45,9 +45,8 @@ h1 {
 }
 
 .steps li > button {
-  color: var(--text);
-  cursor: pointer;
-  text-decoration: underline;
+  /* the app's one link style (styles.scss .link): accent text, no underline */
+  color: var(--primary-text);
 }
 
 .steps li.current > span {
@@ -80,6 +79,12 @@ h1 {
   align-items: start;
 }
 
+/* the grid gap spaces the cards; no stacked-panel margin (styles.scss
+   .panel + .panel), so the summary's top lines up with the step card */
+.grid > .panel {
+  margin: 0;
+}
+
 .panel {
   display: grid;
   gap: var(--space-4);
@@ -109,15 +114,6 @@ h1 {
   gap: var(--space-3);
 }
 
-.link {
-  padding: 0;
-  border: none;
-  background: none;
-  color: var(--primary-text);
-  font: inherit;
-  text-decoration: underline;
-  cursor: pointer;
-}
 
 
 // ---- rooms step ----------------------------------------------------------------------
@@ -219,6 +215,12 @@ h1 {
   color: var(--text-secondary);
 }
 
+/* the one accepted method, confirmed (not a choice) */
+.method.confirmed app-icon {
+  margin-top: 2px;
+  color: var(--primary-text);
+}
+
 .method:focus-within {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
@@ -265,9 +267,7 @@ h1 {
 
 .order-summary dt {
   color: var(--text-secondary);
-  font-size: var(--text-xs);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  font: var(--type-label);
 }
 
 .order-summary dd {
