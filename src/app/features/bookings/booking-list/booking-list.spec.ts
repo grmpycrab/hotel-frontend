@@ -1,6 +1,6 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, DeferBlockBehavior, DeferBlockState, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
 import { BookingList } from './booking-list';
@@ -16,6 +16,8 @@ describe('BookingList', () => {
     await TestBed.configureTestingModule({
       imports: [BookingList],
       providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
+      // past table is @defer (on viewport): tests render it explicitly
+      deferBlockBehavior: DeferBlockBehavior.Manual,
     }).compileComponents();
 
     fixture = TestBed.createComponent(BookingList);
@@ -100,12 +102,14 @@ describe('BookingList', () => {
     http.expectOne(past).flush({ message: 'OK', data: { items: [row(2, 'cancelled', '2026-11-02')], pagination: { page: 1, per_page: 20, total: 1 } } });
 
     await fixture.whenStable();
-    // the past table renders a frame after the upcoming one
-    await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
-    await fixture.whenStable();
     const el = fixture.nativeElement as HTMLElement;
     const pastSection = el.querySelector('section.past');
     expect(pastSection?.querySelector('h2')?.textContent).toContain('Past and cancelled');
+    // below the fold: a same-size skeleton until the section scrolls into view
+    expect(pastSection?.textContent).not.toContain('G2');
+    expect(pastSection?.querySelectorAll('tbody tr').length).toBe(1);
+    const [defer] = await fixture.getDeferBlocks();
+    await defer.render(DeferBlockState.Complete);
     expect(pastSection?.textContent).toContain('G2');
     expect(pastSection?.querySelector('s.void')).not.toBeNull();
     expect(el.querySelector('app-table:not(section.past app-table)')?.textContent).toContain('G1');

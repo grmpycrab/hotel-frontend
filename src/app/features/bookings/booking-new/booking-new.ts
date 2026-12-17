@@ -99,6 +99,8 @@ export interface TypeOffer {
   host: { '(input)': 'dirty = true', '(change)': 'dirty = true' },
 })
 export class BookingNew implements OnInit, HasUnsavedChanges {
+  /** the hotel's currency, passed to the pure money pipe */
+  protected readonly currency = inject(TenantService).currency;
   private readonly roomsService = inject(RoomsService);
   private readonly bookings = inject(BookingsService);
   private readonly guests = inject(GuestsService);

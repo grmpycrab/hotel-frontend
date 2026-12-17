@@ -263,7 +263,7 @@
         <span class="muted">Room {{ roomNumbers(b) }} · {{ b.check_in | date: 'MMM d' }} – {{ b.check_out | date: 'MMM d' }}</span>
       </span>
       @if (+(b.balance_due ?? 0) > 0 && b.status === 'checked_in' && b.check_out === today) {
-        <app-status-pill status="unpaid" [label]="'Balance due ' + (b.balance_due | money)" />
+        <app-status-pill status="unpaid" [label]="'Balance due ' + (b.balance_due | money: currency())" />
       } @else {
         <app-status-pill [status]="b.status" />
       }

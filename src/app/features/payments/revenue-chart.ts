@@ -1,7 +1,8 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, input, signal } from '@angular/core';
+import { Component, computed, input, signal, inject } from '@angular/core';
 
 import { MoneyPipe } from '../../shared/pipes/money.pipe';
+import { TenantService } from '../../core/services/tenant.service';
 
 export interface DayTotal {
   /** 'YYYY-MM-DD' */
@@ -45,7 +46,7 @@ const PAD_BOTTOM = 18;
       </div>
       @if (active() !== null && bars()[active()!]; as b) {
         <div class="tip" role="presentation" [style.left.%]="((b.x + b.width / 2) / w) * 100">
-          <strong>{{ b.day.net | money }}</strong>
+          <strong>{{ b.day.net | money: currency() }}</strong>
           <span>{{ b.day.date | date: 'EEE, MMM d' }}</span>
         </div>
       }
@@ -54,7 +55,7 @@ const PAD_BOTTOM = 18;
         <thead><tr><th scope="col">Day</th><th scope="col">Net received</th></tr></thead>
         <tbody>
           @for (d of days(); track d.date) {
-            <tr><td>{{ d.date | date: 'mediumDate' }}</td><td>{{ d.net | money }}</td></tr>
+            <tr><td>{{ d.date | date: 'mediumDate' }}</td><td>{{ d.net | money: currency() }}</td></tr>
           }
         </tbody>
       </table>
@@ -81,6 +82,8 @@ const PAD_BOTTOM = 18;
   `,
 })
 export class RevenueChart {
+  /** the hotel's currency, passed to the pure money pipe */
+  protected readonly currency = inject(TenantService).currency;
   readonly days = input.required<DayTotal[]>();
   readonly loading = input(false);
   readonly caption = input('Net received per day');

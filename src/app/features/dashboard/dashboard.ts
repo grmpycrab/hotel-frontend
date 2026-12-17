@@ -101,6 +101,8 @@ const POLL_MS = 30_000;
   host: { '[class.entering]': 'entrance' },
 })
 export class Dashboard implements OnInit {
+  /** the hotel's currency, passed to the pure money pipe */
+  protected readonly currency = inject(TenantService).currency;
   /** first visit this session: cards fade up and numbers count up (once) */
   protected readonly entrance = inject(Entrance).first('dashboard');
   private readonly auth = inject(AuthService);

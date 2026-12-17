@@ -70,6 +70,8 @@ const HOLDS_ROOM = ['pending', 'confirmed', 'checked_in', 'checked_out'];
   styleUrl: './room-list.scss',
 })
 export class RoomList implements OnInit {
+  /** the hotel's currency, passed to the pure money pipe */
+  protected readonly currency = inject(TenantService).currency;
   private readonly roomsService = inject(RoomsService);
   private readonly bookingsService = inject(BookingsService);
   private readonly dialogs = inject(Dialogs);

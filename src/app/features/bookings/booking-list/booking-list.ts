@@ -10,7 +10,6 @@ import { Booking, Room, Stay } from '../../../core/models/api.models';
 import { AuthService } from '../../../core/services/auth.service';
 import { BookingAction, BookingCounts, BookingQuery, BookingsService } from '../../../core/services/bookings.service';
 import { RoomsService } from '../../../core/services/rooms.service';
-import { afterFirstPaint } from '../../../shared/motion';
 import { TenantService } from '../../../core/services/tenant.service';
 import { ReviewsService } from '../../../core/services/reviews.service';
 import { addDaysIso, daysBetween } from '../../../core/utils/dates';
@@ -84,6 +83,8 @@ const CALENDAR_DAYS = 14;
   styleUrl: './booking-list.scss',
 })
 export class BookingList implements OnInit {
+  /** the hotel's currency, passed to the pure money pipe */
+  protected readonly currency = inject(TenantService).currency;
   private readonly bookingsService = inject(BookingsService);
   private readonly roomsService = inject(RoomsService);
   private readonly actions = inject(BookingActions);
@@ -94,8 +95,6 @@ export class BookingList implements OnInit {
   private readonly tenantService = inject(TenantService);
   /** sizes the calendar's loading skeleton */
   protected readonly roomCount = computed(() => this.tenantService.hotel()?.room_count);
-  /** the past table (below the fold) renders a frame after the upcoming one */
-  protected readonly pastReady = afterFirstPaint(() => !this.loading());
   /** guests: stays waiting for a review (0 hides the prompt) */
   protected readonly toRate = signal(0);
   // the hotel (and its reviews switch) may load after this page

@@ -21,11 +21,11 @@ import { Button, Control, Field, friendlyError, PreviewLock, ToastService } from
   imports: [FormsModule, MoneyPipe, Button, Control, Field, PreviewLock],
   template: `
     <dl class="figures">
-      <div><dt>Total</dt><dd>{{ total() | money }}</dd></div>
-      <div><dt>Paid</dt><dd>{{ paid() | money }}</dd></div>
+      <div><dt>Total</dt><dd>{{ total() | money: currency() }}</dd></div>
+      <div><dt>Paid</dt><dd>{{ paid() | money: currency() }}</dd></div>
       <div class="balance" [class.due]="balance() > 0">
         <dt>Balance</dt>
-        <dd>{{ balance() | money }}</dd>
+        <dd>{{ balance() | money: currency() }}</dd>
       </div>
     </dl>
 
@@ -36,7 +36,7 @@ import { Button, Control, Field, friendlyError, PreviewLock, ToastService } from
     @switch (mode()) {
       @case ('collect') {
         <form class="sub" (ngSubmit)="collect()">
-          <h4>Collect {{ balance() | money }}</h4>
+          <h4>Collect {{ balance() | money: currency() }}</h4>
           <div class="grid">
             <app-field label="Method">
               <select appControl name="method" [(ngModel)]="method">
@@ -50,14 +50,14 @@ import { Button, Control, Field, friendlyError, PreviewLock, ToastService } from
             </app-field>
           </div>
           <div class="actions">
-            <button appButton appPreviewLock type="submit" [loading]="busy()">Record {{ balance() | money }} and check out</button>
+            <button appButton appPreviewLock type="submit" [loading]="busy()">Record {{ balance() | money: currency() }} and check out</button>
             <button appButton variant="ghost" type="button" [disabled]="busy()" (click)="mode.set(null)">Cancel</button>
           </div>
         </form>
       }
       @case ('balance') {
         <form class="sub" (ngSubmit)="leaveBalance()">
-          <h4>Check out with {{ balance() | money }} owed</h4>
+          <h4>Check out with {{ balance() | money: currency() }} owed</h4>
           <fieldset class="reasons" [attr.aria-invalid]="!!fieldErrors()['reason']">
             <legend>Reason</legend>
             @for (r of reasons; track r) {
@@ -82,7 +82,7 @@ import { Button, Control, Field, friendlyError, PreviewLock, ToastService } from
       @default {
         <div class="actions">
           @if (balance() > 0) {
-            <button appButton appPreviewLock type="button" (click)="open('collect')">Collect {{ balance() | money }} and check out</button>
+            <button appButton appPreviewLock type="button" (click)="open('collect')">Collect {{ balance() | money: currency() }} and check out</button>
             <button
               appButton
               appPreviewLock
@@ -127,6 +127,8 @@ import { Button, Control, Field, friendlyError, PreviewLock, ToastService } from
   `,
 })
 export class CheckoutPanel {
+  /** the hotel's currency, passed to the pure money pipe */
+  protected readonly currency = inject(TenantService).currency;
   readonly booking = input.required<Booking>();
   /** the hotel lets front desk check out with a balance (hotel admins always may) */
   readonly frontDeskMayLeaveBalance = input(false);

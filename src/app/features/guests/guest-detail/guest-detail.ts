@@ -27,6 +27,7 @@ import {
 } from '../../../shared/ui';
 import { DetailLink } from '../../details/detail-link';
 import { emptyGuest } from '../guest-form';
+import { TenantService } from '../../../core/services/tenant.service';
 
 /** fields this form shows API errors next to (see formError) */
 const FIELDS = ['name', 'email', 'phone', 'id_number'];
@@ -45,6 +46,8 @@ const STAYED = ['checked_in', 'checked_out'];
   styleUrl: './guest-detail.scss',
 })
 export class GuestDetail implements OnInit, HasUnsavedChanges {
+  /** the hotel's currency, passed to the pure money pipe */
+  protected readonly currency = inject(TenantService).currency;
   /** route param */
   readonly id = input.required<string>();
   /** shown inside a detail drawer: no page header (the drawer has its own title) */

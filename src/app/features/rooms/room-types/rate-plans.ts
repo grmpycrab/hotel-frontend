@@ -57,6 +57,8 @@ function compare(a: readonly [number, string, number], b: readonly [number, stri
   styleUrl: './rate-plans.scss',
 })
 export class RatePlans implements OnInit {
+  /** the hotel's currency, passed to the pure money pipe */
+  protected readonly currency = inject(TenantService).currency;
   protected readonly type = inject<RoomType>(DIALOG_DATA);
   private readonly rooms = inject(RoomsService);
   private readonly dialogs = inject(Dialogs);

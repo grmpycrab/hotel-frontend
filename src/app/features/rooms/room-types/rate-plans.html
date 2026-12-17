@@ -1,6 +1,6 @@
 <app-drawer [title]="'Rates · ' + type.name" [dirty]="isDirty()">
   <p class="muted intro">
-    A plan replaces the base rate ({{ type.base_rate | money }}) on the nights it covers.
+    A plan replaces the base rate ({{ type.base_rate | money: currency() }}) on the nights it covers.
     Where plans overlap, a promo wins, then the plan that starts latest.
   </p>
 
@@ -35,13 +35,13 @@
               [class.promo]="d.plan?.is_promo"
               [class.past]="d.past"
               [title]="d.plan ? d.plan.name : 'Base rate'"
-              [attr.aria-label]="(d.iso | date: 'EEE MMM d') + ': ' + (d.price | money) + (d.plan ? ', ' + d.plan.name : ', base rate')"
+              [attr.aria-label]="(d.iso | date: 'EEE MMM d') + ': ' + (d.price | money: currency()) + (d.plan ? ', ' + d.plan.name : ', base rate')"
             >
               <span class="num">
                 {{ d.day }}
                 @if (d.plan) { <app-icon class="mark" [name]="d.plan.is_promo ? 'tag' : 'calendar'" /> }
               </span>
-              <span class="price">{{ d.price | money: '1.0-0' }}</span>
+              <span class="price">{{ d.price | money: currency() : '1.0-0' }}</span>
             </span>
           }
         }
@@ -63,7 +63,7 @@
               <strong>{{ p.name }} @if (p.is_promo) { <span class="tag">Promo</span> }</strong>
               <span class="muted">{{ p.start_date | date: 'MMM d, y' }} – {{ p.end_date | date: 'MMM d, y' }} (last night)</span>
             </span>
-            <span class="amount">{{ p.price | money }}</span>
+            <span class="amount">{{ p.price | money: currency() }}</span>
             <app-overflow-menu
               [items]="[{ key: 'delete', label: 'Delete rate plan', danger: true, disabledReason: deletingId() !== null ? 'Another rate plan is being deleted.' : undefined }]"
               [label]="'More actions for ' + p.name"

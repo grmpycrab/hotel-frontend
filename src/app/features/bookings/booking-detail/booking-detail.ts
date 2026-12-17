@@ -67,6 +67,8 @@ const FIELDS = ['amount'];
   templateUrl: './booking-detail.html',
 })
 export class BookingDetail implements OnInit, HasUnsavedChanges {
+  /** the hotel's currency, passed to the pure money pipe */
+  protected readonly currency = inject(TenantService).currency;
   /** route param, bound via withComponentInputBinding() */
   readonly id = input.required<string>();
   /** shown inside a detail drawer: no page header (the drawer has its own title) */
@@ -103,7 +105,7 @@ export class BookingDetail implements OnInit, HasUnsavedChanges {
     const b = this.booking();
     if (!b) return null;
     const p = this.payments();
-    const owed = p ? (+p.balance_due > 0 ? `${this.money.transform(p.balance_due)} due` : 'Paid in full') : null;
+    const owed = p ? (+p.balance_due > 0 ? `${this.money.transform(p.balance_due, this.currency())} due` : 'Paid in full') : null;
     return facts(plural(daysBetween(b.check_in, b.check_out), 'night'), b.rooms.length > 1 ? plural(b.rooms.length, 'room') : null, owed);
   });
   protected readonly loading = signal(true);

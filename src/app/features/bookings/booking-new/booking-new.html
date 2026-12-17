@@ -72,7 +72,7 @@
                       </p>
                     </div>
                     <p class="offer-price">
-                      <strong>{{ +o.base_rate * nights() | money }}</strong>
+                      <strong>{{ +o.base_rate * nights() | money: currency() }}</strong>
                       <span class="muted">{{ nights() === 1 ? '1 night' : nights() + ' nights' }}</span>
                     </p>
                     <div class="offer-action">
@@ -212,7 +212,7 @@
               <div><dt>Notes</dt><dd>{{ party.notes }}</dd></div>
             }
             @if (canTakeDeposit && deposit.amount) {
-              <div><dt>Deposit</dt><dd>{{ deposit.amount | money }} · {{ methodLabel(deposit.method) }}</dd></div>
+              <div><dt>Deposit</dt><dd>{{ deposit.amount | money: currency() }} · {{ methodLabel(deposit.method) }}</dd></div>
             }
           </dl>
           <ng-container *ngTemplateOutlet="backRow" />
@@ -265,7 +265,7 @@
                   {{ l.rooms.length > 1 ? l.rooms.length + ' × ' : '' }}{{ l.offer.name }}
                   <span class="muted fine-inline">Room{{ l.rooms.length > 1 ? 's' : '' }} {{ numbers(l.rooms) }}</span>
                 </span>
-                <span>{{ +l.offer.base_rate * l.rooms.length * nights() | money }}</span>
+                <span>{{ +l.offer.base_rate * l.rooms.length * nights() | money: currency() }}</span>
               </li>
             }
           </ul>
@@ -273,13 +273,13 @@
           <p class="muted fine">No rooms added yet.</p>
         }
         @if (canTakeDeposit && +deposit.amount > 0) {
-          <p class="line"><span>Deposit now</span><span>− {{ deposit.amount | money }}</span></p>
+          <p class="line"><span>Deposit now</span><span>− {{ deposit.amount | money: currency() }}</span></p>
         }
       </div>
 
       <p class="total" aria-live="polite">
         <span>Total</span>
-        <strong>{{ estimate() | money }}</strong>
+        <strong>{{ estimate() | money: currency() }}</strong>
       </p>
 
       @if (step() === 'review') {

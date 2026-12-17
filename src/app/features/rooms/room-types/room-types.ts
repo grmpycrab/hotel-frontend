@@ -9,6 +9,7 @@ import { MoneyPipe } from '../../../shared/pipes/money.pipe';
 import { Button, Dialogs, EmptyState, ErrorState, PageHeader, PreviewLock, Skeleton, ToastService } from '../../../shared/ui';
 import { RatePlans } from './rate-plans';
 import { RoomTypeForm } from './room-type-form';
+import { TenantService } from '../../../core/services/tenant.service';
 
 /**
  * hotel_admin: room types as cards (capacity, base rate, amenities, rooms of
@@ -21,6 +22,8 @@ import { RoomTypeForm } from './room-type-form';
   styleUrl: './room-types.scss',
 })
 export class RoomTypes implements OnInit {
+  /** the hotel's currency, passed to the pure money pipe */
+  protected readonly currency = inject(TenantService).currency;
   private readonly rooms = inject(RoomsService);
   private readonly dialogs = inject(Dialogs);
   private readonly toast = inject(ToastService);

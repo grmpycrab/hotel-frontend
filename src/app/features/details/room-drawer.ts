@@ -9,6 +9,7 @@ import { AuthService } from '../../core/services/auth.service';
 import { MoneyPipe } from '../../shared/pipes/money.pipe';
 import { Button, Dialogs, Drawer, StatusPill } from '../../shared/ui';
 import { DetailLink } from './detail-link';
+import { TenantService } from '../../core/services/tenant.service';
 
 export interface RoomDrawerData {
   room: Room;
@@ -32,7 +33,7 @@ export interface RoomDrawerData {
         <div><dt>Type</dt><dd>{{ data.room.room_type_name }}</dd></div>
         <div><dt>Floor</dt><dd>{{ data.room.floor || '—' }}</dd></div>
         <div><dt>Sleeps</dt><dd>{{ data.room.capacity }}</dd></div>
-        <div><dt>Base rate</dt><dd>{{ data.room.base_rate | money }} / night</dd></div>
+        <div><dt>Base rate</dt><dd>{{ data.room.base_rate | money: currency() }} / night</dd></div>
       </dl>
 
       <h3 class="section-title">Today's stay</h3>
@@ -93,6 +94,8 @@ export interface RoomDrawerData {
   `,
 })
 export class RoomDrawer {
+  /** the hotel's currency, passed to the pure money pipe */
+  protected readonly currency = inject(TenantService).currency;
   protected readonly data = inject<RoomDrawerData>(DIALOG_DATA);
   private readonly auth = inject(AuthService);
   protected readonly canBook = this.auth.hasRole('front_desk', 'hotel_admin');
