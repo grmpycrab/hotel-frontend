@@ -1,0 +1,222 @@
+:host {
+  position: relative;
+  display: inline-flex;
+}
+
+.bell {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border: none;
+  border-radius: var(--radius-card);
+  background: transparent;
+  color: inherit;
+  font-size: var(--text-lg);
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-in-out);
+
+  &:hover {
+    background: var(--surface-muted);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+}
+
+/* fixed min width and tabular digits: the count never changes the bell's size;
+   hidden (scale 0) at zero, so appearing is a transform, not a layout change */
+.badge {
+  position: absolute;
+  top: 0.15rem;
+  right: 0.1rem;
+  box-sizing: border-box;
+  min-width: 1.15rem;
+  height: 1.15rem;
+  padding: 0 0.25rem;
+  border-radius: var(--radius-pill);
+  /* readable in both modes: dark red on light, light red on dark */
+  background: var(--danger-text);
+  color: var(--surface);
+  font: var(--type-label);
+  font-size: 0.68rem;
+  line-height: 1.15rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  transform: scale(0);
+  transition: transform var(--dur-fast) var(--ease-out);
+
+  &.on {
+    transform: scale(1);
+  }
+}
+
+.panel {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  right: 0;
+  z-index: var(--z-popover);
+  width: 24rem;
+  max-height: min(32rem, 75vh);
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--shadow-raised);
+  animation: modal-in var(--dur-fast) var(--ease-out);
+
+  header {
+    position: sticky;
+    top: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  h2 {
+    margin: 0;
+    font: var(--type-section);
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li + li {
+    border-top: 1px solid var(--border);
+  }
+}
+
+.row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-in-out);
+
+  &:hover {
+    background: var(--surface-muted);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 2px var(--primary);
+  }
+
+  &.unread strong {
+    font-weight: var(--weight-strong);
+  }
+
+  &.skeleton {
+    cursor: default;
+  }
+}
+
+.type-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-pill);
+  background: var(--neutral-soft);
+  color: var(--neutral-text);
+
+  &[data-tone='info'] { background: var(--info-soft); color: var(--info-text); }
+  &[data-tone='warning'] { background: var(--warning-soft); color: var(--warning-text); }
+  &[data-tone='danger'] { background: var(--danger-soft); color: var(--danger-text); }
+  &[data-tone='rating'] { background: var(--rating-soft); color: var(--rating-text); }
+}
+
+.text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+
+  strong {
+    font: var(--type-item);
+    font-weight: var(--weight-medium);
+  }
+}
+
+.body {
+  font: var(--type-body);
+  color: var(--text-secondary);
+}
+
+.meta {
+  font: var(--type-meta);
+  color: var(--text-muted);
+}
+
+.dot {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-top: 0.45rem;
+  border-radius: var(--radius-pill);
+  background: var(--primary);
+}
+
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  padding: var(--space-6) var(--space-4);
+  text-align: center;
+
+  app-icon {
+    margin-bottom: var(--space-2);
+    font-size: 1.6rem;
+    color: var(--text-muted);
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
+.preview-note {
+  margin: 0;
+  padding: var(--space-2) var(--space-4) var(--space-3);
+  border-top: 1px solid var(--border);
+}
+
+.link {
+  padding: 0;
+  border: none;
+  background: none;
+  font: var(--type-meta);
+  font-weight: var(--weight-medium);
+}
+
+/* phones: a full-width sheet under the top bar */
+@media (max-width: 600px) {
+  .panel {
+    position: fixed;
+    top: calc(64px + var(--space-1));
+    right: var(--space-2);
+    left: var(--space-2);
+    width: auto;
+    max-height: calc(100dvh - 64px - var(--space-4));
+  }
+}

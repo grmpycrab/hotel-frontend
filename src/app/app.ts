@@ -15,6 +15,8 @@ import { ThemeService } from './shared/theme/theme.service';
 import { TenantService } from './core/services/tenant.service';
 import { PublicSiteService } from './core/services/public-site.service';
 import { Avatar } from './shared/ui/avatar';
+import { FabCover } from './shared/ui/fab';
+import { NotificationBell } from './shared/ui/notification-bell';
 import { ToastHost } from './shared/ui/toast';
 import { AssetPipe } from './shared/pipes/asset.pipe';
 
@@ -31,7 +33,7 @@ const BARE_PAGES = ['/login', '/forgot-password', '/hotels', '/change-password']
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, IconComponent, RoleSwitcher, ToastHost, AssetPipe, Avatar],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, IconComponent, RoleSwitcher, ToastHost, AssetPipe, Avatar, NotificationBell],
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })
@@ -72,8 +74,8 @@ export class App {
     return !this.navLinks().some((l) => l.path === path);
   });
 
-  /** Staff roles see the number of pending bookings from today on (same count as the dashboard). */
-  private readonly showPending = computed(() => {
+  /** Hotel staff: the pending-bookings badge and the notification bell. */
+  protected readonly isHotelStaff = computed(() => {
     const role = this.user()?.role;
     return role === 'hotel_admin' || role === 'front_desk' || role === 'accounting';
   });
@@ -82,12 +84,13 @@ export class App {
   protected readonly pendingCount = signal(0);
 
   constructor() {
+    inject(FabCover).coverWhile(this.drawerOpen);
     this.router.events
       .pipe(
         filter((e) => e instanceof NavigationEnd),
         debounceTime(300),
         switchMap(() =>
-          this.showPending() && this.showShell()
+          this.isHotelStaff() && this.showShell()
             ? this.bookings.list({ status: 'pending', from: this.tenant.today(), per_page: 1 }).pipe(
                 map((page) => page.pagination.total),
                 catchError(() => of(this.pendingCount())),

@@ -171,6 +171,8 @@ export interface OutstandingPage extends Paginated<OutstandingRow> {
 /** GET/PATCH hotel/settings (hotel admin) */
 export interface HotelSettings {
   allow_frontdesk_checkout_with_balance: boolean;
+  /** 'HH:MM': arrivals not checked in by then (hotel's time) notify staff */
+  overdue_arrival_time: string;
 }
 
 /**

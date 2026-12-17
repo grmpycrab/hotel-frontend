@@ -10,7 +10,7 @@
   position: absolute;
   left: var(--space-3);
   top: -4rem;
-  z-index: 50;
+  z-index: var(--z-skip-link);
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-control);
   background: var(--primary);
@@ -29,7 +29,7 @@
 .site-header {
   position: sticky;
   top: 0;
-  z-index: 20;
+  z-index: var(--z-topbar);
   border-bottom: 1px solid var(--border);
   background: color-mix(in srgb, var(--surface) 92%, transparent);
   backdrop-filter: blur(8px);

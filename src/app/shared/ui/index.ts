@@ -20,4 +20,5 @@ export * from './star-rating';
 export * from './status-pill';
 export * from './table';
 export * from './toast';
+export * from './notification-bell';
 export * from './unsaved-changes';

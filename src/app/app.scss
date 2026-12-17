@@ -221,7 +221,7 @@ nav {
 .topbar {
   position: sticky;
   top: 0;
-  z-index: 10;
+  z-index: var(--z-topbar);
   display: flex;
   align-items: center;
   gap: var(--space-3);
@@ -429,7 +429,7 @@ nav {
 
   .sidebar {
     position: fixed;
-    z-index: 30;
+    z-index: var(--z-drawer);
     left: 0;
     width: 260px;
     transform: translateX(-100%);
@@ -444,7 +444,7 @@ nav {
     display: block;
     position: fixed;
     inset: 0;
-    z-index: 20;
+    z-index: var(--z-drawer-scrim);
     border: none;
     background: var(--scrim);
   }

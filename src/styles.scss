@@ -417,6 +417,11 @@ legend {
 
 /* ---------- Overlay panels (CDK Dialog; rendered outside components) ---------- */
 
+/* the CDK hard-codes 1000; use the token so the scale lives in one place */
+.cdk-overlay-container {
+  z-index: var(--z-modal);
+}
+
 .app-backdrop {
   background: var(--scrim);
 }
@@ -570,7 +575,7 @@ legend {
      top-right, where an "above, centered" tip would hide under the top bar or
      run off the screen and make the page scroll sideways */
   position: absolute;
-  z-index: 20;
+  z-index: var(--z-popover);
   top: calc(100% + var(--space-2));
   right: 0;
   width: max-content;

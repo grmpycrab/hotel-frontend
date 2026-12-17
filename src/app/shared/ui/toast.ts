@@ -31,18 +31,20 @@ export class ToastService {
     this.show('error', message, action);
   }
 
-  info(message: string, action?: Toast['action']): void {
-    this.show('info', message, action);
+  /** returns the toast's id (to replace it later, e.g. grouped notifications) */
+  info(message: string, action?: Toast['action']): number {
+    return this.show('info', message, action);
   }
 
   dismiss(id: number): void {
     this.toasts.update((list) => list.filter((t) => t.id !== id));
   }
 
-  private show(kind: ToastKind, message: string, action?: Toast['action']): void {
+  private show(kind: ToastKind, message: string, action?: Toast['action']): number {
     const toast: Toast = { id: ++this.nextId, kind, message, action };
     this.toasts.update((list) => [...list.slice(-2), toast]); // at most 3 on screen
     setTimeout(() => this.dismiss(toast.id), action ? DURATION_MS * 2 : DURATION_MS);
+    return toast.id;
   }
 }
 
@@ -67,7 +69,7 @@ export class ToastService {
       position: fixed;
       right: var(--space-5);
       bottom: var(--space-5);
-      z-index: 1100;
+      z-index: var(--z-toast);
       display: grid;
       gap: var(--space-2);
       width: min(24rem, calc(100vw - 2 * var(--space-5)));
