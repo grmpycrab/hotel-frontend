@@ -42,15 +42,18 @@ import { Button } from './button';
 export class ErrorState {
   readonly error = input<unknown>(null);
   readonly title = input('Something went wrong');
+  /** Replaces the message worked out from `error` (e.g. a screen's own 429 wording). */
+  readonly text = input<string | null>(null);
   readonly retry = output<void>();
 
-  protected readonly message = computed(() => friendlyError(this.error()));
+  protected readonly message = computed(() => this.text() ?? friendlyError(this.error()));
 }
 
 export function friendlyError(error: unknown): string {
   if (error instanceof HttpErrorResponse) {
     if (error.status === 0) return "We couldn't reach the server. Check your connection and try again.";
     if (error.status >= 500) return 'The server had a problem. Please try again in a moment.';
+    if (error.status === 429) return 'Too many requests. Please wait a moment and try again.';
     const message = (error.error as { message?: unknown } | null)?.message;
     if (typeof message === 'string' && message.trim()) return message;
     if (error.status === 404) return "We couldn't find what you were looking for.";

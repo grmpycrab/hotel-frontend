@@ -133,6 +133,15 @@ describe('Hotel directory', () => {
     expect(el.querySelector('app-empty-state')?.textContent).toContain('No hotels match');
   });
 
+  it('rate limited (429): says "Too many searches", whatever the body says', () => {
+    const fixture = render();
+    // e.g. a proxy's own 429 page, no JSON message
+    http.expectOne((r) => r.url.endsWith('/directory/hotels')).flush('<html>429</html>', { status: 429, statusText: 'Too Many Requests' });
+    fixture.detectChanges();
+    const alert = (fixture.nativeElement as HTMLElement).querySelector('app-error-state');
+    expect(alert?.textContent).toContain('Too many searches, try again in a moment.');
+  });
+
   it('rounds coordinates to two decimals (about 1 km)', () => {
     expect(roundCoordinate(14.599512)).toBe(14.6);
     expect(roundCoordinate(-33.868819)).toBe(-33.87);
