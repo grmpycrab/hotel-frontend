@@ -1,41 +1,128 @@
-<section class="directory">
-  <h2>Find a hotel</h2>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="bar">
+    <a class="brand" routerLink="/hotels"><app-icon name="building" />HotelDesk</a>
+    @if (user(); as u) {
+      <a appButton variant="secondary" [routerLink]="u.role === 'guest' ? '/bookings' : '/'">{{ u.role === 'guest' ? 'My bookings' : 'Open HotelDesk' }}</a>
+    } @else {
+      <a appButton variant="secondary" routerLink="/login">Sign in</a>
+    }
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+  <div class="intro">
+    <h1>Find a place to stay</h1>
+    <p>Book directly with local hotels</p>
+  </div>
 
   <form class="search" role="search" (ngSubmit)="search()">
     <label for="q" class="visually-hidden">Hotel name or city</label>
-    <input id="q" name="q" type="search" maxlength="100" placeholder="Hotel name or city" [(ngModel)]="query" />
-    <button type="submit" [disabled]="loading()">Search</button>
+    <div class="box">
+      <app-icon name="search" />
+      <input id="q" name="q" type="search" maxlength="100" placeholder="Hotel name or city" autocomplete="off" [(ngModel)]="query" />
+    </div>
+    <button appButton variant="secondary" type="button" class="near" [disabled]="locating()" [attr.aria-pressed]="!!near()" (click)="locate()">
+      <app-icon name="locate" />{{ locating() ? 'Finding you…' : 'Near me' }}
+    </button>
+    <button appButton type="submit" class="go">Search</button>
   </form>
 
-  @if (error(); as message) {
-    <p class="error" role="alert">{{ message }}</p>
-  } @else if (loading()) {
-    <p class="hint" aria-live="polite">Loading hotels…</p>
-  } @else {
-    <p class="hint" aria-live="polite">{{ hotels().length }} {{ hotels().length === 1 ? 'hotel' : 'hotels' }} found</p>
-
-    <ul class="results">
-      @for (hotel of hotels(); track hotel.subdomain) {
-        <li class="hotel" [style.--brand]="hotel.theme_color || null">
-          @if (hotel.logo_url) {
-            <img [src]="hotel.logo_url | asset" alt="" width="56" height="56" />
-          } @else {
-            <span class="monogram" aria-hidden="true">{{ hotel.name.charAt(0) }}</span>
-          }
-          <div class="info">
-            <h3>{{ hotel.name }}</h3>
-            <p>{{ hotel.city }}@if (hotel.city && hotel.country) {, }{{ hotel.country }} · {{ hotel.currency }}</p>
-          </div>
-          @if (siteUrl(hotel).startsWith('/')) {
-            <!-- same app (development /h/...): no page reload -->
-            <a class="visit" [routerLink]="siteUrl(hotel)">View rooms<span class="visually-hidden"> at {{ hotel.name }}</span></a>
-          } @else {
-            <a class="visit" [href]="siteUrl(hotel)" (click)="visit($event, hotel)">View rooms<span class="visually-hidden"> at {{ hotel.name }}</span></a>
-          }
-        </li>
-      } @empty {
-        <li class="empty">No hotels match your search.</li>
-      }
-    </ul>
+  @if (locateMessage(); as message) {
+    <p class="locate-note" role="status"><app-icon name="info" />{{ message }}</p>
   }
-</section>
+
+  <div class="chips">
+    <app-filter-chips [chips]="sortChips()" [selected]="sortSelected()" (selectedChange)="setSort($event)" aria-label="Sort" role="group" />
+    @if (amenityChips().length) {
+      <app-filter-chips [chips]="amenityChips()" [multiple]="true" [selected]="amenities()" (selectedChange)="setAmenities($event)" aria-label="Amenities" role="group" />
+    }
+  </div>
+
+  <section class="results" aria-labelledby="count" [attr.aria-busy]="loading()">
+    @if (loading() && !result()) {
+      <p id="count" class="count"><span class="app-bone" style="--w: 10rem"></span></p>
+      <ul class="list" aria-hidden="true">
+        @for (i of [1, 2, 3]; track i) {
+          <li class="card skeleton">
+            <div class="photo"><span class="app-bone"></span></div>
+            <div class="body">
+              <span class="app-bone title" style="--w: 45%"></span>
+              <span class="app-bone" style="--w: 30%"></span>
+              <span class="app-bone" style="--w: 55%"></span>
+              <span class="app-bone" style="--w: 35%"></span>
+            </div>
+          </li>
+        }
+      </ul>
+    } @else if (error() && !hotels().length) {
+      <h2 id="count" class="visually-hidden">Results</h2>
+      <app-error-state title="We couldn't load hotels" [error]="error()" (retry)="retry()" />
+    } @else {
+      <!-- with no results the empty state says it; the line stays for aria-labelledby -->
+      <p id="count" class="count" aria-live="polite" [class.visually-hidden]="!hotels().length">{{ countLine() }}</p>
+      @if (!hotels().length) {
+        <app-empty-state icon="search" title="No hotels match" message="Try another city, or fewer filters.">
+          @if (searched() || amenities().length) {
+            <button appButton variant="secondary" type="button" (click)="clearFilters()">Clear search</button>
+          }
+        </app-empty-state>
+      } @else {
+        <ul class="list" [class.stale]="loading()">
+          @for (hotel of hotels(); track hotel.subdomain) {
+            <li class="card">
+              <div class="photo" [style.--tile]="hotel.theme_color || null">
+                <!-- a photo that fails to load falls back to the hotel-colour tile -->
+                @if (hotel.cover && !broken().has(hotel.subdomain + ':cover')) {
+                  <img [src]="hotel.cover.thumb_url ?? hotel.cover.url | asset" alt="" loading="lazy" decoding="async" width="480" height="320" (error)="markBroken(hotel.subdomain + ':cover')" />
+                } @else if (hotel.logo_url && !broken().has(hotel.subdomain + ':logo')) {
+                  <img class="logo" [src]="hotel.logo_url | asset" alt="" width="64" height="64" (error)="markBroken(hotel.subdomain + ':logo')" />
+                } @else {
+                  <app-icon name="image" />
+                }
+              </div>
+              <div class="body">
+                <div class="head">
+                  <h2>{{ hotel.name }}</h2>
+                  <app-star-display [average]="hotel.rating_avg" [count]="hotel.rating_count" emptyLabel="New · no reviews yet" />
+                </div>
+                @if (hotel.place) {
+                  <p class="place"><app-icon name="mapPin" />{{ hotel.place }}</p>
+                }
+                @if (hotel.amenities.length) {
+                  <ul class="amenities" aria-label="Amenities">
+                    @for (a of hotel.amenities; track a) {
+                      <li>{{ a }}</li>
+                    }
+                  </ul>
+                }
+                <div class="foot">
+                  @if (hotel.from_rate !== null) {
+                    <p class="price">from <strong>{{ hotel.from_rate | money: hotel.currency : '1.0-0' }}</strong>/night</p>
+                  }
+                  @if (hotel.internal) {
+                    <a class="visit" [routerLink]="hotel.url">View hotel<span class="visually-hidden">: {{ hotel.name }}</span><app-icon name="arrowRight" /></a>
+                  } @else {
+                    <a class="visit" [href]="hotel.url" (click)="visit($event, hotel)">View hotel<span class="visually-hidden">: {{ hotel.name }}</span><app-icon name="arrowRight" /></a>
+                  }
+                </div>
+              </div>
+            </li>
+          }
+        </ul>
+        @if (error()) {
+          <app-error-state title="We couldn't load more hotels" [error]="error()" (retry)="retry()" />
+        } @else if (hasMore()) {
+          <button appButton variant="secondary" type="button" class="more" [disabled]="loadingMore()" (click)="loadMore()">
+            {{ loadingMore() ? 'Loading…' : 'Show more hotels' }}
+          </button>
+        }
+      }
+    }
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>© {{ year }} HotelDesk · Book directly with local hotels</p>
+</footer>

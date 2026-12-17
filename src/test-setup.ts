@@ -32,3 +32,13 @@ if (typeof globalThis.localStorage === 'undefined' || globalThis.localStorage ==
     writable: true,
   });
 }
+
+/**
+ * The Angular builder runs Vitest with `isolate: false`: spec files that
+ * share a worker share globals. Reset storage after every test so a
+ * session one spec stores never signs in the next file's components.
+ */
+afterEach(() => {
+  localStorage.clear();
+  globalThis.sessionStorage?.clear();
+});

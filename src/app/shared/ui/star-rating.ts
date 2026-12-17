@@ -112,8 +112,8 @@ export class StarInput {
 }
 
 /**
- * Read-only rating: "★ 4.6 (38)". With no reviews it says "No reviews yet"
- * rather than showing zero stars.
+ * Read-only rating: "★ 4.6 (38)". With no reviews it says `emptyLabel`
+ * ("No reviews yet") rather than showing zero stars.
  */
 @Component({
   selector: 'app-star-display',
@@ -124,7 +124,7 @@ export class StarInput {
         <app-icon name="star" class="star" /><strong>{{ text() }}</strong><span class="count">({{ count() }})</span>
       </span>
     } @else {
-      <span class="none">No reviews yet</span>
+      <span class="none">{{ emptyLabel() }}</span>
     }
   `,
   styles: `
@@ -150,6 +150,8 @@ export class StarInput {
 export class StarDisplay {
   readonly average = input<string | number | null | undefined>(null);
   readonly count = input<number>(0);
+  /** Shown instead of stars when there are no reviews. */
+  readonly emptyLabel = input('No reviews yet');
 
   protected readonly numeric = computed(() => {
     const n = Number(this.average());
