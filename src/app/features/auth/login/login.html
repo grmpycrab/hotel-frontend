@@ -1,40 +1,46 @@
 <div class="login-page">
-  <section class="brand-side" aria-hidden="true">
-    <svg class="network top" viewBox="0 0 600 400" fill="none">
-      <g stroke="currentColor" stroke-width="1">
-        <path d="M80 60 260 120 420 40 560 110 470 230 300 200 260 120M420 40 470 230M300 200 160 170 80 60M160 170 260 120M560 110 590 260 470 230M300 200 380 330" />
-      </g>
-      <g fill="currentColor">
-        <circle cx="80" cy="60" r="4" /><circle cx="260" cy="120" r="5" /><circle cx="420" cy="40" r="4" />
-        <circle cx="560" cy="110" r="6" /><circle cx="470" cy="230" r="4" /><circle cx="300" cy="200" r="7" />
-        <circle cx="160" cy="170" r="3" /><circle cx="590" cy="260" r="4" /><circle cx="380" cy="330" r="3" />
-      </g>
+  <section class="brand-side">
+    <svg class="network top" viewBox="0 0 600 340" fill="none" aria-hidden="true">
+      <path stroke="currentColor" stroke-width="1" d="M250 0 330 60 M330 60 470 40 M470 40 560 90 M560 90 600 0 M560 90 600 170 M470 40 430 150 M430 150 560 90 M330 60 430 150 M330 60 200 110 M200 110 150 30 M150 30 250 0 M200 110 300 180 M300 180 430 150 M300 180 390 250 M390 250 430 150 M390 250 520 250 M520 250 600 170 M520 250 560 90 M520 250 560 330 M560 330 600 300 M600 170 600 300 M470 40 600 0" />
+      <g fill="currentColor"><circle cx="600" cy="0" r="2.5" /><circle cx="560" cy="90" r="6" /><circle cx="600" cy="170" r="4" /><circle cx="470" cy="40" r="3.5" /><circle cx="430" cy="150" r="4" /><circle cx="330" cy="60" r="3" /><circle cx="250" cy="0" r="2.5" /><circle cx="300" cy="180" r="2.5" /><circle cx="520" cy="250" r="7" /><circle cx="390" cy="250" r="2.5" /><circle cx="200" cy="110" r="2.5" /><circle cx="150" cy="30" r="2.5" /><circle cx="560" cy="330" r="3.5" /><circle cx="600" cy="300" r="2.5" /></g>
     </svg>
-    <svg class="network bottom" viewBox="0 0 600 400" fill="none">
-      <g stroke="currentColor" stroke-width="1">
-        <path d="M10 120 120 240 300 190 420 300 260 380 120 240M300 190 360 90 520 160 420 300M10 120 60 330 120 240M520 160 590 330 420 300" />
-      </g>
-      <g fill="currentColor">
-        <circle cx="10" cy="120" r="5" /><circle cx="120" cy="240" r="6" /><circle cx="300" cy="190" r="4" />
-        <circle cx="420" cy="300" r="5" /><circle cx="260" cy="380" r="3" /><circle cx="360" cy="90" r="4" />
-        <circle cx="520" cy="160" r="3" /><circle cx="60" cy="330" r="4" /><circle cx="590" cy="330" r="3" />
-      </g>
+    <svg class="network bottom" viewBox="0 0 470 370" fill="none" aria-hidden="true">
+      <path stroke="currentColor" stroke-width="1" d="M0 60 80 130 M80 130 0 220 M0 220 90 300 M80 130 150 185 M150 185 200 250 M0 220 150 185 M90 300 200 250 M90 300 230 365 M230 365 200 250 M200 250 320 320 M200 250 290 265 M290 265 320 320 M320 320 450 355 M230 365 450 355 M0 220 0 360 M0 360 90 300 M150 185 290 265" />
+      <g fill="currentColor"><circle cx="0" cy="60" r="2.5" /><circle cx="80" cy="130" r="6" /><circle cx="0" cy="220" r="2.5" /><circle cx="90" cy="300" r="4" /><circle cx="200" cy="250" r="4" /><circle cx="150" cy="185" r="2.5" /><circle cx="320" cy="320" r="3.5" /><circle cx="450" cy="355" r="2.5" /><circle cx="0" cy="360" r="2.5" /><circle cx="230" cy="365" r="3" /><circle cx="290" cy="265" r="3" /></g>
     </svg>
 
     <div class="brand-center">
-      <div class="crest"><app-icon name="key" /></div>
-      <h1>HOTEL<span>DESK</span></h1>
-      <p class="tagline">Reservations &amp; front office</p>
+      <app-brand-mark class="mark" />
+      <p class="title">HotelDesk</p>
+      <p class="subtitle">Reservations and front office</p>
     </div>
 
-    <p class="brand-foot">Multi-hotel reservation platform</p>
+    <div class="powered">
+      <img src="assets/softtech-logo.svg" alt="" width="40" height="40" (error)="$any($event.target).hidden = true" />
+      <p>Powered by:<br />SoftTech Solutions and Services Co.</p>
+    </div>
   </section>
 
   <section class="form-side">
     <div class="form-card">
-      <div class="seal" aria-hidden="true"><app-icon name="building" /></div>
-      <h2>Sign in</h2>
-      <p class="hint">Welcome back. Enter your details to continue.</p>
+      <div class="mobile-brand">
+        <app-brand-mark class="mark" />
+        <p class="title">HotelDesk</p>
+      </div>
+
+      @if (logo() !== undefined) {
+        <div class="seal" [class.is-mark]="!logo()">
+          @if (logo(); as url) {
+            <img [src]="url | asset" alt="" (error)="logo.set(null)" />
+          } @else {
+            <app-brand-mark />
+          }
+        </div>
+      } @else {
+        <div class="seal is-loading"></div>
+      }
+
+      <h1 class="visually-hidden">Sign in to HotelDesk</h1>
 
       <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
         <div class="float-field" [class.invalid]="form.controls.login.touched && form.controls.login.invalid">
@@ -67,7 +73,10 @@
         @if (form.controls.password.touched && form.controls.password.invalid) {
           <span class="field-error">Enter your password.</span>
         }
-        <p class="forgot"><a routerLink="/forgot-password">Forgot password?</a></p>
+        <label class="remember">
+          <input type="checkbox" [checked]="remember()" (change)="remember.set($any($event.target).checked)" />
+          Remember username
+        </label>
 
         @if (hotelChoices().length) {
           <div class="float-field">
@@ -95,10 +104,13 @@
         }
 
         <button type="submit" class="submit" [disabled]="submitting()">
-          <span class="stable-label"><span [class.off]="submitting()">Sign in</span><span [class.off]="!(submitting())">Signing in…</span></span>
+          <span class="stable-label"><span [class.off]="submitting()">Login</span><span [class.off]="!(submitting())">Logging in…</span></span>
         </button>
       </form>
 
+      <p class="actions"><a routerLink="/forgot-password">Forgot password</a></p>
+      <p class="help"><a routerLink="/help"><app-icon name="info" />Guides &amp; Help</a></p>
+      <p class="legal"><a routerLink="/privacy">Data Privacy</a><span aria-hidden="true">·</span><a routerLink="/terms">Terms of Use</a></p>
       <p class="links">Looking for a place to stay? <a routerLink="/hotels">Find a hotel</a></p>
     </div>
   </section>

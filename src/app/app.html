@@ -2,7 +2,7 @@
   <div class="shell" [class.collapsed]="sidebarCollapsed()" [class.drawer-open]="drawerOpen()">
     <aside class="sidebar" aria-label="Sidebar">
       <a class="brand" routerLink="/" (click)="drawerOpen.set(false)">
-        <span class="brand-mark" aria-hidden="true"><app-icon name="key" /></span>
+        <app-brand-mark class="brand-mark" />
         <span class="brand-text">Hotel<b>Desk</b></span>
       </a>
 

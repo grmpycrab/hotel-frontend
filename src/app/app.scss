@@ -60,14 +60,6 @@
 }
 
 .brand-mark {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 2.4rem;
-  height: 2.4rem;
-  border-radius: var(--radius-card);
-  background: var(--primary);
-  color: var(--on-primary);
   font-size: var(--text-lg);
 }
 

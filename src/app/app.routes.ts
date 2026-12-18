@@ -43,6 +43,17 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./features/auth/forgot-password/forgot-password').then((m) => m.ForgotPassword),
   },
+  // Placeholders until the content is provided (linked from the sign-in page).
+  ...[
+    { path: 'help', heading: 'Guides & Help', text: 'Guides for hotel staff are on their way. For help now, ask your hotel admin.' },
+    { path: 'privacy', heading: 'Data Privacy', text: 'The data privacy notice is being prepared.' },
+    { path: 'terms', heading: 'Terms of Use', text: 'The terms of use are being prepared.' },
+  ].map(({ path, heading, text }) => ({
+    path,
+    title: heading,
+    data: { heading, text },
+    loadComponent: () => import('./features/info/info-page').then((m) => m.InfoPage),
+  })),
   {
     path: 'change-password',
     title: 'Change password',
