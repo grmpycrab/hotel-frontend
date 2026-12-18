@@ -278,6 +278,11 @@ main {
     padding: var(--space-3) var(--space-5) var(--space-5);
     color: var(--text-muted);
     font-size: var(--text-sm);
+
+    app-brand-mark {
+      margin-right: 0.35em;
+      vertical-align: -0.2em;
+    }
   }
 }
 

@@ -24,7 +24,7 @@ function render(site: Partial<PublicSiteService> = { hostSlug: null }, login = v
 const sealSrc = (el: HTMLElement) => el.querySelector('.seal img')?.getAttribute('src') ?? (el.querySelector('.seal app-brand-mark') ? 'mark' : 'none');
 
 describe('Login: logo and remembered username', () => {
-  it('shows the HotelDesk mark and an unticked, empty form on a fresh browser', () => {
+  it('shows the Innora mark and an unticked, empty form on a fresh browser', () => {
     const { el } = render();
     expect(sealSrc(el)).toBe('mark');
     expect((el.querySelector('.remember input') as HTMLInputElement).checked).toBe(false);

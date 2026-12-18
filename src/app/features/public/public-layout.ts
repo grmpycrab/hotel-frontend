@@ -6,6 +6,8 @@ import { Router, RouterLink, RouterOutlet } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { PublicHotel } from '../../core/models/public.models';
 import { PublicSiteService } from '../../core/services/public-site.service';
+import { BRAND } from '../../core/config/brand';
+import { BrandMark } from '../../shared/ui/brand-mark';
 import { IconComponent } from '../../shared/components/icon/icon.component';
 import { Button, ErrorState, Skeleton } from '../../shared/ui';
 import { GuestAuth } from './guest-auth';
@@ -52,12 +54,13 @@ export class PublicSignIn {
  */
 @Component({
   selector: 'app-public-layout',
-  imports: [RouterOutlet, RouterLink, IconComponent, Button, ErrorState, Skeleton, AssetPipe],
+  imports: [RouterOutlet, RouterLink, IconComponent, Button, ErrorState, Skeleton, AssetPipe, BrandMark],
   providers: [PublicHotelStore],
   templateUrl: './public-layout.html',
   styleUrl: './public-layout.scss',
 })
 export class PublicLayout {
+  protected readonly brand = BRAND;
   protected readonly store = inject(PublicHotelStore);
   private readonly meta = inject(Meta);
   protected readonly site = inject(PublicSiteService);
@@ -88,7 +91,7 @@ export class PublicLayout {
         untracked(() => this.store.open(slug));
       }
     });
-    // Arrived from another HotelDesk site with a hand-off code: continue the
+    // Arrived from another Innora site with a hand-off code: continue the
     // guest's session here. Needs consent first? They'll see it on sign-in.
     const code = this.site.handoffCode;
     const slug = this.slug() ?? this.site.hostSlug;

@@ -1,5 +1,5 @@
 // Sign-in layout shared with SoftTech's other products (SRMS Portal): a wide
-// brand panel (network lines, HotelDesk mark and title, "Powered by") and a
+// brand panel (network lines, Innora symbol and wordmark, "Powered by") and a
 // narrow form panel. Forgot / change password reuse this file with
 // `.login-page.single` (form panel only).
 
@@ -11,7 +11,6 @@
   --lp-right: #f7f8fa;
   --lp-field: #ffffff;
   --lp-line: #6f8fb8;
-  --lp-title: var(--primary);
   --lp-ink: #1e1b4b; // subtitle and "Powered by" (dark navy)
   --lp-muted: #475569;
 }
@@ -21,7 +20,6 @@
   --lp-right: #111a33;
   --lp-field: #0c1429;
   --lp-line: #5b7bb0;
-  --lp-title: var(--primary-text);
   --lp-ink: #c7d2fe;
   --lp-muted: #a3b1c6;
 }
@@ -86,21 +84,12 @@
   }
 }
 
-.brand-center .mark {
-  font-size: 3.5rem; // 120px mark (see BrandMark)
-  margin-bottom: var(--space-5);
-  box-shadow: 0 18px 40px color-mix(in srgb, var(--primary) 30%, transparent);
-}
-
+// the Innora lockup (tile beside the wordmark), as wide as the old title
 .title {
-  margin: 0;
-  font-family: var(--font-sans);
-  font-size: clamp(3rem, 1.5rem + 4vw, 5.5rem); // 48 → 88px
-  font-weight: 900;
-  line-height: 1;
-  letter-spacing: 0.01em;
-  text-transform: uppercase;
-  color: var(--lp-title);
+  display: block;
+  width: fit-content;
+  margin: 0 auto;
+  height: clamp(2.75rem, 1.4rem + 3.8vw, 5.2rem);
 }
 
 .subtitle {
@@ -154,17 +143,12 @@
   display: none;
   text-align: center;
 
-  .mark {
-    font-size: 1.75rem;
-    margin-bottom: var(--space-3);
-  }
-
   .title {
-    font-size: 2.25rem;
+    height: 2.4rem;
   }
 }
 
-// Round logo: the hotel's, or the HotelDesk mark.
+// Round logo: the hotel's, or the Innora mark.
 .seal {
   display: grid;
   place-items: center;
@@ -180,9 +164,6 @@
     object-fit: cover;
   }
 
-  app-brand-mark {
-    font-size: 3rem;
-  }
 }
 
 .seal.is-mark {
@@ -321,7 +302,6 @@ form {
   letter-spacing: 0.06em;
   text-transform: uppercase;
   cursor: pointer;
-  box-shadow: 0 10px 24px color-mix(in srgb, var(--primary) 30%, transparent);
 }
 
 .submit:hover:not(:disabled) {

@@ -8,7 +8,7 @@ import { navFor } from './core/nav';
 import { Role } from './core/models/api.models';
 import { AuthService } from './core/services/auth.service';
 import { BookingsService } from './core/services/bookings.service';
-import { BrandMark } from './shared/ui/brand-mark';
+import { BRAND } from './core/config/brand';
 import { IconComponent } from './shared/components/icon/icon.component';
 import { CommandPaletteService } from './shared/components/command-palette/command-palette';
 import { RoleSwitcher } from './shared/components/role-switcher/role-switcher';
@@ -34,7 +34,7 @@ const BARE_PAGES = ['/login', '/forgot-password', '/hotels', '/change-password',
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, IconComponent, RoleSwitcher, ToastHost, AssetPipe, Avatar, NotificationBell, BrandMark],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, IconComponent, RoleSwitcher, ToastHost, AssetPipe, Avatar, NotificationBell],
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })
@@ -61,6 +61,8 @@ export class App {
     ),
     { initialValue: this.router.url },
   );
+
+  protected readonly productName = BRAND.product;
 
   protected readonly showShell = computed(() => {
     const path = this.url().split(/[?#]/)[0];

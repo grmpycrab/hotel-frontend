@@ -10,22 +10,20 @@
     </svg>
 
     <div class="brand-center">
-      <app-brand-mark class="mark" />
-      <p class="title">HotelDesk</p>
-      <p class="subtitle">Reservations and front office</p>
+      <app-brand-lockup class="title" [size]="null" />
+      <p class="subtitle">{{ tagline }}</p>
     </div>
 
     <div class="powered">
       <img src="assets/softtech-logo.svg" alt="" width="40" height="40" (error)="$any($event.target).hidden = true" />
-      <p>Powered by:<br />SoftTech Solutions and Services Co.</p>
+      <p>Powered by:<br />{{ company }}</p>
     </div>
   </section>
 
   <section class="form-side">
     <div class="form-card">
       <div class="mobile-brand">
-        <app-brand-mark class="mark" />
-        <p class="title">HotelDesk</p>
+        <app-brand-lockup class="title" [size]="null" />
       </div>
 
       @if (logo() !== undefined) {
@@ -33,14 +31,14 @@
           @if (logo(); as url) {
             <img [src]="url | asset" alt="" (error)="logo.set(null)" />
           } @else {
-            <app-brand-mark />
+            <app-brand-mark [size]="120" />
           }
         </div>
       } @else {
         <div class="seal is-loading"></div>
       }
 
-      <h1 class="visually-hidden">Sign in to HotelDesk</h1>
+      <h1 class="visually-hidden">Sign in to {{ product }}</h1>
 
       <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
         <div class="float-field" [class.invalid]="form.controls.login.touched && form.controls.login.invalid">

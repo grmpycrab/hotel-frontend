@@ -2,9 +2,9 @@
 
 <header class="site-header">
   <div class="bar">
-    <a class="brand" routerLink="/hotels"><app-brand-mark class="mark" />HotelDesk</a>
+    <a class="brand" routerLink="/hotels" [attr.aria-label]="brand.product"><app-brand-lockup [size]="30" [decorative]="true" /></a>
     @if (user(); as u) {
-      <a appButton variant="secondary" [routerLink]="u.role === 'guest' ? '/bookings' : '/'">{{ u.role === 'guest' ? 'My bookings' : 'Open HotelDesk' }}</a>
+      <a appButton variant="secondary" [routerLink]="u.role === 'guest' ? '/bookings' : '/'">{{ u.role === 'guest' ? 'My bookings' : 'Open ' + brand.product }}</a>
     } @else {
       <a appButton variant="secondary" routerLink="/login">Sign in</a>
     }
@@ -124,5 +124,5 @@
 </main>
 
 <footer class="site-footer">
-  <p>© {{ year }} HotelDesk · Book directly with local hotels</p>
+  <p>© {{ year }} {{ brand.product }} · {{ brand.tagline }}</p>
 </footer>

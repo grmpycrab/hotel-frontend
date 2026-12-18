@@ -9,13 +9,15 @@ import { PublicSiteService } from '../../../core/services/public-site.service';
 import { apiErrorMessage } from '../../../core/utils/api-error';
 import { loginMemory } from '../../../core/utils/login-memory';
 import { AssetPipe } from '../../../shared/pipes/asset.pipe';
+import { BRAND } from '../../../core/config/brand';
 import { BrandMark } from '../../../shared/ui/brand-mark';
+import { BrandLockup } from '../../../shared/ui/brand-lockup';
 import { IconComponent } from '../../../shared/components/icon/icon.component';
 
 @Component({
   selector: 'app-login',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, FormsModule, RouterLink, IconComponent, BrandMark, AssetPipe],
+  imports: [ReactiveFormsModule, FormsModule, RouterLink, IconComponent, BrandMark, BrandLockup, AssetPipe],
   templateUrl: './login.html',
   styleUrl: './login.scss',
 })
@@ -42,12 +44,16 @@ export class Login {
   /** Guest signed in with a password their account merge didn't keep: set a new one on that hotel's page. */
   protected readonly resetUrl = signal<string | null>(null);
   private readonly site = inject(PublicSiteService);
+  protected readonly product = BRAND.product;
+  protected readonly company = BRAND.company;
+  /** the brand panel's spaced-caps line, without the sentence's full stop */
+  protected readonly tagline = BRAND.tagline.replace(/\.$/, '');
   protected hotel = '';
 
   /**
    * The round logo above the form. On a hotel's subdomain: that hotel's
    * logo (undefined while it loads). Elsewhere: the logo of the last hotel
-   * whose staff signed in on this browser. null: the HotelDesk mark.
+   * whose staff signed in on this browser. null: the Innora mark.
    */
   protected readonly logo = signal<string | null | undefined>(
     this.site.hostSlug !== null ? undefined : loginMemory.hotelLogo(),

@@ -16,7 +16,7 @@ export interface GuestHotelProfile {
   differs: boolean;
 }
 
-/** The signed-in guest's HotelDesk account (never shown to hotels). */
+/** The signed-in guest's Innora account (never shown to hotels). */
 export interface GuestAccount {
   email: string;
   name: string;

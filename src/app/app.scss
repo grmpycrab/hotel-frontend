@@ -59,18 +59,16 @@
   white-space: nowrap;
 }
 
-.brand-mark {
-  font-size: var(--text-lg);
+/* Innora: the lockup when expanded, the tile mark on the icon rail. The
+   sidebar is dark in both modes, so both use their on-dark drawings
+   (white tile, white wordmark). */
+.brand {
+  min-height: 2.25rem;
 }
 
-.brand-text {
-  font-size: var(--text-xl);
-  font-weight: var(--weight-strong);
-  letter-spacing: -0.01em;
-
-  b {
-    color: var(--sidebar-accent);
-  }
+.brand-tile {
+  display: none;
+  border-radius: 8px; /* the 96-unit tile's corner, 22/96 of 36px */
 }
 
 .hotel-chip {
@@ -191,7 +189,7 @@ nav {
     color: transparent;
   }
 
-  .brand-text,
+  .brand-lockup,
   .hotel-name,
   .link-text,
   .nav-label {
@@ -201,6 +199,10 @@ nav {
   .brand,
   nav a {
     justify-content: center;
+  }
+
+  .brand-tile {
+    display: inline-block;
   }
 }
 
