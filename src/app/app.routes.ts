@@ -17,6 +17,21 @@ export const routes: Routes = [
     loadChildren: () => import('./features/public/public.routes').then((m) => m.PUBLIC_ROUTES),
   },
   {
+    // A hotel's staff sign-in page in development (production: /login on
+    // the hotel's subdomain): only that hotel's staff may sign in there.
+    path: 'h/:slug/login',
+    title: 'Sign in',
+    canActivate: [guestOnlyGuard],
+    loadComponent: () => import('./features/auth/login/login').then((m) => m.Login),
+  },
+  {
+    path: 'h/:slug/forgot-password',
+    title: 'Forgot password',
+    canActivate: [guestOnlyGuard],
+    loadComponent: () =>
+      import('./features/auth/forgot-password/forgot-password').then((m) => m.ForgotPassword),
+  },
+  {
     // A hotel's public site in development: /h/{slug}
     path: 'h/:slug',
     loadChildren: () => import('./features/public/public.routes').then((m) => m.PUBLIC_ROUTES),

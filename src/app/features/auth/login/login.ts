@@ -26,8 +26,23 @@ export class Login {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
 
+  private readonly site = inject(PublicSiteService);
+
+  /**
+   * The hotel whose sign-in page this is: its subdomain (production) or
+   * /h/{slug}/login (development). Only its staff may sign in here. null:
+   * the platform page (any staff, super_admin, guests).
+   */
+  protected readonly siteSlug: string | null =
+    this.site.hostSlug ?? this.route.snapshot.paramMap.get('slug')?.toLowerCase() ?? null;
+  /** remembered login IDs are kept per sign-in page */
+  private readonly memoryScope = this.siteSlug ?? 'platform';
+  protected readonly forgotLink = this.siteSlug !== null && this.site.hostSlug === null
+    ? `/h/${encodeURIComponent(this.siteSlug)}/forgot-password`
+    : '/forgot-password';
+
   /** "Remember username": off unless a login ID was remembered last time. */
-  private readonly rememberedLogin = loginMemory.username();
+  private readonly rememberedLogin = loginMemory.username(this.memoryScope);
   protected readonly remember = signal(this.rememberedLogin !== null);
 
   protected readonly form = inject(NonNullableFormBuilder).group({
@@ -43,7 +58,6 @@ export class Login {
   protected readonly hotelChoices = signal<{ slug: string; name: string }[]>([]);
   /** Guest signed in with a password their account merge didn't keep: set a new one on that hotel's page. */
   protected readonly resetUrl = signal<string | null>(null);
-  private readonly site = inject(PublicSiteService);
   protected readonly product = BRAND.product;
   protected readonly company = BRAND.company;
   /** the brand panel's spaced-caps line, without the sentence's full stop */
@@ -51,16 +65,14 @@ export class Login {
   protected hotel = '';
 
   /**
-   * The round logo above the form. On a hotel's subdomain: that hotel's
-   * logo (undefined while it loads). Elsewhere: the logo of the last hotel
-   * whose staff signed in on this browser. null: the Innora mark.
+   * The round logo above the form. On a hotel's sign-in page: that hotel's
+   * logo (undefined while it loads). null: the Innora mark (the platform
+   * page, or a hotel without a logo).
    */
-  protected readonly logo = signal<string | null | undefined>(
-    this.site.hostSlug !== null ? undefined : loginMemory.hotelLogo(),
-  );
+  protected readonly logo = signal<string | null | undefined>(this.siteSlug !== null ? undefined : null);
 
   constructor() {
-    const slug = this.site.hostSlug;
+    const slug = this.siteSlug;
     if (slug !== null) {
       this.site
         .hotel(slug)
@@ -83,9 +95,9 @@ export class Login {
     this.resetUrl.set(null);
     const { login, password } = this.form.getRawValue();
 
-    this.auth.login(login.trim(), password, this.hotelChoices().length ? this.hotel : undefined).subscribe({
+    this.auth.login(login.trim(), password, this.hotelChoices().length ? this.hotel : undefined, this.siteSlug).subscribe({
       next: (user) => {
-        loginMemory.setUsername(this.remember() ? login.trim() : null);
+        loginMemory.setUsername(this.memoryScope, this.remember() ? login.trim() : null);
         void this.router.navigateByUrl(user.must_change_password ? '/change-password' : this.safeReturnUrl());
       },
       error: (err: unknown) => {

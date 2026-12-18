@@ -3,7 +3,6 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
-import { loginMemory } from '../utils/login-memory';
 import { AuthService } from './auth.service';
 import { TenantService } from './tenant.service';
 
@@ -44,25 +43,5 @@ describe('TenantService', () => {
   it('waits for the password change before loading the hotel (the API answers 403 until then)', () => {
     signIn(true);
     httpMock.expectNone('/api/hotel');
-  });
-
-  it("remembers a staff member's hotel logo for the sign-in page", () => {
-    signIn(false);
-    httpMock.expectOne('/api/hotel').flush({ message: 'OK', data: { id: 1, name: 'Seaside', logo_url: '/uploads/seaside.png' } });
-    expect(loginMemory.hotelLogo()).toBe('/uploads/seaside.png');
-  });
-
-  it("doesn't change it for a guest", () => {
-    loginMemory.setHotelLogo('/uploads/kept.png');
-    signIn(false, { role: 'guest' });
-    httpMock.expectOne('/api/hotel').flush({ message: 'OK', data: { id: 1, name: 'Seaside', logo_url: '/uploads/seaside.png' } });
-    expect(loginMemory.hotelLogo()).toBe('/uploads/kept.png');
-  });
-
-  it("doesn't change it while a super admin previews a hotel", () => {
-    loginMemory.setHotelLogo('/uploads/kept.png');
-    signIn(false, { previewing: { role: 'front_desk', hotel_id: 1, hotel_name: 'Seaside' } });
-    httpMock.expectOne('/api/hotel').flush({ message: 'OK', data: { id: 1, name: 'Seaside', logo_url: '/uploads/seaside.png' } });
-    expect(loginMemory.hotelLogo()).toBe('/uploads/kept.png');
   });
 });

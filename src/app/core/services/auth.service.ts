@@ -3,9 +3,9 @@ import { computed, inject, Injectable, Injector, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { map, Observable, tap } from 'rxjs';
 
-import { API_BASE_URL } from '../config/api.config';
+import { API_BASE_URL, PLATFORM_DOMAIN } from '../config/api.config';
 import { ApiResponse, AuthUser, LoginResult, PreviewOptions, PreviewTarget, Role } from '../models/api.models';
-import { PublicSiteService } from './public-site.service';
+import { PublicSiteService, subdomainSlug } from './public-site.service';
 
 const STORAGE_KEY = 'hotel-auth';
 
@@ -13,6 +13,8 @@ interface StoredSession {
   token: string;
   expiresAt: number; // unix seconds
   user: AuthUser;
+  /** development: the hotel whose sign-in page (/h/{slug}/login) started this session */
+  site?: string;
 }
 
 /**
@@ -38,6 +40,17 @@ export class AuthService {
   readonly isAuthenticated = computed(() => this.session() !== null);
   readonly mustChangePassword = computed(() => this.session()?.user.must_change_password === true);
 
+  /** The hotel's subdomain this app runs on (production), else null. */
+  private readonly hostSite = subdomainSlug(location.hostname, inject(PLATFORM_DOMAIN));
+
+  /**
+   * The hotel address the app is on: its subdomain in production; in
+   * development, the hotel whose /h/{slug}/login started the session.
+   * Sent with every API request (X-Innora-Site), which then must belong to
+   * that hotel. null: the platform address.
+   */
+  readonly site = computed(() => this.hostSite ?? this.session()?.site ?? null);
+
   constructor() {
     this.scheduleExpiry(this.session());
   }
@@ -46,10 +59,18 @@ export class AuthService {
   /**
    * Staff (login ID) or email sign-in. An email with accounts at several
    * hotels answers 409 with errors.hotels; call again with the chosen slug.
+   * `site`: the hotel whose sign-in page this is; then only its staff may
+   * sign in (any refusal is the wrong-password 401).
    */
-  login(login: string, password: string, hotel?: string): Observable<AuthUser> {
+  login(login: string, password: string, hotel?: string, site?: string | null): Observable<AuthUser> {
     return this.startSession(
-      this.http.post<ApiResponse<LoginResult>>(`${this.apiUrl}/auth/login`, hotel ? { login, password, hotel } : { login, password }),
+      this.http.post<ApiResponse<LoginResult>>(`${this.apiUrl}/auth/login`, {
+        login,
+        password,
+        ...(hotel ? { hotel } : {}),
+        ...(site ? { site } : {}),
+      }),
+      site ?? null,
     );
   }
 
@@ -121,9 +142,9 @@ export class AuthService {
   }
 
   /** Staff only: asks the hotel's admins to reset the password. Resolves to the API's message. */
-  forgotPassword(login: string): Observable<string> {
+  forgotPassword(login: string, site?: string | null): Observable<string> {
     return this.http
-      .post<ApiResponse<null>>(`${this.apiUrl}/auth/forgot-password`, { login })
+      .post<ApiResponse<null>>(`${this.apiUrl}/auth/forgot-password`, site ? { login, site } : { login })
       .pipe(map((res) => res.message));
   }
 
@@ -141,10 +162,11 @@ export class AuthService {
     );
   }
 
-  private startSession(request: Observable<ApiResponse<LoginResult>>): Observable<AuthUser> {
+  /** `site` defaults to the current session's (a password change or preview keeps it). */
+  private startSession(request: Observable<ApiResponse<LoginResult>>, site: string | null | undefined = this.session()?.site): Observable<AuthUser> {
     return request.pipe(
       map((res) => res.data),
-      tap((data) => this.setSession({ token: data.token, expiresAt: data.expires_at, user: data.user })),
+      tap((data) => this.setSession({ token: data.token, expiresAt: data.expires_at, user: data.user, ...(site ? { site } : {}) })),
       map((data) => data.user),
     );
   }
@@ -152,14 +174,21 @@ export class AuthService {
   /** Clear the session; optionally send the user to the login page. */
   /** `reason` is shown on the login page (e.g. "Account deactivated."). */
   logout(options: { redirect?: boolean; returnUrl?: string; reason?: string } = {}): void {
+    const loginPath = this.loginPath();
     this.setSession(null);
 
     if (options.redirect) {
       // Never come back to the login page itself (that nests ?returnUrl=/login?returnUrl=…).
       const returnUrl = options.returnUrl && !isLoginUrl(options.returnUrl) ? options.returnUrl : undefined;
       const queryParams = { returnUrl, reason: options.reason || undefined };
-      void this.router.navigate(['/login'], { queryParams });
+      void this.router.navigate([loginPath], { queryParams });
     }
+  }
+
+  /** This address's sign-in page: /login, or /h/{slug}/login for a development hotel session. */
+  loginPath(): string {
+    const site = this.hostSite === null ? this.session()?.site : undefined;
+    return site ? `/h/${encodeURIComponent(site)}/login` : '/login';
   }
 
   hasRole(...roles: Role[]): boolean {
@@ -207,7 +236,8 @@ export class AuthService {
         typeof session?.token === 'string' &&
         typeof session.expiresAt === 'number' &&
         session.expiresAt * 1000 > Date.now() &&
-        typeof session.user?.role === 'string';
+        typeof session.user?.role === 'string' &&
+        (session.site === undefined || (typeof session.site === 'string' && /^[a-z0-9-]+$/.test(session.site)));
 
       if (!valid) {
         localStorage.removeItem(STORAGE_KEY);
@@ -223,5 +253,5 @@ export class AuthService {
 }
 
 function isLoginUrl(url: string): boolean {
-  return url === '/login' || url.startsWith('/login?') || url.startsWith('/login/');
+  return /^(\/h\/[^/?#]+)?\/login(?:[/?#]|$)/.test(url);
 }

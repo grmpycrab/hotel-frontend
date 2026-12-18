@@ -42,6 +42,27 @@ describe('jwtInterceptor', () => {
     localStorage.clear();
   });
 
+  it("names the hotel of a hotel sign-in (X-Innora-Site) on every API request; none on the platform", () => {
+    signIn();
+    http.get('/api/bookings').subscribe();
+    expect(httpMock.expectOne('/api/bookings').request.headers.has('X-Innora-Site')).toBe(false);
+
+    auth.login('SEA-FD-001', 'secret', undefined, 'seaside').subscribe();
+    const login = httpMock.expectOne('/api/auth/login');
+    expect(login.request.body).toEqual({ login: 'SEA-FD-001', password: 'secret', site: 'seaside' });
+    login.flush({
+      message: 'Login successful',
+      data: {
+        token: 'site-token',
+        expires_at: Math.floor(Date.now() / 1000) + 3600,
+        user: { id: 3, username: 'SEA-FD-001', name: 'Desk', email: null, role: 'front_desk', hotel_id: 1, must_change_password: false },
+      },
+    });
+    http.get('/api/bookings').subscribe();
+    expect(httpMock.expectOne('/api/bookings').request.headers.get('X-Innora-Site')).toBe('seaside');
+    expect(auth.loginPath()).toBe('/h/seaside/login');
+  });
+
   it('adds the bearer token to API requests', () => {
     signIn();
     http.get('/api/bookings').subscribe();

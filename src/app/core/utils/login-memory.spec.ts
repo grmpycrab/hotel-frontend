@@ -1,30 +1,32 @@
 import { loginMemory } from './login-memory';
 
 describe('loginMemory', () => {
-  it('remembers and forgets the login ID', () => {
-    expect(loginMemory.username()).toBeNull();
-    loginMemory.setUsername('SEA-FD-001');
-    expect(loginMemory.username()).toBe('SEA-FD-001');
-    loginMemory.setUsername(null);
-    expect(loginMemory.username()).toBeNull();
+  it('remembers and forgets the login ID per sign-in page', () => {
+    expect(loginMemory.username('seaside')).toBeNull();
+    loginMemory.setUsername('seaside', 'SEA-FD-001');
+    expect(loginMemory.username('seaside')).toBe('SEA-FD-001');
+    // another hotel's page (or the platform page) never sees it
+    expect(loginMemory.username('mountain')).toBeNull();
+    expect(loginMemory.username('platform')).toBeNull();
+    loginMemory.setUsername('seaside', null);
+    expect(loginMemory.username('seaside')).toBeNull();
   });
 
-  it('only returns a logo that is a same-site path or an http(s) URL', () => {
-    for (const ok of ['assets/logo.svg', '/uploads/logo.png', 'https://cdn.test/logo.png']) {
-      loginMemory.setHotelLogo(ok);
-      expect(loginMemory.hotelLogo()).toBe(ok);
-    }
-    for (const bad of ['javascript:alert(1)', 'data:image/svg+xml,x', '//evil.test/x.png']) {
-      loginMemory.setHotelLogo(bad);
-      expect(loginMemory.hotelLogo()).toBeNull();
-    }
+  it("drops what older builds stored (the last hotel's logo, an unscoped login ID)", () => {
+    localStorage.setItem('hotel-login-logo', '/uploads/seaside.png');
+    localStorage.setItem('hotel-login-username', 'SEA-FD-001');
+    loginMemory.setUsername('platform', 'SA-001');
+    loginMemory.forgetLegacy();
+    expect(localStorage.getItem('hotel-login-logo')).toBeNull();
+    expect(localStorage.getItem('hotel-login-username')).toBeNull();
+    expect(loginMemory.username('platform')).toBe('SA-001');
   });
 
   it('fails quietly when storage is unavailable', () => {
     const spy = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
       throw new Error('blocked');
     });
-    expect(loginMemory.username()).toBeNull();
+    expect(loginMemory.username('platform')).toBeNull();
     spy.mockRestore();
   });
 });

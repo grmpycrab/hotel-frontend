@@ -9,6 +9,7 @@ import { Role } from './core/models/api.models';
 import { AuthService } from './core/services/auth.service';
 import { BookingsService } from './core/services/bookings.service';
 import { BRAND } from './core/config/brand';
+import { loginMemory } from './core/utils/login-memory';
 import { IconComponent } from './shared/components/icon/icon.component';
 import { CommandPaletteService } from './shared/components/command-palette/command-palette';
 import { RoleSwitcher } from './shared/components/role-switcher/role-switcher';
@@ -92,6 +93,7 @@ export class App {
   protected readonly pendingCount = signal(0);
 
   constructor() {
+    loginMemory.forgetLegacy(); // the last hotel's logo, an unscoped login ID
     inject(FabCover).coverWhile(this.drawerOpen);
     this.router.events
       .pipe(

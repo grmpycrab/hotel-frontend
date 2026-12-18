@@ -4,7 +4,6 @@ import { computed, effect, inject, Injectable, signal, untracked } from '@angula
 import { API_BASE_URL } from '../config/api.config';
 import { ApiResponse, TenantHotel } from '../models/api.models';
 import { isoDate } from '../utils/dates';
-import { loginMemory } from '../utils/login-memory';
 import { AuthService } from './auth.service';
 
 const DEFAULT_CURRENCY = 'PHP';
@@ -42,15 +41,11 @@ export class TenantService {
         return;
       }
       if (untracked(this.hotel)?.id === hotelId) return;
-      // the sign-in page shows the last staff hotel's logo; guests and a
-      // super admin previewing a hotel don't change it
-      const staffSignIn = user?.role !== 'guest' && !user?.previewing;
       this.pending.set(true);
       this.http.get<ApiResponse<TenantHotel>>(`${this.apiUrl}/hotel`).subscribe({
         next: (res) => {
           this.hotel.set(res.data);
           this.pending.set(false);
-          if (staffSignIn && res.data) loginMemory.setHotelLogo(res.data.logo_url);
         },
         // Branding is optional: keep the default look if it can't be loaded.
         error: () => {

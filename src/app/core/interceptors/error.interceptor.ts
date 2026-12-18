@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { catchError, throwError } from 'rxjs';
 
 import { API_BASE_URL } from '../config/api.config';
+import { AuthService } from '../services/auth.service';
 
 /**
  * Sends the user to the 403 / 500 error pages when our API answers with
@@ -24,6 +25,7 @@ export const QUIET_ERRORS = new HttpContextToken<boolean>(() => false);
 
 export const errorInterceptor: HttpInterceptorFn = (req, next) => {
   const router = inject(Router);
+  const auth = inject(AuthService);
   const apiUrl = inject(API_BASE_URL);
 
   const isApiRequest = req.url === apiUrl || req.url.startsWith(`${apiUrl}/`);
@@ -34,6 +36,12 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
 
   return next(req).pipe(
     catchError((error: unknown) => {
+      // Signed in to another hotel than this address's (any request, even a
+      // quiet one): end that session here and say why on the sign-in page.
+      if (error instanceof HttpErrorResponse && isApiRequest && error.status === 403 && error.error?.errors?.code === 'wrong_hotel') {
+        if (auth.isAuthenticated()) auth.logout({ redirect: true, reason: 'This account belongs to another hotel.' });
+        return throwError(() => error);
+      }
       if (error instanceof HttpErrorResponse && isApiRequest && !isLoginRequest && !isPublicRequest && !isQuiet) {
         // Role preview is read-only: let the screen show that message instead.
         const previewBlocked = error.error?.errors?.preview !== undefined;
