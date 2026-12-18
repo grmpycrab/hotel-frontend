@@ -412,7 +412,7 @@ form {
 
   // Forgot password belongs to the form: right under the Login button
   .actions {
-    margin-top: var(--space-4);
+    margin-top: var(--space-5);
   }
 
   // help and legal move to the footer
@@ -422,7 +422,7 @@ form {
   }
 
   .links {
-    margin-top: var(--space-6);
+    margin-top: calc(var(--space-6) + var(--space-3));
   }
 
   .mobile-footer {
