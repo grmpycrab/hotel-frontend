@@ -78,6 +78,10 @@ describe('BrandMark and Wordmark', () => {
     expect(t.size).toBeCloseTo(1.1 * (ink.baseline - ink.dotTop));
     expect(ink.left - (t.x + t.size)).toBeCloseTo(0.35 * t.size);
     expect(t.y + t.size / 2).toBeCloseTo((ink.lettersTop + ink.baseline) / 2);
+    // the i's dot is lowered so the wordmark's top meets the tile's top edge
+    const dot = LOCKUP.wordmarkGlyph.shapes.find((s) => s.role === 'dot')!;
+    expect(dot.cy! - dot.r!).toBeCloseTo(t.y);
+    expect(LOCKUP.viewBox.y).toBeCloseTo(t.y);
   });
 
   it('scales the lockup from one size: the tile is `size` px tall', () => {

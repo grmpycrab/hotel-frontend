@@ -1,23 +1,16 @@
 <div class="login-page">
   <section class="brand-side">
-    <svg class="network top" viewBox="0 0 600 340" fill="none" aria-hidden="true">
-      <path stroke="currentColor" stroke-width="1" d="M250 0 330 60 M330 60 470 40 M470 40 560 90 M560 90 600 0 M560 90 600 170 M470 40 430 150 M430 150 560 90 M330 60 430 150 M330 60 200 110 M200 110 150 30 M150 30 250 0 M200 110 300 180 M300 180 430 150 M300 180 390 250 M390 250 430 150 M390 250 520 250 M520 250 600 170 M520 250 560 90 M520 250 560 330 M560 330 600 300 M600 170 600 300 M470 40 600 0" />
-      <g fill="currentColor"><circle cx="600" cy="0" r="2.5" /><circle cx="560" cy="90" r="6" /><circle cx="600" cy="170" r="4" /><circle cx="470" cy="40" r="3.5" /><circle cx="430" cy="150" r="4" /><circle cx="330" cy="60" r="3" /><circle cx="250" cy="0" r="2.5" /><circle cx="300" cy="180" r="2.5" /><circle cx="520" cy="250" r="7" /><circle cx="390" cy="250" r="2.5" /><circle cx="200" cy="110" r="2.5" /><circle cx="150" cy="30" r="2.5" /><circle cx="560" cy="330" r="3.5" /><circle cx="600" cy="300" r="2.5" /></g>
-    </svg>
-    <svg class="network bottom" viewBox="0 0 470 370" fill="none" aria-hidden="true">
-      <path stroke="currentColor" stroke-width="1" d="M0 60 80 130 M80 130 0 220 M0 220 90 300 M80 130 150 185 M150 185 200 250 M0 220 150 185 M90 300 200 250 M90 300 230 365 M230 365 200 250 M200 250 320 320 M200 250 290 265 M290 265 320 320 M320 320 450 355 M230 365 450 355 M0 220 0 360 M0 360 90 300 M150 185 290 265" />
-      <g fill="currentColor"><circle cx="0" cy="60" r="2.5" /><circle cx="80" cy="130" r="6" /><circle cx="0" cy="220" r="2.5" /><circle cx="90" cy="300" r="4" /><circle cx="200" cy="250" r="4" /><circle cx="150" cy="185" r="2.5" /><circle cx="320" cy="320" r="3.5" /><circle cx="450" cy="355" r="2.5" /><circle cx="0" cy="360" r="2.5" /><circle cx="230" cy="365" r="3" /><circle cx="290" cy="265" r="3" /></g>
-    </svg>
+    <div class="network-clip"><app-login-network class="network" /></div>
 
     <div class="brand-center">
       <app-brand-lockup class="title" [size]="null" [invertInDark]="true" />
       <p class="subtitle">{{ tagline }}</p>
     </div>
 
-    <div class="powered">
-      <img src="assets/softtech-logo.svg" alt="" width="40" height="40" (error)="$any($event.target).hidden = true" />
-      <p>Powered by:<br />{{ company }}</p>
-    </div>
+    <p class="powered">
+      <img src="assets/softtech-logo.svg" alt="" width="18" height="18" (error)="$any($event.target).hidden = true" />
+      Powered by {{ company }}
+    </p>
   </section>
 
   <section class="form-side">

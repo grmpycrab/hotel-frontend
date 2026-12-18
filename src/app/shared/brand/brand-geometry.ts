@@ -88,19 +88,31 @@ export const WORDMARK_INK = {
 /**
  * The lockup (tile beside the wordmark), in wordmark units. The tile is
  * 1.1x the wordmark's full height (i-dot top to baseline), centred on the
- * letters (not the dot), with a gap of 0.35x the tile height.
+ * letters (not the dot), with a gap of 0.35x the tile height. In the
+ * lockup the i's dot sits lower (and as wide as the stem), so the
+ * wordmark's top is level with the tile's top edge (`wordmarkGlyph`; the
+ * standalone wordmark keeps its dot).
  */
 export const LOCKUP = (() => {
   const ink = WORDMARK_INK;
   const tile = 1.1 * (ink.baseline - ink.dotTop);
   const tileX = ink.left - 0.35 * tile - tile;
   const tileY = (ink.lettersTop + ink.baseline) / 2 - tile / 2;
-  const top = Math.min(ink.dotTop, tileY);
+  // The dot's top moves down to the tile's top; to keep it clear of the i's
+  // stem it narrows to the stem's width (9 units), which leaves a 3-unit gap.
+  const dotTop = Math.max(ink.dotTop, tileY);
+  const dotR = Math.min(5.5, (ink.lettersTop - 3 - dotTop) / 2);
+  const wordmarkGlyph: BrandGlyph = {
+    ...WORDMARK,
+    shapes: WORDMARK.shapes.map((s) => (s.role === 'dot' && s.el === 'circle' ? { ...s, cy: dotTop + dotR, r: dotR } : s)),
+  };
+  const top = Math.min(dotTop, tileY);
   const bottom = Math.max(ink.baseline, tileY + tile);
   const [wx, wy, ww, wh] = WORDMARK.viewBox.split(' ').map(Number);
   return {
     viewBox: { x: tileX, y: top, width: ink.right - tileX, height: bottom - top },
     tile: { x: tileX, y: tileY, size: tile },
     wordmark: { x: wx, y: wy, width: ww, height: wh },
+    wordmarkGlyph,
   };
 })();

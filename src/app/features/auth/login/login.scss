@@ -10,8 +10,10 @@
   --lp-left: #e4e7ec;
   --lp-right: #f7f8fa;
   --lp-field: #ffffff;
-  --lp-line: #6f8fb8;
-  --lp-ink: #1e1b4b; // subtitle and "Powered by" (dark navy)
+  --lp-line: #64748b; // network lines (slate), drawn at low opacity
+  --lp-accent: var(--brand-indigo);
+  --lp-ink: #1e1b4b;
+  --lp-tagline: #4b5375;
   --lp-muted: #475569;
 }
 
@@ -19,8 +21,10 @@
   --lp-left: #0b1226;
   --lp-right: #111a33;
   --lp-field: #0c1429;
-  --lp-line: #5b7bb0;
+  --lp-line: #a5adcb; // light indigo-gray on navy, low opacity
+  --lp-accent: var(--brand-indigo-light);
   --lp-ink: #c7d2fe;
+  --lp-tagline: #a5adcb;
   --lp-muted: #a3b1c6;
 }
 
@@ -34,41 +38,39 @@
 /* ---------- Brand panel ---------- */
 
 .brand-side {
+  // the lockup's height (= its tile's); the tagline and the network follow it
+  --lockup-h: clamp(2.5rem, 1.28rem + 3.48vw, 4.75rem);
+
   position: relative;
   overflow: hidden;
+  container-type: size;
   display: grid;
   place-items: center;
   padding: var(--space-6);
   background: var(--lp-left);
 }
 
-// Kept to the corners and clear of the title and the "Powered by" block:
-// the bottom network sits above the footer, not behind it.
+// Holds the network; it fades out so nothing reaches within ~80 px of the
+// "Powered by" line (whose top is ~2.6rem above the panel's bottom).
+.network-clip {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 10rem), transparent calc(100% - 7.6rem));
+}
+
+// The hub behind the lockup (login-network.ts), centred on it. Its box
+// covers the panel, and never gets so small that the inner ring would cut
+// the lockup or the tagline (16.7 x the lockup's height).
 .network {
   position: absolute;
-  color: var(--lp-line);
-  opacity: 0.6;
+  top: 50%;
+  left: 50%;
+  width: max(100cqw, 131.3cqh, calc(var(--lockup-h) * 16.7));
+  aspect-ratio: 1300 / 990;
+  translate: -50% -50%;
   pointer-events: none;
-  animation: drift 40s ease-in-out infinite alternate;
-}
-
-.network.top {
-  top: 0;
-  right: 0;
-  width: min(46%, 560px);
-}
-
-.network.bottom {
-  left: 0;
-  bottom: 7.5rem;
-  width: min(34%, 420px);
-  animation-direction: alternate-reverse;
-}
-
-@keyframes drift {
-  to {
-    transform: translate(-10px, 8px);
-  }
 }
 
 .brand-center {
@@ -84,42 +86,42 @@
   }
 }
 
-// the Innora lockup (tile beside the wordmark), as wide as the old title
+// the Innora lockup (tile beside the wordmark): the panel's focal point,
+// centred in it (the tagline hangs below without moving it)
 .title {
   display: block;
   width: fit-content;
   margin: 0 auto;
-  height: clamp(2.75rem, 1.4rem + 3.8vw, 5.2rem);
+  height: var(--lockup-h);
 }
 
-.subtitle {
-  margin: var(--space-5) 0 0;
-  font-size: clamp(1rem, 0.6rem + 1vw, 1.5rem); // 16 → 24px
-  font-weight: var(--weight-medium);
-  letter-spacing: 0.25em;
+.brand-side .subtitle {
+  position: absolute;
+  top: calc(100% + 0.6 * var(--lockup-h));
+  left: 50%;
+  translate: -50% 0;
+  margin: 0;
+  font-size: calc(var(--lockup-h) * 0.222);
+  font-weight: var(--weight-regular);
+  letter-spacing: 0.24em;
   text-transform: uppercase;
-  color: var(--lp-ink);
+  white-space: nowrap;
+  color: var(--lp-tagline);
 }
 
 .powered {
   position: absolute;
-  left: 2.5rem;
-  bottom: 2rem;
+  inset: auto 0 var(--space-5);
   display: flex;
+  justify-content: center;
   align-items: center;
-  gap: var(--space-3);
-  color: var(--lp-ink);
+  gap: var(--space-2);
+  margin: 0;
+  font: var(--type-meta);
+  color: var(--lp-muted);
 
   img {
     flex: none;
-  }
-
-  p {
-    margin: 0;
-    font-size: var(--text-sm);
-    font-weight: var(--weight-strong);
-    line-height: 1.35;
-    text-transform: uppercase;
   }
 }
 
@@ -148,7 +150,7 @@
   text-align: center;
 
   .title {
-    height: 2.4rem;
+    height: 2.2rem; // the lockup's tile height (was 2.4rem with the dot above it)
   }
 }
 
