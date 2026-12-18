@@ -11,14 +11,14 @@ import { loginMemory } from '../../../core/utils/login-memory';
 import { AssetPipe } from '../../../shared/pipes/asset.pipe';
 import { BRAND } from '../../../core/config/brand';
 import { BrandMark } from '../../../shared/ui/brand-mark';
-import { LoginNetwork } from './login-network';
+import { LoginOrbits } from './login-orbits';
 import { BrandLockup } from '../../../shared/ui/brand-lockup';
 import { IconComponent } from '../../../shared/components/icon/icon.component';
 
 @Component({
   selector: 'app-login',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, FormsModule, RouterLink, IconComponent, BrandMark, BrandLockup, AssetPipe, LoginNetwork],
+  imports: [ReactiveFormsModule, FormsModule, RouterLink, IconComponent, BrandMark, BrandLockup, AssetPipe, LoginOrbits],
   templateUrl: './login.html',
   styleUrl: './login.scss',
 })
