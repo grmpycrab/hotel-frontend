@@ -1,5 +1,5 @@
 import { Location } from '@angular/common';
-import { Component, computed, HostListener, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, computed, HostListener, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { catchError, debounceTime, filter, map, of, switchMap } from 'rxjs';
@@ -8,7 +8,7 @@ import { navFor } from './core/nav';
 import { Role } from './core/models/api.models';
 import { AuthService } from './core/services/auth.service';
 import { BookingsService } from './core/services/bookings.service';
-import { BrandMark } from './shared/ui/brand-mark';
+import { BRAND } from './core/config/brand';
 import { IconComponent } from './shared/components/icon/icon.component';
 import { CommandPaletteService } from './shared/components/command-palette/command-palette';
 import { RoleSwitcher } from './shared/components/role-switcher/role-switcher';
@@ -29,14 +29,18 @@ const ROLE_LABELS: Record<Role, string> = {
   guest: 'Guest',
 };
 
+/** Remembers the collapsed sidebar per browser ('1' collapsed). */
+const SIDEBAR_KEY = 'hotel-sidebar-collapsed';
+
 /** Pages that render full-screen, without the sidebar shell. */
 const BARE_PAGES = ['/login', '/forgot-password', '/hotels', '/change-password', '/help', '/privacy', '/terms'];
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, IconComponent, RoleSwitcher, ToastHost, AssetPipe, Avatar, NotificationBell, BrandMark],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, IconComponent, RoleSwitcher, ToastHost, AssetPipe, Avatar, NotificationBell],
   templateUrl: './app.html',
   styleUrl: './app.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class App {
   private readonly auth = inject(AuthService);
@@ -47,6 +51,7 @@ export class App {
   private readonly bookings = inject(BookingsService);
   private readonly palette = inject(CommandPaletteService);
   private readonly publicSite = inject(PublicSiteService);
+  private readonly cdr = inject(ChangeDetectorRef);
   /** current hotel (name, logo) for the sidebar; null for super_admin */
   protected readonly hotel = this.tenant.hotel;
   protected readonly hotelPending = this.tenant.pending;
@@ -61,6 +66,8 @@ export class App {
     ),
     { initialValue: this.router.url },
   );
+
+  protected readonly productName = BRAND.product;
 
   protected readonly showShell = computed(() => {
     const path = this.url().split(/[?#]/)[0];
@@ -122,7 +129,10 @@ export class App {
   });
 
   /** Desktop: collapse to an icon rail. Mobile: slide-in drawer. */
-  protected readonly sidebarCollapsed = signal(false);
+  protected readonly sidebarCollapsed = signal(localStorage.getItem(SIDEBAR_KEY) === '1');
+  /** true while the collapse view transition runs (names the parts it animates) */
+  protected readonly morphing = signal(false);
+  private sidebarMotion: ViewTransition | null = null;
   protected readonly drawerOpen = signal(false);
   protected readonly menuOpen = signal(false);
 
@@ -130,8 +140,38 @@ export class App {
     if (window.matchMedia('(max-width: 900px)').matches) {
       this.drawerOpen.update((open) => !open);
     } else {
-      this.sidebarCollapsed.update((c) => !c);
+      this.setCollapsed(!this.sidebarCollapsed());
     }
+  }
+
+  /**
+   * Changes the layout once; where view transitions exist (and motion is
+   * welcome) the browser animates between the two states (styles.scss).
+   * A toggle during a running transition finishes that one first.
+   */
+  private setCollapsed(collapsed: boolean): void {
+    const apply = () => {
+      this.sidebarCollapsed.set(collapsed);
+      localStorage.setItem(SIDEBAR_KEY, collapsed ? '1' : '0');
+      this.cdr.detectChanges();
+    };
+    this.sidebarMotion?.skipTransition();
+    if (!('startViewTransition' in document) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      apply();
+      return;
+    }
+    const root = document.documentElement;
+    this.morphing.set(true);
+    this.cdr.detectChanges();
+    root.dataset['sidebarMotion'] = collapsed ? 'collapse' : 'expand';
+    const motion = document.startViewTransition(apply);
+    this.sidebarMotion = motion;
+    motion.finished.finally(() => {
+      if (this.sidebarMotion !== motion) return;
+      this.sidebarMotion = null;
+      delete root.dataset['sidebarMotion'];
+      this.morphing.set(false);
+    });
   }
 
   protected openSearch(): void {

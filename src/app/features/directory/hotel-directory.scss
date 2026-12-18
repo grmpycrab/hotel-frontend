@@ -1,4 +1,4 @@
-// The platform's front page: HotelDesk brand (ThemeService.setPlatformPage),
+// The platform's front page: Innora brand (ThemeService.setPlatformPage),
 // public type roles for headings, mobile first. Cards: photo on top on
 // phones, side by side from 640px.
 
@@ -66,11 +66,6 @@ main,
   color: var(--primary-text);
   font: var(--type-section);
   text-decoration: none;
-
-  // the HotelDesk mark, as in the sidebar and on the sign-in page
-  .mark {
-    font-size: var(--text-md);
-  }
 
   &:focus-visible {
     outline: none;

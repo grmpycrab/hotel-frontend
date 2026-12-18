@@ -9,7 +9,8 @@ import { AuthService } from '../../core/services/auth.service';
 import { DirectoryService, roundCoordinate } from '../../core/services/directory.service';
 import { PublicSiteService } from '../../core/services/public-site.service';
 import { IconComponent } from '../../shared/components/icon/icon.component';
-import { BrandMark } from '../../shared/ui/brand-mark';
+import { BRAND } from '../../core/config/brand';
+import { BrandLockup } from '../../shared/ui/brand-lockup';
 import { AssetPipe } from '../../shared/pipes/asset.pipe';
 import { MoneyPipe } from '../../shared/pipes/money.pipe';
 import { ThemeService } from '../../shared/theme/theme.service';
@@ -42,7 +43,7 @@ const LOCATE_MESSAGES: Record<LocateProblem, string> = {
 /**
  * platform.com front page: search and compare hotels, then go to the
  * chosen hotel's own public page, where rooms, rates and bookings live.
- * HotelDesk's brand (not a hotel's accent) while open.
+ * Innora's brand (not a hotel's accent) while open.
  *
  * The search (q, sort, amenities) is kept in the URL, so coming back from a
  * hotel page restores it. The visitor's position is not: it is asked for
@@ -51,12 +52,13 @@ const LOCATE_MESSAGES: Record<LocateProblem, string> = {
  */
 @Component({
   selector: 'app-hotel-directory',
-  imports: [FormsModule, RouterLink, AssetPipe, MoneyPipe, IconComponent, Button, EmptyState, ErrorState, FilterChips, StarDisplay, BrandMark],
+  imports: [FormsModule, RouterLink, AssetPipe, MoneyPipe, IconComponent, Button, EmptyState, ErrorState, FilterChips, StarDisplay, BrandLockup],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './hotel-directory.html',
   styleUrl: './hotel-directory.scss',
 })
 export class HotelDirectory {
+  protected readonly brand = BRAND;
   private readonly directory = inject(DirectoryService);
   private readonly site = inject(PublicSiteService);
   private readonly auth = inject(AuthService);

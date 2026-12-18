@@ -29,8 +29,25 @@
   --text-secondary: #475569;
   --text-muted: #5b6b80;
 
-  /* ---------- Colour: brand ---------- */
-  --primary: #4f46e5;
+  /* ---------- Colour: Innora (the product; never a hotel's) ----------
+     Platform screens (directory, super admin, sign-in) use these; hotel
+     screens keep the hotel's theme colour in --primary. */
+  --brand-navy: #0f172a;
+  --brand-indigo: #4f46e5;
+  --brand-indigo-light: #818cf8;
+  /* BrandMark / Wordmark colours: navy strokes and indigo dot on light */
+  --brand-ink: var(--brand-navy);
+  --brand-dot: var(--brand-indigo);
+  /* the tile mark, both modes: navy tile, white symbol, light indigo dot.
+     The ring is a faint edge where the tile sits on a navy surface (dark
+     mode; the sidebar's static drawing has it built in). */
+  --brand-tile: var(--brand-navy);
+  --brand-tile-ink: #ffffff;
+  --brand-tile-dot: var(--brand-indigo-light);
+  --brand-tile-ring: transparent;
+
+  /* ---------- Colour: brand (the accent; a hotel's theme colour overrides it) ---------- */
+  --primary: var(--brand-indigo);
   --primary-hover: #4338ca;
   --primary-soft: #eef2ff;
   /* primary used as text on surfaces (links, active labels) */
@@ -194,6 +211,8 @@
   --dur-fast: 120ms;
   --dur-base: 200ms;
   --dur-slow: 300ms;
+  /* the sidebar's collapse / expand view transition, start to end */
+  --dur-morph: 280ms;
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
   /* entrance stagger between cards, capped so the last one starts by 250ms */
@@ -323,15 +342,29 @@
   --shadow-raised: 0 10px 28px rgba(0, 0, 0, 0.45);
 
   color-scheme: dark;
+
+  /* BrandMark / Wordmark on dark: white strokes, light indigo dot */
+  --brand-ink: #ffffff;
+  --brand-dot: var(--brand-indigo-light);
+  --brand-tile-ring: rgb(255 255 255 / 0.16);
+
+  /* BrandMark / BrandLockup with invertInDark (sign-in page only): the tile
+     inverts on dark: white tile, navy symbol, indigo dot, no ring */
+  [data-brand-invert] {
+    --brand-tile: #ffffff;
+    --brand-tile-ink: var(--brand-navy);
+    --brand-tile-dot: var(--brand-indigo);
+    --brand-tile-ring: transparent;
+  }
 }
 
 /* Platform screens (directory, super admin, sign-in; set by ThemeService)
-   keep HotelDesk's indigo in dark mode instead of the default coral: a
+   keep Innora's indigo in dark mode instead of the default coral: a
    lighter indigo fill with dark text. Checked against every dark surface:
    button text 5.98:1 (7.18:1 on hover), --primary-text >= 7.59:1 on
    surface, bg, sidebar, surface-muted and --primary-soft, fill >= 5:1. */
 [data-theme='dark'][data-brand='platform'] {
-  --primary: #818cf8;
+  --primary: var(--brand-indigo-light);
   --primary-hover: #949df9;
   --primary-soft: #1e2147;
   --primary-text: #a5b4fc;

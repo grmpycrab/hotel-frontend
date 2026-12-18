@@ -12,7 +12,7 @@ const STORAGE_KEY = 'hotel-theme-mode';
  * accent colour, overrides the --primary tokens.
  *
  * Platform screens (directory, super admin, sign-in: no hotel in view)
- * wear HotelDesk's indigo in both modes. Hotel screens (staff of a hotel,
+ * wear Innora's indigo in both modes. Hotel screens (staff of a hotel,
  * a hotel's public page) wear the hotel's accent, or the default tokens
  * when it has none.
  */
@@ -30,10 +30,10 @@ export class ThemeService {
    */
   private readonly hotelPage = signal<{ accent: string | null } | null>(null);
 
-  /** A platform page (the directory) is open: HotelDesk's own colours, no hotel's. */
+  /** A platform page (the directory) is open: Innora's own colours, no hotel's. */
   private readonly platformPage = signal(false);
 
-  /** No hotel in view: HotelDesk's brand. */
+  /** No hotel in view: Innora's brand. */
   readonly isPlatform = computed(
     () => this.platformPage() || (this.hotelPage() === null && this.tenant.hotel() === null && !this.tenant.pending()),
   );
@@ -56,7 +56,7 @@ export class ThemeService {
     this.hotelPage.set(null);
   }
 
-  /** While on, HotelDesk's brand tokens apply whatever hotel the user belongs to. */
+  /** While on, Innora's brand tokens apply whatever hotel the user belongs to. */
   setPlatformPage(on: boolean): void {
     this.platformPage.set(on);
   }

@@ -21,6 +21,7 @@ import { friendlyError } from '../../shared/ui/error-state';
 import { HasUnsavedChanges } from '../../shared/ui/unsaved-changes';
 import { PAYMENT_LABEL } from '../public/cart';
 import { AssetPipe } from '../../shared/pipes/asset.pipe';
+import { BRAND } from '../../core/config/brand';
 
 /** Editable copy of the text settings (one Save for all of them). */
 interface ProfileForm {
@@ -107,6 +108,7 @@ const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
   styleUrl: './public-page-settings.scss',
 })
 export class PublicPageSettingsPage implements HasUnsavedChanges {
+  protected readonly brand = BRAND;
   private readonly api = inject(PublicPageSettingsService);
   private readonly tenant = inject(TenantService);
   private readonly site = inject(PublicSiteService);

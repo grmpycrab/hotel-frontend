@@ -9,6 +9,7 @@ import { Button } from '../../shared/ui';
 import { hotelTime, longDate, PAYMENT_HELP, PAYMENT_LABEL } from './cart';
 import { PublicHotelStore } from './public-hotel.store';
 import { noIndexWhileShown } from './public-layout';
+import { BRAND } from '../../core/config/brand';
 
 const STORE_KEY = 'hotel-public-bookings';
 
@@ -40,7 +41,7 @@ export function stayIcs(b: PublicBooking, hotelName: string, address: string): s
   return [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//HotelDesk//Public booking//EN',
+    `PRODID:-//${BRAND.product}//Public booking//EN`,
     'CALSCALE:GREGORIAN',
     'BEGIN:VEVENT',
     `UID:${b.reference}@hoteldesk`,

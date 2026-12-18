@@ -5,9 +5,10 @@ import { AuthService } from '../../core/services/auth.service';
 import { GuestAccount, GuestAccountService } from '../../core/services/guest-account.service';
 import { apiErrorMessage, apiFieldErrors } from '../../core/utils/api-error';
 import { Button, Control, Dialogs, ErrorState, Field, PageHeader, Skeleton, ToastService } from '../../shared/ui';
+import { BRAND } from '../../core/config/brand';
 
 /**
- * Guest: their HotelDesk account. Its name and phone prefill new hotel
+ * Guest: their Innora account. Its name and phone prefill new hotel
  * profiles; each hotel keeps its own copy, updated only when the guest asks
  * ("Also update your details at {hotel}?"). Changing the email or deleting
  * the account needs the current password.
@@ -77,7 +78,7 @@ import { Button, Control, Dialogs, ErrorState, Field, PageHeader, Skeleton, Toas
 
       <section class="panel danger" aria-labelledby="delete-title">
         <h2 id="delete-title">Delete account</h2>
-        <p class="muted">Deletes your HotelDesk login. Hotels keep their own records of your stays.</p>
+        <p class="muted">Deletes your {{ brand.product }} login. Hotels keep their own records of your stays.</p>
         <form #x="ngForm" novalidate (ngSubmit)="remove(x)">
           <app-field label="Current password" [error]="errors()['delete_password']">
             <input appControl name="delete_password" type="password" autocomplete="current-password" required [(ngModel)]="deletePassword" />
@@ -99,6 +100,7 @@ import { Button, Control, Dialogs, ErrorState, Field, PageHeader, Skeleton, Toas
   `,
 })
 export class GuestAccountPage {
+  protected readonly brand = BRAND;
   private readonly api = inject(GuestAccountService);
   private readonly auth = inject(AuthService);
   private readonly toast = inject(ToastService);

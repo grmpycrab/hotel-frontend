@@ -6,10 +6,11 @@ import { AuthUser } from '../../core/models/api.models';
 import { AuthService } from '../../core/services/auth.service';
 import { apiErrorMessage, apiFieldErrors, GuestStep, guestStep } from '../../core/utils/api-error';
 import { Button, Control, Field } from '../../shared/ui';
+import { BRAND } from '../../core/config/brand';
 
 /**
  * Guest sign-in / sign-up on one hotel's public page, with the guest's
- * HotelDesk account (one login for every hotel). Emits the signed-in user;
+ * Innora account (one login for every hotel). Emits the signed-in user;
  * the caller decides what's next.
  *
  * Steps the API can ask for:
@@ -28,7 +29,7 @@ import { Button, Control, Field } from '../../shared/ui';
       @case ('consent_required') {
         <section class="step" aria-labelledby="consent-title">
           <h3 id="consent-title">{{ step()!.message }}</h3>
-          <p class="muted">You're signed in to your HotelDesk account. {{ hotelName() }} will get a copy of:</p>
+          <p class="muted">You're signed in to your {{ brand.product }} account. {{ hotelName() }} will get a copy of:</p>
           <dl class="details">
             <dt>Name</dt><dd>{{ step()!.data.details?.name }}</dd>
             <dt>Email</dt><dd>{{ step()!.data.details?.email }}</dd>
@@ -73,9 +74,9 @@ import { Button, Control, Field } from '../../shared/ui';
     <form id="auth-form" #f="ngForm" novalidate role="tabpanel" [attr.aria-labelledby]="mode() === 'in' ? 'tab-in' : 'tab-up'" (ngSubmit)="submit(f)">
       <p class="muted intro">
         @if (mode() === 'in') {
-          Sign in with your HotelDesk guest account.
+          Sign in with your {{ brand.product }} guest account.
         } @else {
-          New here? Create a HotelDesk guest account. Your name, email and phone are shared with {{ hotelName() }}.
+          New here? Create an {{ brand.product }} guest account. Your name, email and phone are shared with {{ hotelName() }}.
         }
       </p>
 
@@ -156,6 +157,7 @@ import { Button, Control, Field } from '../../shared/ui';
   `,
 })
 export class GuestAuth implements OnInit {
+  protected readonly brand = BRAND;
   private readonly auth = inject(AuthService);
 
   readonly slug = input.required<string>();

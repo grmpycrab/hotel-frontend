@@ -84,7 +84,7 @@
         </ul>
       </div>
     </div>
-    <p class="powered">© {{ year }} {{ h.name }} · Powered by HotelDesk</p>
+    <p class="powered">© {{ year }} {{ h.name }} · <app-brand-mark variant="mono" [size]="16" />{{ brand.product }} by {{ brand.company }}</p>
   </footer>
 } @else {
   <div class="loading" aria-busy="true" aria-label="Loading hotel">

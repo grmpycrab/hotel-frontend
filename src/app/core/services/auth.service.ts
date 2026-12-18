@@ -54,7 +54,7 @@ export class AuthService {
   }
 
   /**
-   * Guest sign-in on a hotel's public page with the guest's HotelDesk account.
+   * Guest sign-in on a hotel's public page with the guest's Innora account.
    * May fail with 409 and a step (see guestStep()): consent_required (first
    * visit to this hotel) or password_reset_required.
    */
@@ -65,7 +65,7 @@ export class AuthService {
   }
 
   /**
-   * Guest sign-up on a hotel's public page: creates the HotelDesk account and
+   * Guest sign-up on a hotel's public page: creates the Innora account and
    * the profile at this hotel, and signs in. 409 when the email has an account.
    */
   register(slug: string, account: { name: string; email: string; password: string; phone?: string | null }): Observable<AuthUser> {

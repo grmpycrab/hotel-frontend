@@ -1,9 +1,12 @@
 @if (showShell()) {
-  <div class="shell" [class.collapsed]="sidebarCollapsed()" [class.drawer-open]="drawerOpen()">
+  <div class="shell" [class.collapsed]="sidebarCollapsed()" [class.morphing]="morphing()" [class.drawer-open]="drawerOpen()">
     <aside class="sidebar" aria-label="Sidebar">
-      <a class="brand" routerLink="/" (click)="drawerOpen.set(false)">
-        <app-brand-mark class="brand-mark" />
-        <span class="brand-text">Hotel<b>Desk</b></span>
+      <a class="brand" routerLink="/" [attr.aria-label]="productName" (click)="drawerOpen.set(false)">
+        <!-- static files (generated from brand-geometry.ts): the sidebar is navy in both
+             modes, and the inline drawing would cost the initial bundle ~4 kB. The
+             tile stays on the icon rail; the wordmark shows when expanded. -->
+        <img class="brand-tile" src="assets/brand/innora-mark-on-navy.svg" alt="" width="36" height="36" />
+        <img class="brand-wordmark" src="assets/brand/innora-wordmark-on-navy.svg" alt="" width="145" height="38" />
       </a>
 
       @if (hotel(); as h) {
