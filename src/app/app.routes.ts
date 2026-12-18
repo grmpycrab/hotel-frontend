@@ -1,11 +1,19 @@
 import { inject } from '@angular/core';
-import { Routes, UrlSegment } from '@angular/router';
+import { Routes, UrlMatcher, UrlSegment } from '@angular/router';
 
 import { authGuard, guestOnlyGuard } from './core/guards/auth.guard';
 import { guestToAccountGuard } from './core/guards/guest-redirect.guard';
 import { AuthService } from './core/services/auth.service';
 import { PublicSiteService } from './core/services/public-site.service';
 import { confirmDiscardChanges } from './shared/ui/unsaved-changes';
+
+/** Matches /{page} and /h/{slug}/{page} (slug as a route param). */
+const onSiteOrPlatform = (page: string): UrlMatcher => (s) =>
+  s.length === 1 && s[0].path === page
+    ? { consumed: s }
+    : s.length === 3 && s[0].path === 'h' && s[2].path === page
+      ? { consumed: s, posParams: { slug: s[1] } }
+      : null;
 
 export const routes: Routes = [
   {
@@ -15,6 +23,22 @@ export const routes: Routes = [
     canMatch: [(_: unknown, segments: UrlSegment[]) => inject(PublicSiteService).hostSlug !== null
       && inject(PublicSiteService).isPublicPath('/' + segments.map((s) => s.path).join('/'))],
     loadChildren: () => import('./features/public/public.routes').then((m) => m.PUBLIC_ROUTES),
+  },
+  {
+    // Sign-in at /login; a hotel's own sign-in page in development at
+    // /h/{slug}/login (production: /login on the hotel's subdomain), where
+    // only that hotel's staff may sign in. Same for forgot-password.
+    matcher: onSiteOrPlatform('login'),
+    title: 'Sign in',
+    canActivate: [guestOnlyGuard],
+    loadComponent: () => import('./features/auth/login/login').then((m) => m.Login),
+  },
+  {
+    matcher: onSiteOrPlatform('forgot-password'),
+    title: 'Forgot password',
+    canActivate: [guestOnlyGuard],
+    loadComponent: () =>
+      import('./features/auth/forgot-password/forgot-password').then((m) => m.ForgotPassword),
   },
   {
     // A hotel's public site in development: /h/{slug}
@@ -29,19 +53,6 @@ export const routes: Routes = [
       const auth = inject(AuthService);
       return auth.hasRole('super_admin') ? 'admin/hotels' : auth.hasRole('guest') ? 'account' : 'dashboard';
     },
-  },
-  {
-    path: 'login',
-    title: 'Sign in',
-    canActivate: [guestOnlyGuard],
-    loadComponent: () => import('./features/auth/login/login').then((m) => m.Login),
-  },
-  {
-    path: 'forgot-password',
-    title: 'Forgot password',
-    canActivate: [guestOnlyGuard],
-    loadComponent: () =>
-      import('./features/auth/forgot-password/forgot-password').then((m) => m.ForgotPassword),
   },
   // Placeholders until the content is provided (linked from the sign-in page).
   ...[

@@ -26,10 +26,13 @@ export const jwtInterceptor: HttpInterceptorFn = (req, next) => {
     req.url === `${apiUrl}/auth/login` || (/\/public\/hotels\/[^/]+\/auth\//.test(req.url) && !req.url.endsWith('/auth/handoff'));
   const token = auth.token();
 
-  const authReq =
-    isApiRequest && !isLoginRequest && token
-      ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } })
-      : req;
+  // On a hotel's address every request names that hotel (X-Innora-Site);
+  // the API refuses a token of another hotel there (403 wrong_hotel).
+  const site = auth.site();
+  const headers: Record<string, string> = {};
+  if (isApiRequest && !isLoginRequest && token) headers['Authorization'] = `Bearer ${token}`;
+  if (isApiRequest && site) headers['X-Innora-Site'] = site;
+  const authReq = Object.keys(headers).length ? req.clone({ setHeaders: headers }) : req;
 
   return next(authReq).pipe(
     catchError((error: unknown) => {

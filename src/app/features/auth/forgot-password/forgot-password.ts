@@ -1,8 +1,9 @@
 import { Component, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 
 import { AuthService } from '../../../core/services/auth.service';
+import { PublicSiteService } from '../../../core/services/public-site.service';
 import { apiErrorMessage } from '../../../core/utils/api-error';
 import { IconComponent } from '../../../shared/components/icon/icon.component';
 
@@ -19,6 +20,13 @@ import { IconComponent } from '../../../shared/components/icon/icon.component';
 })
 export class ForgotPassword {
   private readonly auth = inject(AuthService);
+  private readonly publicSite = inject(PublicSiteService);
+  /** On a hotel's page (subdomain or /h/{slug}/forgot-password) only its accounts are flagged. */
+  private readonly siteSlug =
+    this.publicSite.hostSlug ?? inject(ActivatedRoute).snapshot.paramMap.get('slug')?.toLowerCase() ?? null;
+  protected readonly loginLink = this.siteSlug !== null && this.publicSite.hostSlug === null
+    ? `/h/${encodeURIComponent(this.siteSlug)}/login`
+    : '/login';
 
   protected readonly form = inject(NonNullableFormBuilder).group({
     login: ['', Validators.required],
@@ -37,7 +45,7 @@ export class ForgotPassword {
     this.submitting.set(true);
     this.error.set(null);
 
-    this.auth.forgotPassword(this.form.getRawValue().login.trim()).subscribe({
+    this.auth.forgotPassword(this.form.getRawValue().login.trim(), this.siteSlug).subscribe({
       next: (message) => {
         this.submitting.set(false);
         this.sent.set(message);

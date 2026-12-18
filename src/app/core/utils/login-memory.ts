@@ -1,22 +1,21 @@
 /**
- * What the sign-in page remembers on this browser (localStorage):
+ * What the sign-in page remembers on this browser (localStorage): the login
+ * ID, only when the user ticks "Remember username" (off by default: front
+ * desk computers are often shared). Never the password.
  *
- * - The login ID, only when the user ticks "Remember username" (off by
- *   default: front desk computers are often shared). Never the password.
- * - The public logo URL of the last hotel whose staff signed in here, so
- *   the sign-in page can show it. Nothing else about the hotel.
- *
- * Storage can be unavailable (private mode, blocked cookies): every call
- * fails quietly and the page falls back to its defaults.
+ * Kept per sign-in page ("scope": the hotel's slug on a hotel's page,
+ * 'platform' on the platform page), so one hotel's page never fills in
+ * another hotel's login ID.
  */
 const USERNAME_KEY = 'hotel-login-username';
-const LOGO_KEY = 'hotel-login-logo';
+
+const keyFor = (scope: string): string => `${USERNAME_KEY}:${scope}`;
 
 function read(key: string): string | null {
   try {
     return localStorage.getItem(key);
   } catch {
-    return null;
+    return null; // storage blocked (privacy mode): nothing remembered
   }
 }
 
@@ -25,20 +24,26 @@ function write(key: string, value: string | null): void {
     if (value) localStorage.setItem(key, value);
     else localStorage.removeItem(key);
   } catch {
-    // storage unavailable: nothing is remembered
+    // storage blocked: nothing remembered
   }
 }
 
 export const loginMemory = {
-  username: (): string | null => read(USERNAME_KEY),
+  username: (scope: string): string | null => read(keyFor(scope)),
   /** null forgets it (the box was left unticked) */
-  setUsername: (login: string | null): void => write(USERNAME_KEY, login),
-
-  /** Only a same-site path (no scheme, not //host) or an http(s) URL is used as an image source. */
-  hotelLogo: (): string | null => {
-    const url = read(LOGO_KEY);
-    return url && /^(https?:\/\/|(?![a-z][a-z0-9+.-]*:|\/\/))/i.test(url) ? url : null;
-  },
-  /** null forgets it (that hotel has no logo) */
-  setHotelLogo: (url: string | null): void => write(LOGO_KEY, url),
+  setUsername: (scope: string, login: string | null): void => write(keyFor(scope), login),
 };
+
+/**
+ * Drops what older builds stored: the last hotel's logo and an unscoped
+ * login ID. Called at start-up (App); kept apart from loginMemory so the
+ * start-up bundle doesn't carry the rest.
+ */
+export function forgetLegacyLoginMemory(): void {
+  try {
+    localStorage.removeItem('hotel-login-logo');
+    localStorage.removeItem(USERNAME_KEY);
+  } catch {
+    // storage blocked: nothing stored
+  }
+}

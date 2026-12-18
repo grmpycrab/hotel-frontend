@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 
+import { AuthService } from '../services/auth.service';
 import { errorInterceptor, QUIET_ERRORS } from './error.interceptor';
 
 describe('errorInterceptor', () => {
@@ -33,6 +34,18 @@ describe('errorInterceptor', () => {
   it('shows the 403 page when the API forbids a request', () => {
     fail('/api/rooms', 403);
     expect(navigate).toHaveBeenCalledWith(['/forbidden'], { skipLocationChange: true });
+  });
+
+  it("signs out with a message when the token belongs to another hotel than this address's", () => {
+    const auth = TestBed.inject(AuthService);
+    vi.spyOn(auth, 'isAuthenticated').mockReturnValue(true);
+    const logout = vi.spyOn(auth, 'logout').mockImplementation(() => undefined);
+    http.get('/api/hotel', { context: new HttpContext().set(QUIET_ERRORS, true) }).subscribe({ error: () => undefined });
+    httpMock
+      .expectOne('/api/hotel')
+      .flush({ message: 'This account belongs to another hotel.', errors: { code: 'wrong_hotel' } }, { status: 403, statusText: 'x' });
+    expect(logout).toHaveBeenCalledWith({ redirect: true, reason: 'This account belongs to another hotel.' });
+    expect(navigate).not.toHaveBeenCalledWith(['/forbidden'], expect.anything());
   });
 
   it('leaves the read-only role-preview 403 to the screen', () => {
