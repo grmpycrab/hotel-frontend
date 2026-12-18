@@ -1,5 +1,5 @@
 import { Location } from '@angular/common';
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, computed, HostListener, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, computed, HostListener, inject, Injector, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { catchError, debounceTime, filter, map, of, switchMap } from 'rxjs';
@@ -9,9 +9,8 @@ import { Role } from './core/models/api.models';
 import { AuthService } from './core/services/auth.service';
 import { BookingsService } from './core/services/bookings.service';
 import { BRAND } from './core/config/brand';
-import { loginMemory } from './core/utils/login-memory';
+import { forgetLegacyLoginMemory } from './core/utils/login-memory';
 import { IconComponent } from './shared/components/icon/icon.component';
-import { CommandPaletteService } from './shared/components/command-palette/command-palette';
 import { RoleSwitcher } from './shared/components/role-switcher/role-switcher';
 import { ThemeService } from './shared/theme/theme.service';
 import { TenantService } from './core/services/tenant.service';
@@ -50,7 +49,7 @@ export class App {
   private readonly theme = inject(ThemeService);
   private readonly tenant = inject(TenantService);
   private readonly bookings = inject(BookingsService);
-  private readonly palette = inject(CommandPaletteService);
+  private readonly injector = inject(Injector);
   private readonly publicSite = inject(PublicSiteService);
   private readonly cdr = inject(ChangeDetectorRef);
   /** current hotel (name, logo) for the sidebar; null for super_admin */
@@ -93,7 +92,7 @@ export class App {
   protected readonly pendingCount = signal(0);
 
   constructor() {
-    loginMemory.forgetLegacy(); // the last hotel's logo, an unscoped login ID
+    forgetLegacyLoginMemory();
     inject(FabCover).coverWhile(this.drawerOpen);
     this.router.events
       .pipe(
@@ -177,7 +176,14 @@ export class App {
   }
 
   protected openSearch(): void {
-    this.palette.open();
+    this.openPalette();
+  }
+
+  /** The search palette loads on first use (it isn't needed to start the app). */
+  private openPalette(): void {
+    void import('./shared/components/command-palette/command-palette').then((m) =>
+      this.injector.get(m.CommandPaletteService).open(),
+    );
   }
 
   /** Ctrl+K / Cmd+K opens the search palette anywhere in the app shell. */
@@ -185,7 +191,7 @@ export class App {
   protected onKeydown(event: KeyboardEvent): void {
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k' && this.showShell()) {
       event.preventDefault();
-      this.palette.open();
+      this.openPalette();
     }
   }
 
