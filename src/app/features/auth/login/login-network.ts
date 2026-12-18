@@ -30,15 +30,18 @@ export type NodeRef = readonly [ring: number, angle: number];
 export const NODES: readonly NodeRef[] = [
   [0, 105], [0, 125], [0, 235], [0, 285], [0, 315],
   [1, 120], [1, 150], [1, 215], [1, 300], [1, 340],
-  [2, 152], [2, 175], [2, 285], [2, 312], [2, 345],
+  [2, 152], [2, 175], [2, 228], [2, 285], [2, 312], [2, 345],
 ];
 
-/** Links: mostly outward; two short chords on the inner ring. */
+/**
+ * Links: mostly outward; two short chords on the inner ring. No thin
+ * triangles (every angle >= 20 degrees; see the spec).
+ */
 export const LINKS: readonly (readonly [NodeRef, NodeRef])[] = [
   [[0, 285], [0, 315]], [[0, 105], [0, 125]],
   [[0, 285], [1, 300]], [[0, 315], [1, 300]], [[0, 315], [1, 340]],
   [[0, 105], [1, 120]], [[0, 125], [1, 120]], [[0, 125], [1, 150]], [[0, 235], [1, 215]],
-  [[0, 315], [2, 345]], [[0, 125], [2, 152]],
+  [[1, 215], [2, 228]],
   [[1, 300], [2, 285]], [[1, 300], [2, 312]], [[1, 340], [2, 312]], [[1, 340], [2, 345]],
   [[1, 120], [2, 152]], [[1, 150], [2, 152]], [[1, 150], [2, 175]],
 ];
@@ -70,11 +73,14 @@ const path = (links: readonly (readonly [NodeRef, NodeRef])[]) =>
     })
     .join(' ');
 
-/** Per ring: its orbit, its nodes, and the links starting on it (inner end). */
+/** A link's fade tier: 2 if it reaches the outer ring, else its inner end's ring. */
+const tier = ([a, b]: readonly [NodeRef, NodeRef]) => (Math.max(a[0], b[0]) === 2 ? 2 : Math.min(a[0], b[0]));
+
+/** Per ring: its orbit, its nodes, and the links of its fade tier. */
 const RINGS = RADII.map((r, i) => ({
   r,
   nodes: NODES.filter(([ring]) => ring === i).map((n) => ({ ...nodePoint(n), r: NODE_R[i] })),
-  links: path(LINKS.filter(([a, b]) => Math.min(a[0], b[0]) === i)),
+  links: path(LINKS.filter((link) => tier(link) === i)),
 }));
 
 @Component({
@@ -99,7 +105,7 @@ const RINGS = RADII.map((r, i) => ({
         <circle class="accent" [attr.cx]="a.x" [attr.cy]="a.y" r="5" />
       }
       @for (t of travel; track $index) {
-        <circle class="traveller" [attr.cx]="t.x" [attr.cy]="t.y" r="2.6"
+        <circle class="traveller" [attr.cx]="t.x" [attr.cy]="t.y" r="1.6"
           [style.--dx.px]="t.dx" [style.--dy.px]="t.dy" [style.animation-delay.s]="t.delay" />
       }
     </svg>
@@ -135,9 +141,11 @@ const RINGS = RADII.map((r, i) => ({
       fill: currentColor;
     }
 
-    /* fade outward: links by their inner end, nodes and rings by ring */
+    /* fade outward: links reaching the outer ring are faintest, the rest
+       by their inner end; nodes and rings by ring */
     .ring-0 .links { opacity: 0.45; }
     .ring-1 .links { opacity: 0.28; }
+    .ring-2 .links { opacity: 0.14; }
     .ring-0 .node { opacity: 0.6; }
     .ring-1 .node { opacity: 0.36; }
     .ring-2 .node { opacity: 0.16; }
@@ -178,8 +186,8 @@ const RINGS = RADII.map((r, i) => ({
 
     @keyframes travel {
       0% { opacity: 0; transform: translate(0, 0); }
-      12% { opacity: 0.9; }
-      70% { opacity: 0.9; transform: translate(var(--dx), var(--dy)); }
+      12% { opacity: 0.5; }
+      70% { opacity: 0.5; transform: translate(var(--dx), var(--dy)); }
       80%, 100% { opacity: 0; transform: translate(var(--dx), var(--dy)); }
     }
 
