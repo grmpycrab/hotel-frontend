@@ -5,7 +5,7 @@ import { BrandGlyph } from './brand-geometry';
 /**
  * Draws a brand glyph (brand-geometry.ts) inside the host <svg>, with the
  * given ink and dot colours (any CSS colour, e.g. var(--brand-ink)) and an
- * optional tile behind it. Used by BrandMark, Wordmark and BrandLockup only.
+ * optional tile (with an optional edge ring) behind it. Used by BrandMark, Wordmark and BrandLockup only.
  */
 @Component({
   selector: 'svg[appBrandGlyph]',
@@ -17,7 +17,9 @@ import { BrandGlyph } from './brand-geometry';
   },
   template: `
     @if (tile(); as fill) {
-      <svg:rect width="100%" height="100%" [attr.rx]="glyph().tileRadius" [style.fill]="fill" />
+      <!-- the ring: a 2px stroke on the edge, half clipped by the svg: 1px inside -->
+      <svg:rect width="100%" height="100%" [attr.rx]="glyph().tileRadius" [style.fill]="fill"
+        [style.stroke]="ring()" stroke-width="2" vector-effect="non-scaling-stroke" />
     }
     @for (s of glyph().shapes; track $index) {
       @switch (s.el) {
@@ -45,6 +47,8 @@ export class BrandGlyphSvg {
   readonly dot = input.required<string>();
   /** fill of a rounded tile behind the glyph; null: none */
   readonly tile = input<string | null>(null);
+  /** colour of a 1px edge ring on the tile; null: none */
+  readonly ring = input<string | null>(null);
 
   protected paint(role: 'ink' | 'dot'): string {
     return role === 'ink' ? this.ink() : this.dot();

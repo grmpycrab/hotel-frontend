@@ -16,6 +16,7 @@ import { Wordmark } from './wordmark';
     <app-brand-mark id="mono" variant="mono" [size]="40" />
     <app-wordmark id="word" />
     <app-brand-lockup id="lockup" [size]="40" />
+    <app-brand-lockup id="inverted" [size]="40" [invertInDark]="true" />
   `,
 })
 class Host {}
@@ -43,6 +44,16 @@ describe('BrandMark and Wordmark', () => {
     const el = render();
     expect(svg(el, 'big').querySelector('rect[width="100%"]')).not.toBeNull();
     expect(svg(el, 'symbol').querySelector('rect[width="100%"]')).toBeNull();
+  });
+
+  it('inverts the tile on dark only when asked (the sign-in page)', () => {
+    const el = render();
+    expect(el.querySelector('#big')!.hasAttribute('data-brand-invert')).toBe(false);
+    expect(el.querySelector('#lockup')!.hasAttribute('data-brand-invert')).toBe(false);
+    expect(el.querySelector('#inverted')!.hasAttribute('data-brand-invert')).toBe(true);
+    // the faint ring comes from a token: transparent except on dark
+    const tile = svg(el, 'big').querySelector<SVGRectElement>('rect[width="100%"]')!;
+    expect(tile.style.stroke).toBe('var(--brand-tile-ring)');
   });
 
   it('paints the mono variant in the text colour', () => {

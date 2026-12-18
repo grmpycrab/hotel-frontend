@@ -654,3 +654,98 @@ legend {
     }
   }
 }
+
+/* ---------- Sidebar collapse / expand (App.toggleSidebar) ----------
+   One layout change, animated by a view transition between the two
+   snapshots (no per-frame width animation). The app-* names exist only
+   while it runs (app.scss .morphing); html[data-sidebar-motion] says which
+   way it goes. Reduced motion and browsers without view
+   transitions skip it: the change is instant. */
+
+/* clicks reach the live page underneath, so a second toggle can start
+   while the first runs (it skips the first) */
+::view-transition {
+  pointer-events: none;
+}
+
+:root[data-sidebar-motion]::view-transition-group(*) {
+  animation-duration: var(--dur-morph);
+  animation-timing-function: var(--ease-in-out);
+}
+
+/* the sidebar and the main area morph between widths and positions; their
+   snapshots keep their size (clipped, never squashed), so labels and text
+   neither stretch nor wrap mid-animation */
+::view-transition-image-pair(app-sidebar),
+::view-transition-image-pair(app-main) {
+  overflow: clip;
+}
+
+/* the sidebar's colour behind its snapshots: only the labels fade, never
+   the panel */
+::view-transition-group(app-sidebar) {
+  background: var(--sidebar);
+}
+
+::view-transition-old(app-sidebar),
+::view-transition-new(app-sidebar),
+::view-transition-old(app-main),
+::view-transition-new(app-main) {
+  inline-size: auto;
+  block-size: auto;
+}
+
+/* the main area shows its new layout at once and slides / widens with its
+   box (a crossfade would double every card mid-way) */
+::view-transition-old(app-main) {
+  animation: none;
+  opacity: 0;
+}
+
+::view-transition-new(app-main) {
+  animation: none;
+}
+
+/* nav labels live in the sidebar snapshots: the two crossfade (their icons
+   are in the same place in both, so only the labels change). Collapse: out
+   quickly. Expand: in once the width has mostly settled. */
+::view-transition-old(app-sidebar),
+::view-transition-new(app-sidebar),
+:root[data-sidebar-motion='collapse']::view-transition-old(app-brand-wordmark) {
+  animation-duration: var(--dur-fast);
+  animation-fill-mode: both;
+}
+
+:root[data-sidebar-motion='expand']::view-transition-old(app-sidebar),
+:root[data-sidebar-motion='expand']::view-transition-new(app-sidebar),
+:root[data-sidebar-motion='expand']::view-transition-new(app-brand-wordmark) {
+  animation-delay: var(--dur-fast);
+  animation-duration: calc(var(--dur-morph) - var(--dur-fast));
+  animation-fill-mode: both;
+}
+
+/* the brand mark: one twirl with a slight dip; collapse turns clockwise,
+   expand back the other way */
+::view-transition-image-pair(app-brand-mark) {
+  animation: brand-twirl var(--dur-morph) var(--ease-in-out);
+}
+
+:root[data-sidebar-motion='expand']::view-transition-image-pair(app-brand-mark) {
+  animation-direction: reverse;
+}
+
+@keyframes brand-twirl {
+  from {
+    rotate: 0turn;
+    scale: 1;
+  }
+
+  50% {
+    scale: 0.9;
+  }
+
+  to {
+    rotate: 1turn;
+    scale: 1;
+  }
+}

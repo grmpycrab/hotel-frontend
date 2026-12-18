@@ -38,10 +38,13 @@
   /* BrandMark / Wordmark colours: navy strokes and indigo dot on light */
   --brand-ink: var(--brand-navy);
   --brand-dot: var(--brand-indigo);
-  /* the tile mark: navy tile, white symbol, light indigo dot on light */
+  /* the tile mark, both modes: navy tile, white symbol, light indigo dot.
+     The ring is a faint edge where the tile sits on a navy surface (dark
+     mode; the sidebar's static drawing has it built in). */
   --brand-tile: var(--brand-navy);
   --brand-tile-ink: #ffffff;
   --brand-tile-dot: var(--brand-indigo-light);
+  --brand-tile-ring: transparent;
 
   /* ---------- Colour: brand (the accent; a hotel's theme colour overrides it) ---------- */
   --primary: var(--brand-indigo);
@@ -208,6 +211,8 @@
   --dur-fast: 120ms;
   --dur-base: 200ms;
   --dur-slow: 300ms;
+  /* the sidebar's collapse / expand view transition, start to end */
+  --dur-morph: 280ms;
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
   /* entrance stagger between cards, capped so the last one starts by 250ms */
@@ -341,10 +346,16 @@
   /* BrandMark / Wordmark on dark: white strokes, light indigo dot */
   --brand-ink: #ffffff;
   --brand-dot: var(--brand-indigo-light);
-  /* the tile inverts on dark: white tile, navy symbol, indigo dot */
-  --brand-tile: #ffffff;
-  --brand-tile-ink: var(--brand-navy);
-  --brand-tile-dot: var(--brand-indigo);
+  --brand-tile-ring: rgb(255 255 255 / 0.16);
+
+  /* BrandMark / BrandLockup with invertInDark (sign-in page only): the tile
+     inverts on dark: white tile, navy symbol, indigo dot, no ring */
+  [data-brand-invert] {
+    --brand-tile: #ffffff;
+    --brand-tile-ink: var(--brand-navy);
+    --brand-tile-dot: var(--brand-indigo);
+    --brand-tile-ring: transparent;
+  }
 }
 
 /* Platform screens (directory, super admin, sign-in; set by ThemeService)

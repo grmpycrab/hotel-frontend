@@ -5,13 +5,14 @@ import { BrandGlyphSvg } from '../brand/brand-glyph';
 
 export type BrandMarkVariant = 'tile' | 'symbol' | 'mono';
 
-const COLORS: Record<BrandMarkVariant, { ink: string; dot: string; tile: string | null }> = {
-  // light: navy tile, white symbol, light indigo dot; dark: inverted (tokens)
-  tile: { ink: 'var(--brand-tile-ink)', dot: 'var(--brand-tile-dot)', tile: 'var(--brand-tile)' },
+const COLORS: Record<BrandMarkVariant, { ink: string; dot: string; tile: string | null; ring: string | null }> = {
+  // navy tile, white symbol, light indigo dot in both modes; a faint ring on
+  // dark. With invertInDark the tokens invert on dark (_tokens.scss).
+  tile: { ink: 'var(--brand-tile-ink)', dot: 'var(--brand-tile-dot)', tile: 'var(--brand-tile)', ring: 'var(--brand-tile-ring)' },
   // navy + indigo on light, white + light indigo on dark (tokens)
-  symbol: { ink: 'var(--brand-ink)', dot: 'var(--brand-dot)', tile: null },
+  symbol: { ink: 'var(--brand-ink)', dot: 'var(--brand-dot)', tile: null, ring: null },
   // one colour: the surrounding text colour
-  mono: { ink: 'currentColor', dot: 'currentColor', tile: null },
+  mono: { ink: 'currentColor', dot: 'currentColor', tile: null, ring: null },
 };
 
 /**
@@ -30,8 +31,9 @@ const COLORS: Record<BrandMarkVariant, { ink: string; dot: string; tile: string 
     'aria-hidden': 'true',
     '[style.width.px]': 'size()',
     '[style.height.px]': 'size()',
+    '[attr.data-brand-invert]': 'invertInDark() ? "" : null',
   },
-  template: `<svg [appBrandGlyph]="glyph()" [ink]="colors().ink" [dot]="colors().dot" [tile]="colors().tile"></svg>`,
+  template: `<svg [appBrandGlyph]="glyph()" [ink]="colors().ink" [dot]="colors().dot" [tile]="colors().tile" [ring]="colors().ring"></svg>`,
   styles: `
     :host {
       display: inline-block;
@@ -47,6 +49,8 @@ const COLORS: Record<BrandMarkVariant, { ink: string; dot: string; tile: string 
 export class BrandMark {
   readonly variant = input<BrandMarkVariant>('tile');
   readonly size = input(32);
+  /** dark mode: white tile, navy symbol (the sign-in page only) */
+  readonly invertInDark = input(false);
 
   protected readonly glyph = computed(() => (this.size() < 24 ? SYMBOL_16 : SYMBOL));
   protected readonly colors = computed(() => COLORS[this.variant()]);

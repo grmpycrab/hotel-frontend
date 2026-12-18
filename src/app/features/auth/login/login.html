@@ -10,7 +10,7 @@
     </svg>
 
     <div class="brand-center">
-      <app-brand-lockup class="title" [size]="null" />
+      <app-brand-lockup class="title" [size]="null" [invertInDark]="true" />
       <p class="subtitle">{{ tagline }}</p>
     </div>
 
@@ -23,7 +23,7 @@
   <section class="form-side">
     <div class="form-card">
       <div class="mobile-brand">
-        <app-brand-lockup class="title" [size]="null" />
+        <app-brand-lockup class="title" [size]="null" [invertInDark]="true" />
       </div>
 
       @if (logo() !== undefined) {
@@ -31,7 +31,7 @@
           @if (logo(); as url) {
             <img [src]="url | asset" alt="" (error)="logo.set(null)" />
           } @else {
-            <app-brand-mark [size]="120" />
+            <app-brand-mark [size]="120" [invertInDark]="true" />
           }
         </div>
       } @else {

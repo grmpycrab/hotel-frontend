@@ -11,15 +11,16 @@
 //   favicon.ico                 16 + 32 + 48 (PNG entries)
 //   apple-touch-icon.png        180, the mark on a full navy square (iOS rounds it)
 //   assets/brand/og-default.png 1200x630, the lockup centred on navy
-//   assets/brand/innora-lockup-on-dark.svg, innora-mark-on-dark.svg
-//                               the sidebar's lockup and tile (the sidebar is dark in
-//                               both modes), drawn from src/app/shared/brand/brand-geometry.ts
+//   assets/brand/innora-mark-on-navy.svg, innora-wordmark-on-navy.svg
+//                               the sidebar's tile (with its faint edge ring) and white
+//                               wordmark (the sidebar is navy in both modes), drawn from
+//                               src/app/shared/brand/brand-geometry.ts
 import { spawn } from 'node:child_process';
 import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { LOCKUP, SYMBOL, WORDMARK } from '../src/app/shared/brand/brand-geometry.ts';
+import { SYMBOL, WORDMARK } from '../src/app/shared/brand/brand-geometry.ts';
 
 const CHROME = process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const PUB = join(import.meta.dirname, '..', 'public');
@@ -28,7 +29,7 @@ const svg = (name) => readFileSync(join(BRAND, name), 'utf8');
 const dataUri = (s) => 'data:image/svg+xml;base64,' + Buffer.from(s).toString('base64');
 
 // ---- static SVGs from the shared geometry (no browser needed)
-const NAVY = '#0F172A', INDIGO = '#4F46E5', INDIGO_LIGHT = '#818CF8', WHITE = '#FFFFFF';
+const NAVY = '#0F172A', INDIGO_LIGHT = '#818CF8', WHITE = '#FFFFFF';
 const shape = (s, ink, dot) => {
   const color = s.role === 'ink' ? ink : dot;
   const paint = s.stroke ? `fill="none" stroke="${color}" stroke-width="${s.stroke}"${s.round ? ' stroke-linecap="round"' : ''}` : `fill="${color}"`;
@@ -37,19 +38,16 @@ const shape = (s, ink, dot) => {
   if (s.el === 'circle') return `<circle cx="${s.cx}" cy="${s.cy}" r="${s.r}" ${paint}${t}/>`;
   return `<rect x="${s.x}" y="${s.y}" width="${s.width}" height="${s.height}"${s.rx ? ` rx="${s.rx}"` : ''} ${paint}${t}/>`;
 };
-const glyph = (g, ink, dot, tile, box) => {
-  const inner = (tile ? `<rect width="100%" height="100%" rx="${g.tileRadius}" fill="${tile}"/>` : '') + g.shapes.map((s) => shape(s, ink, dot)).join('');
-  return box ? `<svg x="${box.x}" y="${box.y}" width="${box.width}" height="${box.height}" viewBox="${g.viewBox}">${inner}</svg>` : inner;
+const glyph = (g, ink, dot, tile, ring) => {
+  const edge = ring ? ` stroke="${ring}" stroke-width="2" vector-effect="non-scaling-stroke"` : '';
+  return (tile ? `<rect width="100%" height="100%" rx="${g.tileRadius}" fill="${tile}"${edge}/>` : '') + g.shapes.map((s) => shape(s, ink, dot)).join('');
 };
-const r = (n) => Math.round(n * 1000) / 1000;
-const vb = LOCKUP.viewBox;
-// on dark: white tile, navy symbol, indigo dot; white wordmark, light indigo dot
-writeFileSync(join(BRAND, 'innora-lockup-on-dark.svg'),
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${r(vb.x)} ${r(vb.y)} ${r(vb.width)} ${r(vb.height)}">` +
-  glyph(SYMBOL, NAVY, INDIGO, WHITE, { x: r(LOCKUP.tile.x), y: r(LOCKUP.tile.y), width: r(LOCKUP.tile.size), height: r(LOCKUP.tile.size) }) +
-  glyph(WORDMARK, WHITE, INDIGO_LIGHT, null, LOCKUP.wordmark) + '</svg>\n');
-writeFileSync(join(BRAND, 'innora-mark-on-dark.svg'),
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${SYMBOL.viewBox}">${glyph(SYMBOL, NAVY, INDIGO, WHITE)}</svg>\n`);
+// on navy: navy tile with a faint white edge ring, white symbol, light indigo dot;
+// white wordmark, light indigo dot
+writeFileSync(join(BRAND, 'innora-mark-on-navy.svg'),
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${SYMBOL.viewBox}">${glyph(SYMBOL, WHITE, INDIGO_LIGHT, NAVY, 'rgba(255,255,255,0.16)')}</svg>\n`);
+writeFileSync(join(BRAND, 'innora-wordmark-on-navy.svg'),
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${WORDMARK.viewBox}">${glyph(WORDMARK, WHITE, INDIGO_LIGHT, null)}</svg>\n`);
 
 const profile = mkdtempSync(join(tmpdir(), 'brand-icons-'));
 const port = 9350;
