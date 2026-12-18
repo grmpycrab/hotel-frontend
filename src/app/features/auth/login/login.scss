@@ -1,5 +1,5 @@
 // Sign-in layout shared with SoftTech's other products (SRMS Portal): a wide
-// brand panel (network lines, Innora symbol and wordmark, "Powered by") and a
+// brand panel (orbit system, Innora symbol and wordmark, "Powered by") and a
 // narrow form panel. Forgot / change password reuse this file with
 // `.login-page.single` (form panel only).
 
@@ -10,7 +10,10 @@
   --lp-left: #e4e7ec;
   --lp-right: #f7f8fa;
   --lp-field: #ffffff;
-  --lp-line: #64748b; // network lines (slate), drawn at low opacity
+  // the orbit system (login-orbits.ts)
+  --lp-orbit: #94a3b8;
+  --lp-planet: #475569;
+  --lp-star: #94a3b8;
   --lp-accent: var(--brand-indigo);
   --lp-ink: #1e1b4b;
   --lp-tagline: #4b5375;
@@ -18,11 +21,13 @@
 }
 
 :host-context([data-theme='dark']) {
-  --lp-left: #0b1226;
+  --lp-left: #0b1022;
   --lp-right: #111a33;
   --lp-field: #0c1429;
-  --lp-line: #a5adcb; // light indigo-gray on navy, low opacity
-  --lp-accent: var(--brand-indigo-light);
+  --lp-orbit: #818cf8;
+  --lp-planet: #e0e7ff;
+  --lp-star: #c7d2fe;
+  --lp-accent: #a5b4fc;
   --lp-ink: #c7d2fe;
   --lp-tagline: #a5adcb;
   --lp-muted: #a3b1c6;
@@ -50,7 +55,7 @@
   background: var(--lp-left);
 }
 
-// Holds the network; it fades out so nothing reaches within ~80 px of the
+// Holds the orbit system; it fades out so nothing reaches within ~80 px of the
 // "Powered by" line (whose top is ~2.6rem above the panel's bottom).
 .network-clip {
   position: absolute;
@@ -60,14 +65,14 @@
   mask-image: linear-gradient(to bottom, #000 calc(100% - 10rem), transparent calc(100% - 7.6rem));
 }
 
-// The hub behind the lockup (login-network.ts), centred on it. Its box
-// covers the panel, and never gets so small that the inner ring would cut
-// the lockup or the tagline (16.7 x the lockup's height).
+// The orbit system behind the lockup (login-orbits.ts), centred on it. Its
+// box covers the panel, and never gets so small that an orbit would cut
+// the lockup or the tagline: 19.12 x the lockup's height (1300 / LOCKUP_H).
 .network {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: max(100cqw, 131.3cqh, calc(var(--lockup-h) * 16.7));
+  width: max(100cqw, 131.3cqh, calc(var(--lockup-h) * 19.12));
   aspect-ratio: 1300 / 990;
   translate: -50% -50%;
   pointer-events: none;
