@@ -2,7 +2,7 @@
 
 <header class="site-header">
   <div class="bar">
-    <a class="brand" routerLink="/hotels"><app-icon name="building" />HotelDesk</a>
+    <a class="brand" routerLink="/hotels"><app-brand-mark class="mark" />HotelDesk</a>
     @if (user(); as u) {
       <a appButton variant="secondary" [routerLink]="u.role === 'guest' ? '/bookings' : '/'">{{ u.role === 'guest' ? 'My bookings' : 'Open HotelDesk' }}</a>
     } @else {
