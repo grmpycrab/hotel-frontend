@@ -9,6 +9,7 @@ import { AuthService } from '../../core/services/auth.service';
 import { DirectoryService, roundCoordinate } from '../../core/services/directory.service';
 import { PublicSiteService } from '../../core/services/public-site.service';
 import { IconComponent } from '../../shared/components/icon/icon.component';
+import { BrandMark } from '../../shared/ui/brand-mark';
 import { AssetPipe } from '../../shared/pipes/asset.pipe';
 import { MoneyPipe } from '../../shared/pipes/money.pipe';
 import { ThemeService } from '../../shared/theme/theme.service';
@@ -50,7 +51,7 @@ const LOCATE_MESSAGES: Record<LocateProblem, string> = {
  */
 @Component({
   selector: 'app-hotel-directory',
-  imports: [FormsModule, RouterLink, AssetPipe, MoneyPipe, IconComponent, Button, EmptyState, ErrorState, FilterChips, StarDisplay],
+  imports: [FormsModule, RouterLink, AssetPipe, MoneyPipe, IconComponent, Button, EmptyState, ErrorState, FilterChips, StarDisplay, BrandMark],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './hotel-directory.html',
   styleUrl: './hotel-directory.scss',

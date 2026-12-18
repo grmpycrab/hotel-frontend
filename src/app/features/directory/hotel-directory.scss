@@ -67,6 +67,11 @@ main,
   font: var(--type-section);
   text-decoration: none;
 
+  // the HotelDesk mark, as in the sidebar and on the sign-in page
+  .mark {
+    font-size: var(--text-md);
+  }
+
   &:focus-visible {
     outline: none;
     box-shadow: var(--focus-ring);

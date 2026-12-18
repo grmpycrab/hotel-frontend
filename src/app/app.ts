@@ -8,6 +8,7 @@ import { navFor } from './core/nav';
 import { Role } from './core/models/api.models';
 import { AuthService } from './core/services/auth.service';
 import { BookingsService } from './core/services/bookings.service';
+import { BrandMark } from './shared/ui/brand-mark';
 import { IconComponent } from './shared/components/icon/icon.component';
 import { CommandPaletteService } from './shared/components/command-palette/command-palette';
 import { RoleSwitcher } from './shared/components/role-switcher/role-switcher';
@@ -29,11 +30,11 @@ const ROLE_LABELS: Record<Role, string> = {
 };
 
 /** Pages that render full-screen, without the sidebar shell. */
-const BARE_PAGES = ['/login', '/forgot-password', '/hotels', '/change-password'];
+const BARE_PAGES = ['/login', '/forgot-password', '/hotels', '/change-password', '/help', '/privacy', '/terms'];
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, IconComponent, RoleSwitcher, ToastHost, AssetPipe, Avatar, NotificationBell],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, IconComponent, RoleSwitcher, ToastHost, AssetPipe, Avatar, NotificationBell, BrandMark],
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })

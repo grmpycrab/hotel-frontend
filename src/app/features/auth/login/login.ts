@@ -1,16 +1,21 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule, NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import { AuthService } from '../../../core/services/auth.service';
 import { PublicSiteService } from '../../../core/services/public-site.service';
 import { apiErrorMessage } from '../../../core/utils/api-error';
+import { loginMemory } from '../../../core/utils/login-memory';
+import { AssetPipe } from '../../../shared/pipes/asset.pipe';
+import { BrandMark } from '../../../shared/ui/brand-mark';
 import { IconComponent } from '../../../shared/components/icon/icon.component';
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule, FormsModule, RouterLink, IconComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [ReactiveFormsModule, FormsModule, RouterLink, IconComponent, BrandMark, AssetPipe],
   templateUrl: './login.html',
   styleUrl: './login.scss',
 })
@@ -19,8 +24,12 @@ export class Login {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
 
+  /** "Remember username": off unless a login ID was remembered last time. */
+  private readonly rememberedLogin = loginMemory.username();
+  protected readonly remember = signal(this.rememberedLogin !== null);
+
   protected readonly form = inject(NonNullableFormBuilder).group({
-    login: ['', Validators.required],
+    login: [this.rememberedLogin ?? '', Validators.required],
     password: ['', Validators.required],
   });
 
@@ -35,6 +44,28 @@ export class Login {
   private readonly site = inject(PublicSiteService);
   protected hotel = '';
 
+  /**
+   * The round logo above the form. On a hotel's subdomain: that hotel's
+   * logo (undefined while it loads). Elsewhere: the logo of the last hotel
+   * whose staff signed in on this browser. null: the HotelDesk mark.
+   */
+  protected readonly logo = signal<string | null | undefined>(
+    this.site.hostSlug !== null ? undefined : loginMemory.hotelLogo(),
+  );
+
+  constructor() {
+    const slug = this.site.hostSlug;
+    if (slug !== null) {
+      this.site
+        .hotel(slug)
+        .pipe(takeUntilDestroyed())
+        .subscribe({
+          next: (h) => this.logo.set(h.logo_url),
+          error: () => this.logo.set(null),
+        });
+    }
+  }
+
   protected submit(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
@@ -48,6 +79,7 @@ export class Login {
 
     this.auth.login(login.trim(), password, this.hotelChoices().length ? this.hotel : undefined).subscribe({
       next: (user) => {
+        loginMemory.setUsername(this.remember() ? login.trim() : null);
         void this.router.navigateByUrl(user.must_change_password ? '/change-password' : this.safeReturnUrl());
       },
       error: (err: unknown) => {
