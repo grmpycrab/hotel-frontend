@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
 import { BRAND } from '../../core/config/brand';
-import { LOCKUP, SYMBOL, WORDMARK } from '../brand/brand-geometry';
+import { LOCKUP, SYMBOL } from '../brand/brand-geometry';
 import { BrandGlyphSvg } from '../brand/brand-glyph';
 
 const { viewBox: VB, tile: T, wordmark: W } = LOCKUP;
@@ -61,7 +61,7 @@ export class BrandLockup {
   protected readonly aspect = `${VB.width} / ${VB.height}`;
   protected readonly viewBox = `${VB.x} ${VB.y} ${VB.width} ${VB.height}`;
   protected readonly symbol = SYMBOL;
-  protected readonly wordmark = WORDMARK;
+  protected readonly wordmark = LOCKUP.wordmarkGlyph;
   protected readonly tile = T;
   protected readonly word = W;
 }
