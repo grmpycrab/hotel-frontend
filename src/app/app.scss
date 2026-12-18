@@ -206,40 +206,44 @@ nav {
   text-align: center;
 }
 
-.collapsed {
-  /* icon rail: the badge becomes a dot on the icon */
-  nav a .nav-badge {
-    position: absolute;
-    top: var(--space-1);
-    right: var(--space-1);
-    min-width: 0;
-    width: 0.5rem;
-    height: 0.5rem;
-    padding: 0;
-    overflow: hidden;
-    color: transparent;
-  }
+/* the icon rail is desktop only: the phone / tablet drawer always shows
+   labels, the hotel name and the wordmark, whatever was remembered */
+@media (min-width: 901px) {
+  .collapsed {
+    /* icon rail: the badge becomes a dot on the icon */
+    nav a .nav-badge {
+      position: absolute;
+      top: var(--space-1);
+      right: var(--space-1);
+      min-width: 0;
+      width: 0.5rem;
+      height: 0.5rem;
+      padding: 0;
+      overflow: hidden;
+      color: transparent;
+    }
 
-  .brand-wordmark {
-    display: none;
-  }
+    .brand-wordmark {
+      display: none;
+    }
 
-  /* hidden but keeping their height, so the icons below never move */
-  .nav-label,
-  .hotel-name,
-  .link-text {
-    visibility: hidden;
-  }
+    /* hidden but keeping their height, so the icons below never move */
+    .nav-label,
+    .hotel-name,
+    .link-text {
+      visibility: hidden;
+    }
 
-  .hotel-name,
-  .link-text {
-    width: 0;
-    overflow: hidden;
-  }
+    .hotel-name,
+    .link-text {
+      width: 0;
+      overflow: hidden;
+    }
 
-  .hotel-chip,
-  nav a {
-    gap: 0;
+    .hotel-chip,
+    nav a {
+      gap: 0;
+    }
   }
 }
 
