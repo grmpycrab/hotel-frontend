@@ -1,4 +1,6 @@
-# HotelFrontend
+# hotel-frontend (Innora)
+
+Project documentation (architecture, decisions, production setup) lives in the private `hotel-api` repo: `docs/PROJECT.md`.
 
 This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.22.
 

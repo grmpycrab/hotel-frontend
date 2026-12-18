@@ -2,6 +2,10 @@
 
 Angular 21, standalone components, zoneless, Vitest.
 
+Project context (architecture, locked decisions, sign-in and production
+setup, open items): `../hotel-api/docs/PROJECT.md`. Read it before larger
+changes and update it when behaviour it describes changes.
+
 ## Components and templates
 
 - New components use `changeDetection: ChangeDetectionStrategy.OnPush`.
