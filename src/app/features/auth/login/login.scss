@@ -139,8 +139,12 @@
 }
 
 // Shown only when the brand panel is hidden (narrow screens).
-.mobile-brand {
+.mobile-brand,
+.mobile-footer {
   display: none;
+}
+
+.mobile-brand {
   text-align: center;
 
   .title {
@@ -382,15 +386,73 @@ form {
     display: none;
   }
 
+  // the page is a column: form centred, footer at the bottom
+  .form-side {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100dvh;
+    padding-bottom: var(--space-4);
+  }
+
+  .form-card {
+    margin-block: auto;
+  }
+
+  // the Innora lockup leads only when there is no hotel logo (or it failed)
   .mobile-brand {
     display: block;
     margin-bottom: var(--space-5);
   }
 
-  // the mark is already above the form: a second one in the seal is noise
-  .seal.is-mark,
-  .seal.is-loading {
+  .mobile-brand.has-logo,
+  .seal.is-mark {
     display: none;
+  }
+
+  // Forgot password belongs to the form: right under the Login button
+  .actions {
+    margin-top: var(--space-5);
+  }
+
+  // help and legal move to the footer
+  .help,
+  .legal {
+    display: none;
+  }
+
+  .links {
+    margin-top: calc(var(--space-6) + var(--space-3));
+  }
+
+  .mobile-footer {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-2);
+    margin-top: var(--space-6);
+    font: var(--type-meta);
+    color: var(--lp-muted);
+    text-align: center;
+
+    p {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: var(--space-2);
+      margin: 0;
+    }
+
+    a {
+      color: inherit;
+      font-weight: var(--weight-regular);
+    }
+  }
+
+  .footer-powered {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-1);
   }
 
   .seal {

@@ -22,7 +22,9 @@
 
   <section class="form-side">
     <div class="form-card">
-      <div class="mobile-brand">
+      <!-- narrow screens: the hotel's logo is the main mark when known (the seal
+           below); otherwise the Innora lockup takes the top spot -->
+      <div class="mobile-brand" [class.has-logo]="logo() !== null">
         <app-brand-lockup class="title" [size]="null" [invertInDark]="true" />
       </div>
 
@@ -111,5 +113,21 @@
       <p class="legal"><a routerLink="/privacy">Data Privacy</a><span aria-hidden="true">·</span><a routerLink="/terms">Terms of Use</a></p>
       <p class="links">Looking for a place to stay? <a routerLink="/hotels">Find a hotel</a></p>
     </div>
+
+    <!-- narrow screens only: help and legal links, then who makes Innora -->
+    <footer class="mobile-footer">
+      <p class="footer-links">
+        <a routerLink="/help">Guides &amp; Help</a><span aria-hidden="true">·</span><a routerLink="/privacy">Data Privacy</a><span aria-hidden="true">·</span><a routerLink="/terms">Terms of Use</a>
+      </p>
+      <div class="footer-powered">
+        @if (logo() !== null) {
+          <app-brand-lockup [size]="16" [invertInDark]="true" />
+        }
+        <p>
+          <img src="assets/softtech-logo.svg" alt="" width="16" height="16" (error)="$any($event.target).hidden = true" />
+          Powered by {{ company }}
+        </p>
+      </div>
+    </footer>
   </section>
 </div>
